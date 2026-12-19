@@ -235,14 +235,11 @@ private struct NodoVarianteArbol: View {
 
     var body: some View {
         let borde = loh && !elegido ? Color(arbolHex: 0x3a1f1b) : Color(arbolHex: 0x0b0805)
-        let fondo: LinearGradient
-        if elegido {
-            fondo = loh
-                ? gradienteArbol([(0x8a4b30, 0), (0x3a1e13, 0.6), (0x1d0f0a, 1)])
-                : gradienteArbol([(0x8a6c3b, 0), (0x3a2a15, 0.6), (0x1d140a, 1)])
-        } else {
-            fondo = gradienteArbol([(0x69522f, 0), (0x2b1f10, 0.6), (0x171009, 1)])
-        }
+        let fondo = elegido
+            ? (loh
+               ? gradienteArbol([(0x8a4b30, 0), (0x3a1e13, 0.6), (0x1d0f0a, 1)])
+               : gradienteArbol([(0x8a6c3b, 0), (0x3a2a15, 0.6), (0x1d140a, 1)]))
+            : gradienteArbol([(0x69522f, 0), (0x2b1f10, 0.6), (0x171009, 1)])
         let bordeInterior = loh && !elegido ? Color(arbolHex: 0x7b3f34) : Color(arbolHex: 0xd2a864).opacity(0.55)
 
         ZStack {
