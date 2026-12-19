@@ -1,0 +1,219 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Todo lo que guarda la app, en un solo archivo.
+struct CopiaTotal: Codable {
+    var version = 1
+    var fecha = Date()
+    var equipo: [Ranura: Objeto] = [:]
+    var builds: [Build] = []
+    var activa: UUID?
+    var miParagon = Paragon()
+    var misDijes: [Nodo] = []
+    var dijesGuardados: [Nodo]?
+    var dano = DatosDano()
+    var traducciones: [String: String] = [:]
+
+    var resumen: String {
+        let marcas = builds.compactMap { $0.paragon?.tableros.filter { !$0.activos.isEmpty }.count }.reduce(0, +)
+            + miParagon.tableros.filter { !$0.activos.isEmpty }.count
+        let guardados = dijesGuardados?.count ?? 0
+        let extra = guardados == 0 ? "" : " (+\(guardados) guardados)"
+        return "\(equipo.count) objetos · \(builds.count) builds · \(miParagon.tableros.count) tableros (\(marcas) con nodos marcados) · \(misDijes.count) dijes\(extra) · \(traducciones.count) traducciones"
+    }
+}
+
+struct DocumentoCopia: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var datos: Data
+    init(datos: Data) { self.datos = datos }
+    init(configuration: ReadConfiguration) throws { datos = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: datos)
+    }
+}
+
+/// Archivos de la copia automática. Quedan en Documentos: se ven en la app Archivos → En mi iPhone → D4 Comparador.
+enum Copias {
+    static var carpeta: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    }
+    static var principal: URL { carpeta.appendingPathComponent("D4Comparador-datos.json") }
+    static var carpetaCopias: URL { carpeta.appendingPathComponent("Copias", isDirectory: true) }
+
+    static func codificar(_ c: CopiaTotal) -> Data? {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        e.dateEncodingStrategy = .iso8601
+        return try? e.encode(c)
+    }
+
+    static func decodificar(_ d: Data) -> CopiaTotal? {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        return try? dec.decode(CopiaTotal.self, from: d)
+    }
+
+    static func escribir(_ c: CopiaTotal) {
+        guard let d = codificar(c) else { return }
+        try? d.write(to: principal, options: .atomic)
+        // Una copia por día, conservando las 14 últimas.
+        let fm = FileManager.default
+        try? fm.createDirectory(at: carpetaCopias, withIntermediateDirectories: true)
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        let hoy = carpetaCopias.appendingPathComponent("copia-\(f.string(from: Date())).json")
+        try? d.write(to: hoy, options: .atomic)
+        let todas = lista()
+        if todas.count > 14 { for u in todas.dropFirst(14) { try? fm.removeItem(at: u) } }
+    }
+
+    /// De la más reciente a la más antigua.
+    static func lista() -> [URL] {
+        let u = (try? FileManager.default.contentsOfDirectory(at: carpetaCopias, includingPropertiesForKeys: nil)) ?? []
+        return u.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    static func leer(_ url: URL) -> CopiaTotal? {
+        (try? Data(contentsOf: url)).flatMap { decodificar($0) }
+    }
+}
+
+extension Datos {
+    func copia() -> CopiaTotal {
+        CopiaTotal(equipo: equipo, builds: builds, activa: activa, miParagon: miParagon,
+                   misDijes: misDijes, dijesGuardados: dijesGuardados, dano: dano, traducciones: Traductor.tabla)
+    }
+
+    /// `reemplazar`: lo que hay se sustituye. Si no, solo se añade lo que falta.
+    func restaurar(_ c: CopiaTotal, reemplazar: Bool) -> String {
+        if reemplazar {
+            equipo = c.equipo
+            builds = c.builds
+            activa = c.activa
+            miParagon = c.miParagon
+            misDijes = c.misDijes
+            if let g = c.dijesGuardados { dijesGuardados = g }
+            dano = c.dano
+            Traductor.tabla = c.traducciones
+            return "Restaurado: " + c.resumen
+        }
+        var nuevos: [String] = []
+        for (r, o) in c.equipo where equipo[r] == nil { equipo[r] = o; nuevos.append(r.rawValue) }
+        let ids = Set(builds.map { $0.id })
+        let nuevasBuilds = c.builds.filter { !ids.contains($0.id) }
+        builds.append(contentsOf: nuevasBuilds)
+        if miParagon.tableros.isEmpty && !c.miParagon.tableros.isEmpty { miParagon = c.miParagon }
+        let claves = Set(misDijes.map { Comparador.clave($0.nombre) })
+        let dijesNuevos = c.misDijes.filter { !claves.contains(Comparador.clave($0.nombre)) }
+        misDijes.append(contentsOf: dijesNuevos)
+        let enReserva = Set(dijesGuardados.map { Comparador.clave($0.nombre) })
+        dijesGuardados.append(contentsOf: (c.dijesGuardados ?? []).filter {
+            !enReserva.contains(Comparador.clave($0.nombre)) && !claves.contains(Comparador.clave($0.nombre))
+        })
+        if dano.valores.isEmpty && !c.dano.valores.isEmpty { dano = c.dano }
+        var t = Traductor.tabla
+        for (k, v) in c.traducciones where t[k] == nil { t[k] = v }
+        Traductor.tabla = t
+        return "Añadido: \(nuevos.count) objetos, \(nuevasBuilds.count) builds, \(dijesNuevos.count) dijes."
+    }
+
+    func restaurar(desde datos: Data, reemplazar: Bool) -> String {
+        guard let c = Copias.decodificar(datos) else { return "Ese archivo no es una copia de D4 Comparador." }
+        return restaurar(c, reemplazar: reemplazar)
+    }
+
+    func volcarArchivo() { Copias.escribir(copia()) }
+}
+
+/// Pantalla de datos: exportar, importar y copias automáticas.
+struct DatosVista: View {
+    @EnvironmentObject var datos: Datos
+    @State private var exportando = false
+    @State private var importando = false
+    @State private var pendiente: Data?
+    @State private var aviso = ""
+    @State private var listado: [URL] = []
+    @State private var elegida: URL?
+
+    private var nombreArchivo: String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return "D4Comparador-copia-\(f.string(from: Date()))"
+    }
+
+    var body: some View {
+        List {
+            Section("Lo que tienes guardado ahora") {
+                Text(datos.copia().resumen).font(.footnote)
+            }
+            Section {
+                Button("Exportar una copia (iCloud Drive, Archivos…)", systemImage: "square.and.arrow.up") {
+                    exportando = true
+                }
+                Button("Importar una copia", systemImage: "square.and.arrow.down") { importando = true }
+                if !aviso.isEmpty { Text(aviso).font(.footnote).foregroundStyle(.orange) }
+            } header: {
+                Text("Copia de seguridad")
+            } footer: {
+                Text("La app guarda sola todo cada pocos segundos, pero si borras la app o cambias de móvil se pierde. Exporta una copia de vez en cuando a iCloud Drive y recupérala con «Importar».")
+            }
+            Section {
+                if listado.isEmpty { Text("Todavía no hay copias automáticas.").foregroundStyle(.secondary) }
+                ForEach(listado, id: \.self) { u in
+                    Button {
+                        elegida = u
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(u.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "copia-", with: "Copia del "))
+                            if let c = Copias.leer(u) { Text(c.resumen).font(.caption).foregroundStyle(.secondary) }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text("Copias automáticas (una por día, las 14 últimas)")
+            } footer: {
+                Text("Están en la app Archivos → En mi iPhone → D4 Comparador. Toca una para recuperarla.")
+            }
+        }
+        .navigationTitle("Mis datos")
+        .onAppear { datos.volcarArchivo(); listado = Copias.lista() }
+        .fileExporter(isPresented: $exportando, document: DocumentoCopia(datos: Copias.codificar(datos.copia()) ?? Data()),
+                      contentType: .json, defaultFilename: nombreArchivo) { r in
+            if case .success = r { aviso = "Copia exportada." } else { aviso = "No se pudo exportar." }
+        }
+        .fileImporter(isPresented: $importando, allowedContentTypes: [.json]) { r in
+            guard case .success(let url) = r else { return }
+            let permiso = url.startAccessingSecurityScopedResource()
+            defer { if permiso { url.stopAccessingSecurityScopedResource() } }
+            if let d = try? Data(contentsOf: url) { pendiente = d } else { aviso = "No se pudo abrir el archivo." }
+        }
+        .confirmationDialog("¿Cómo importar la copia?", isPresented: Binding(
+            get: { pendiente != nil }, set: { if !$0 { pendiente = nil } }), titleVisibility: .visible) {
+            Button("Añadir lo que falta (no borra nada)") {
+                if let d = pendiente { aviso = datos.restaurar(desde: d, reemplazar: false) }
+                pendiente = nil
+            }
+            Button("Reemplazar todo por la copia", role: .destructive) {
+                if let d = pendiente { aviso = datos.restaurar(desde: d, reemplazar: true) }
+                pendiente = nil
+            }
+            Button("Cancelar", role: .cancel) { pendiente = nil }
+        }
+        .confirmationDialog("Recuperar esta copia", isPresented: Binding(
+            get: { elegida != nil }, set: { if !$0 { elegida = nil } }), titleVisibility: .visible) {
+            Button("Añadir lo que falta") {
+                if let u = elegida, let c = Copias.leer(u) { aviso = datos.restaurar(c, reemplazar: false) }
+                elegida = nil
+            }
+            Button("Reemplazar todo por esta copia", role: .destructive) {
+                if let u = elegida, let c = Copias.leer(u) { aviso = datos.restaurar(c, reemplazar: true) }
+                elegida = nil
+            }
+            Button("Cancelar", role: .cancel) { elegida = nil }
+        }
+    }
+}

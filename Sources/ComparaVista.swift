@@ -1,0 +1,603 @@
+import SwiftUI
+
+/// Quién entra en la comparación: tu personaje o una build.
+enum Entidad: Hashable, Identifiable {
+    case yo
+    case build(UUID)
+    var id: String {
+        switch self {
+        case .yo: return "yo"
+        case .build(let u): return u.uuidString
+        }
+    }
+}
+
+/// Lo comparable de cada uno, ya puesto en el mismo formato.
+struct Ficha {
+    var nombre: String
+    var estadisticas: [Ranura: Set<Stat>]
+    var valores: [Ranura: [Stat: Double]]   // tus objetos, y las piezas de una build leídas con foto o escritas a mano
+    var objetos: [Ranura: String]            // nombre de la pieza
+    var rarezas: [Ranura: Rareza]
+    var poderes: [Ranura: String]
+    var dijes: [String: Nodo]                // clave → dije
+    var paragon: Paragon?
+    var esYo = false
+    var iconos: [Ranura: String] = [:]       // dirección del dibujo de cada pieza, si se conoce
+    var textosPoder: [Ranura: String] = [:]  // lo que dice el aspecto o el poder único
+}
+
+extension Datos {
+    /// Dibujo de una pieza tuya, si alguna build guardada tiene ese mismo aspecto o único con su imagen.
+    func iconoConocido(_ o: Objeto) -> String? {
+        let mio = Comparador.clave(o.nombre + o.aspecto + o.poderUnico)
+        for b in builds {
+            for m in b.metas.values {
+                guard let u = m.iconoURL else { continue }
+                let k = Comparador.clave(m.poder)
+                if !k.isEmpty && mio.contains(k) { return u }
+            }
+        }
+        return nil
+    }
+
+    /// Rareza de una pieza de build a partir del tipo que se leyó en la foto (igual que `Objeto.rareza`).
+    static func rareza(tipo: String, poder: String) -> Rareza {
+        let t = Lector.normaliza(tipo)
+        if t.contains("unic") { return .unico }
+        if t.contains("legendari") || !poder.isEmpty { return .legendario }
+        if t.contains("raro") { return .raro }
+        return .comun
+    }
+
+    func nombre(_ e: Entidad) -> String {
+        switch e {
+        case .yo: return miNombre
+        case .build(let id): return builds.first { $0.id == id }?.nombre ?? "—"
+        }
+    }
+
+    func ficha(_ e: Entidad) -> Ficha? {
+        switch e {
+        case .yo:
+            var est: [Ranura: Set<Stat>] = [:]
+            var val: [Ranura: [Stat: Double]] = [:]
+            var obj: [Ranura: String] = [:]
+            var rar: [Ranura: Rareza] = [:]
+            var pod: [Ranura: String] = [:]
+            var ico: [Ranura: String] = [:]
+            var txt: [Ranura: String] = [:]
+            for (r, o) in equipo {
+                if let u = iconoConocido(o) { ico[r] = u }
+                est[r] = Set(o.stats.keys)
+                val[r] = o.stats
+                obj[r] = o.nombre
+                rar[r] = o.rareza
+                pod[r] = o.esUnico ? o.nombre : o.aspecto
+                let t = (o.esUnico ? o.poderUnico : o.aspecto).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !t.isEmpty { txt[r] = t }
+            }
+            var dj: [String: Nodo] = [:]
+            for d in misDijes { dj[Comparador.clave(d.nombre)] = d }
+            return Ficha(nombre: miNombre, estadisticas: est, valores: val, objetos: obj, rarezas: rar,
+                         poderes: pod, dijes: dj,
+                         paragon: miParagon.tableros.isEmpty ? nil : miParagon, esYo: true, iconos: ico,
+                         textosPoder: txt)
+        case .build(let id):
+            guard let b = builds.first(where: { $0.id == id }) else { return nil }
+            var est: [Ranura: Set<Stat>] = [:]
+            var rar: [Ranura: Rareza] = [:]
+            var pod: [Ranura: String] = [:]
+            var obj: [Ranura: String] = [:]
+            var ico: [Ranura: String] = [:]
+            var val: [Ranura: [Stat: Double]] = [:]
+            var txt: [Ranura: String] = [:]
+            for (r, m) in b.metas {
+                if let t = m.poderTexto, !t.isEmpty { txt[r] = t }
+                if let n = m.nombre, !n.isEmpty { obj[r] = n } else if !m.poder.isEmpty { obj[r] = m.poder }
+                if let u = m.iconoURL { ico[r] = u }
+                est[r] = Set(m.prioridades)
+                if let v = m.valores {
+                    let propios = v.filter { m.prioridades.contains($0.key) }
+                    if !propios.isEmpty { val[r] = propios }
+                }
+                pod[r] = m.poder
+                if let t = m.tipo {
+                    rar[r] = Self.rareza(tipo: t, poder: m.poder)
+                } else {
+                    rar[r] = m.poder.isEmpty && m.poderIngles == nil ? .comun : .legendario
+                }
+            }
+            var dj: [String: Nodo] = [:]
+            for d in b.dijes ?? [] { dj[Comparador.clave(d.nombre)] = d }
+            return Ficha(nombre: b.nombre, estadisticas: est, valores: val, objetos: obj, rarezas: rar,
+                         poderes: pod, dijes: dj, paragon: b.paragon, iconos: ico, textosPoder: txt)
+        }
+    }
+}
+
+/// Cuánto de lo que tiene la referencia tiene también el otro.
+struct Puntuacion {
+    var coinciden = 0
+    var total = 0
+    var fraccion: Double? { total == 0 ? nil : Double(coinciden) / Double(total) }
+    var texto: String {
+        guard let f = fraccion else { return "sin datos" }
+        return "\(coinciden)/\(total) · \(Int((f * 100).rounded())) %"
+    }
+    var color: Color {
+        guard let f = fraccion else { return Color.secondary }
+        return f >= 0.9 ? Color.green : (f >= 0.5 ? Color.orange : Color.red)
+    }
+}
+
+enum Comparacion {
+    static func equipo(_ ref: Ficha, _ otra: Ficha) -> Puntuacion {
+        var p = Puntuacion()
+        for r in Ranura.allCases {
+            let a = ref.estadisticas[r] ?? []
+            if a.isEmpty { continue }
+            p.total += a.count
+            p.coinciden += a.intersection(otra.estadisticas[r] ?? []).count
+        }
+        return p
+    }
+
+    static func paragon(_ ref: Ficha, _ otra: Ficha) -> Puntuacion {
+        var p = Puntuacion()
+        guard let a = ref.paragon?.tableros, !a.isEmpty else { return p }
+        p.total = a.count
+        guard let b = otra.paragon?.tableros else { return p }
+        for i in a.indices {
+            let mio: Tablero? = b.indices.contains(i) ? b[i] : nil
+            if CompararParagon.tablero(build: a[i], mio: mio) == .igual { p.coinciden += 1 }
+        }
+        return p
+    }
+
+    static func dijes(_ ref: Ficha, _ otra: Ficha) -> Puntuacion {
+        var p = Puntuacion()
+        p.total = ref.dijes.count
+        p.coinciden = ref.dijes.keys.filter { otra.dijes[$0] != nil }.count
+        return p
+    }
+
+    static func mismoPoder(_ a: String?, _ b: String?) -> Bool? {
+        guard let a, let b, !a.isEmpty, !b.isEmpty else { return nil }
+        let x = Comparador.clave(a), y = Comparador.clave(b)
+        return x.contains(y) || y.contains(x)
+    }
+}
+
+/// Texto de una celda pintado según su estado respecto a la referencia.
+struct Celda: View {
+    let texto: String
+    let estado: Estado
+    var body: some View {
+        Text(texto).font(.footnote.weight(.medium)).foregroundStyle(estado.color).lineLimit(3)
+    }
+}
+
+/// Cuadrícula con una columna por persona o build. La primera es la referencia.
+struct Cuadricula<Contenido: View>: View {
+    let fichas: [Ficha]
+    @ViewBuilder let contenido: () -> Contenido
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
+            GridRow {
+                Text("")
+                ForEach(fichas.indices, id: \.self) { i in
+                    Text(i == 0 ? "★ \(fichas[i].nombre)" : fichas[i].nombre)
+                        .font(.caption.bold()).foregroundStyle(Color.orange).lineLimit(2)
+                }
+            }
+            Divider().gridCellColumns(fichas.count + 1)
+            contenido()
+        }
+    }
+}
+
+struct ComparaVista: View {
+    @EnvironmentObject var datos: Datos
+    @State private var elegidas: [Entidad] = []
+
+    private var todas: [Entidad] { [.yo] + datos.builds.map { Entidad.build($0.id) } }
+    private var fichas: [Ficha] { elegidas.compactMap { datos.ficha($0) } }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Toca en orden lo que quieres comparar. La ★ es la referencia: las demás se miden contra ella.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(todas) { e in
+                                Button { alternar(e) } label: {
+                                    Pildora(texto: datos.nombre(e),
+                                            orden: elegidas.firstIndex(of: e).map { $0 + 1 })
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    if fichas.count >= 2, let ref = fichas.first {
+                        ForEach(Array(fichas.dropFirst()).indices, id: \.self) { k in
+                            resumen(ref: ref, otra: fichas[k + 1])
+                        }
+                        danoTarjeta
+                        NavigationLink { EquipoComparado(fichas: fichas) } label: {
+                            EnlaceGrande(simbolo: "shield.lefthalf.filled", titulo: "Equipo",
+                                         detalle: "Pieza a pieza, con los números")
+                        }
+                        .buttonStyle(.plain)
+                        NavigationLink { ParagonComparado(fichas: fichas) } label: {
+                            EnlaceGrande(simbolo: "square.grid.3x3", titulo: "Paragon",
+                                         detalle: "Tablero a tablero, con puntos y atributos")
+                        }
+                        .buttonStyle(.plain)
+                        NavigationLink { TableroDos(a: elegidas[0], b: elegidas[1]) } label: {
+                            EnlaceGrande(simbolo: "square.grid.3x3.topleft.filled", titulo: "Tablero superpuesto",
+                                         detalle: "Los dos en el mismo tablero, con colores")
+                        }
+                        .buttonStyle(.plain)
+                        NavigationLink { DijesComparado(fichas: fichas) } label: {
+                            EnlaceGrande(simbolo: "seal", titulo: "Dijes",
+                                         detalle: "Uno a uno, con su texto")
+                        }
+                        .buttonStyle(.plain)
+                        Text("Verde: igual que la referencia · Rojo: le falta · Naranja: distinto o de más · Gris: sin datos")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        Tarjeta { Text("Elige al menos dos para compararlos.").foregroundStyle(.secondary) }
+                    }
+                }
+                .padding(16)
+                Text("Versión \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")")
+                    .font(.caption2).foregroundStyle(.secondary).padding(.bottom, 12)
+            }
+            .navigationTitle("Comparar")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { DatosVista() } label: { Image(systemName: "externaldrive") }
+                }
+            }
+            .onAppear {
+                if elegidas.isEmpty {
+                    elegidas = [.yo] + (datos.buildActiva.map { [Entidad.build($0.id)] } ?? [])
+                }
+            }
+        }
+    }
+
+    private func resumen(ref: Ficha, otra: Ficha) -> some View {
+        Tarjeta {
+            Text("\(otra.nombre)  frente a  \(ref.nombre)").font(.headline)
+            FilaProgreso(titulo: "Equipo (afijos)", simbolo: "shield.lefthalf.filled", punt: Comparacion.equipo(ref, otra))
+            FilaProgreso(titulo: "Paragon (tableros)", simbolo: "square.grid.3x3", punt: Comparacion.paragon(ref, otra))
+            FilaProgreso(titulo: "Dijes", simbolo: "seal", punt: Comparacion.dijes(ref, otra))
+        }
+    }
+
+    @ViewBuilder private var danoTarjeta: some View {
+        let g = Dano.golpe(datos.danoEfectivo)
+        if elegidas.contains(.yo) {
+            Tarjeta {
+                Label("Mi daño estimado", systemImage: "flame").font(.headline)
+                if g == 0 {
+                    Text("Sin datos. Sube las fotos de tu hoja de personaje en Perfiles → Mi personaje → Daño.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text("Golpe").font(.caption).foregroundStyle(.secondary)
+                            Text(formato(g.rounded())).font(.title2.bold()).foregroundStyle(Color.orange)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing) {
+                            Text("DPS").font(.caption).foregroundStyle(.secondary)
+                            Text(formato(Dano.dps(datos.danoEfectivo).rounded())).font(.title2.bold()).foregroundStyle(Color.orange)
+                        }
+                    }
+                    Text("Las builds de la web no traen números de daño: lo que cambia tu daño al ponerte una pieza sale en la pestaña Objeto.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func alternar(_ e: Entidad) {
+        if let i = elegidas.firstIndex(of: e) { elegidas.remove(at: i) } else { elegidas.append(e) }
+    }
+}
+
+// MARK: Detalles
+
+struct EquipoComparado: View {
+    let fichas: [Ficha]
+
+    /// Con números en los dos lados: verde si llega a la referencia, rojo si se queda por debajo.
+    private func estadoNumero(_ r: Ranura, _ s: Stat, _ i: Int, _ base: Estado) -> Estado {
+        guard i > 0, base == .igual,
+              let v = fichas[i].valores[r]?[s], let r0 = fichas[0].valores[r]?[s] else { return base }
+        return v >= r0 - 0.0001 ? .igual : .falta
+    }
+
+    private func estado(_ tiene: Bool, _ ref: Bool, _ esRef: Bool) -> Estado {
+        if esRef { return tiene ? .igual : .sinDatos }
+        if tiene && ref { return .igual }
+        if !tiene && ref { return .falta }
+        if tiene && !ref { return .distinto }
+        return .sinDatos
+    }
+
+    private func marca(_ tiene: Bool, _ ref: Bool, _ esRef: Bool) -> String {
+        if tiene { return (esRef || ref) ? "✓" : "+" }
+        return ref && !esRef ? "✗" : "–"
+    }
+
+    private func texto(_ r: Ranura, _ s: Stat, _ i: Int, _ tiene: Bool, _ ref: Bool) -> String {
+        let m = marca(tiene, ref, i == 0)
+        guard tiene, let v = fichas[i].valores[r]?[s] else {
+            // Si otro de la comparación sí tiene el número, se dice que a este le falta (no se deja un simple ✓).
+            let otroTiene = fichas.contains { $0.valores[r]?[s] != nil }
+            return tiene && otroTiene ? "\(m) sin número" : m
+        }
+        var t = "\(m) \(s.conUnidad(v))"
+        // Si los dos traen número, se ve cuánto cambia frente a la referencia.
+        if i > 0, let r0 = fichas[0].valores[r]?[s] {
+            let d = v - r0
+            if abs(d) > 0.0001 { t += " (\(d > 0 ? "+" : "−")\(formato(abs(d))))" }
+        }
+        return t
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                ForEach(Ranura.allCases) { r in
+                    let usadas = Stat.allCases.filter { s in fichas.contains { $0.estadisticas[r]?.contains(s) == true } }
+                    let hayPoder = fichas.contains { !($0.poderes[r] ?? "").isEmpty }
+                    if !usadas.isEmpty || hayPoder {
+                        Tarjeta {
+                            Text(r.rawValue).font(.headline)
+                            HStack(alignment: .top, spacing: 12) {
+                                ForEach(fichas.indices, id: \.self) { i in
+                                    VStack(spacing: 4) {
+                                        Baldosa(icono: r.icono, rareza: fichas[i].rarezas[r], url: fichas[i].iconos[r], silueta: r.silueta)
+                                        Text(fichas[i].objetos[r] ?? "—").font(.caption2).lineLimit(2)
+                                            .multilineTextAlignment(.center)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                            }
+                            Cuadricula(fichas: fichas) {
+                                ForEach(usadas) { s in
+                                    let ref = fichas[0].estadisticas[r]?.contains(s) == true
+                                    GridRow {
+                                        Text(s.rawValue).font(.footnote)
+                                        ForEach(fichas.indices, id: \.self) { i in
+                                            let t = fichas[i].estadisticas[r]?.contains(s) == true
+                                            Celda(texto: texto(r, s, i, t, ref), estado: estadoNumero(r, s, i, estado(t, ref, i == 0)))
+                                        }
+                                    }
+                                }
+                                if hayPoder {
+                                    GridRow {
+                                        Text("Poder").font(.footnote)
+                                        ForEach(fichas.indices, id: \.self) { i in
+                                            let propio = fichas[i].poderes[r] ?? ""
+                                            let igual = Comparacion.mismoPoder(fichas[0].poderes[r], propio)
+                                            let est: Estado = i == 0 ? .sinDatos : (igual == nil ? .sinDatos : (igual! ? .igual : .distinto))
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(propio.isEmpty ? "—" : propio)
+                                                    .font(.footnote.weight(.semibold)).foregroundStyle(est.color)
+                                                if let t = fichas[i].textosPoder[r], Comparador.clave(t) != Comparador.clave(propio) {
+                                                    Text(t).font(.caption2).foregroundStyle(est.color)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("Los números salen de las piezas leídas con foto (las tuyas o las de una build) o escritas a mano. Entre paréntesis, la diferencia con la ★. Una build importada de la web solo dice qué afijos lleva: ahí solo sale ✓ hasta que le pongas los números (Perfiles → la build → su ranura).")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .padding(16)
+        }
+        .navigationTitle("Equipo")
+    }
+}
+
+struct ParagonComparado: View {
+    let fichas: [Ficha]
+
+    private func tablero(_ f: Ficha, _ i: Int) -> Tablero? {
+        guard let t = f.paragon?.tableros, t.indices.contains(i) else { return nil }
+        return t[i]
+    }
+
+    private func texto(_ valor: String?, _ ref: String?, _ esRef: Bool) -> (String, Estado) {
+        guard let v = valor, !v.isEmpty else { return ("—", .sinDatos) }
+        if esRef { return (v, .sinDatos) }
+        guard let r = ref, !r.isEmpty else { return (v, .sinDatos) }
+        return (v, Comparador.clave(v) == Comparador.clave(r) ? .igual : .distinto)
+    }
+
+    /// Número con la diferencia respecto a la referencia: «12 (−3)».
+    private func numero(_ v: Int?, _ ref: Int?, _ esRef: Bool) -> (String, Estado) {
+        guard let v else { return ("—", .sinDatos) }
+        if esRef { return ("\(v)", .sinDatos) }
+        guard let ref else { return ("\(v)", .sinDatos) }
+        let d = v - ref
+        let extra = d == 0 ? "" : " (\(d > 0 ? "+" : "−")\(abs(d)))"
+        return ("\(v)\(extra)", CompararParagon.atributo(build: ref, mio: v))
+    }
+
+    var body: some View {
+        let maximo = fichas.map { $0.paragon?.tableros.count ?? 0 }.max() ?? 0
+        ScrollView {
+            VStack(spacing: 12) {
+                Tarjeta {
+                    Text("Puntos").font(.headline)
+                    Cuadricula(fichas: fichas) {
+                        GridRow {
+                            Text("Gastados").font(.footnote)
+                            ForEach(fichas.indices, id: \.self) { i in
+                                let r = numero(fichas[i].paragon?.gastados, fichas[0].paragon?.gastados, i == 0)
+                                Celda(texto: r.0, estado: r.1)
+                            }
+                        }
+                        GridRow {
+                            Text("Sin gastar").font(.footnote)
+                            ForEach(fichas.indices, id: \.self) { i in
+                                let r = numero(fichas[i].paragon?.restantes, fichas[0].paragon?.restantes, i == 0)
+                                Celda(texto: r.0, estado: .sinDatos)
+                            }
+                        }
+                    }
+                }
+                if maximo == 0 {
+                    Tarjeta { Text("Ninguno tiene tableros todavía.").foregroundStyle(.secondary) }
+                }
+                ForEach(0..<maximo, id: \.self) { i in
+                    Tarjeta {
+                        Text("Tablero \(i + 1)").font(.headline)
+                        Cuadricula(fichas: fichas) {
+                            GridRow {
+                                Text("Nombre").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let r = texto(tablero(fichas[k], i)?.nombre, tablero(fichas[0], i)?.nombre, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                            GridRow {
+                                Text("Glifo").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let t = tablero(fichas[k], i)
+                                    let r = texto(t?.glifoNombreFoto ?? t?.glifo,
+                                                  tablero(fichas[0], i).flatMap { $0.glifoNombreFoto ?? $0.glifo }, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                            GridRow {
+                                Text("Nivel glifo").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let r = numero(tablero(fichas[k], i)?.glifoNivel, tablero(fichas[0], i)?.glifoNivel, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                            GridRow {
+                                Text("Bono glifo").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let r = numero(tablero(fichas[k], i)?.glifoValor.map { Int($0.rounded()) }, tablero(fichas[0], i)?.glifoValor.map { Int($0.rounded()) }, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                            GridRow {
+                                Text("Puntos aquí").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let r = numero(tablero(fichas[k], i)?.puntosEfectivos, tablero(fichas[0], i)?.puntosEfectivos, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                            ForEach(Tablero.atributos) { a in
+                                GridRow {
+                                    Text(a.nombre).font(.footnote)
+                                    ForEach(fichas.indices, id: \.self) { k in
+                                        let r = numero(tablero(fichas[k], i)?[keyPath: a.ruta],
+                                                       tablero(fichas[0], i)?[keyPath: a.ruta], k == 0)
+                                        Celda(texto: r.0, estado: r.1)
+                                    }
+                                }
+                            }
+                            GridRow {
+                                Text("Nodos").font(.footnote)
+                                ForEach(fichas.indices, id: \.self) { k in
+                                    let n = tablero(fichas[k], i)?.nodos.count
+                                    let r = numero(n == 0 ? nil : n, tablero(fichas[0], i).flatMap { $0.nodos.isEmpty ? nil : $0.nodos.count }, k == 0)
+                                    Celda(texto: r.0, estado: r.1)
+                                }
+                            }
+                        }
+                        ForEach(fichas.indices.dropFirst(), id: \.self) { k in
+                            TableroDibujo(ref: tablero(fichas[0], i), otro: tablero(fichas[k], i),
+                                          nombreRef: fichas[0].nombre, nombreOtro: fichas[k].nombre)
+                        }
+                        if let ref = tablero(fichas[0], i) {
+                            ForEach(fichas.indices.dropFirst(), id: \.self) { k in
+                                let falta = CompararParagon.faltantes(build: ref, mio: tablero(fichas[k], i))
+                                if !falta.isEmpty && !ref.nodos.isEmpty && !(tablero(fichas[k], i)?.nodos.isEmpty ?? true) {
+                                    Text("A \(fichas[k].nombre) le faltan: " + falta.map(\.nombre).joined(separator: ", "))
+                                        .font(.footnote).foregroundStyle(Color.red)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle("Paragon")
+    }
+}
+
+struct DijesComparado: View {
+    let fichas: [Ficha]
+
+    /// Primero los de la referencia, luego los que solo tienen los demás.
+    private var claves: [String] {
+        var c = fichas[0].dijes.keys.sorted()
+        for f in fichas.dropFirst() {
+            for k in f.dijes.keys.sorted() where !c.contains(k) { c.append(k) }
+        }
+        return c
+    }
+
+    private func dije(_ k: String) -> Nodo? { fichas.compactMap { $0.dijes[k] }.first }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                if claves.isEmpty {
+                    Tarjeta { Text("Ninguno tiene dijes todavía.").foregroundStyle(.secondary) }
+                }
+                ForEach(claves, id: \.self) { k in
+                    let ref = fichas[0].dijes[k] != nil
+                    Tarjeta {
+                        HStack(alignment: .top, spacing: 12) {
+                            Baldosa(icono: "📿", rareza: .legendario, tam: 42)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(dije(k)?.nombre ?? k).font(.subheadline.bold())
+                                if let t = dije(k)?.texto, !t.isEmpty {
+                                    Text(t).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        HStack(spacing: 8) {
+                            ForEach(fichas.indices, id: \.self) { i in
+                                let t = fichas[i].dijes[k] != nil
+                                let e: Estado = i == 0 ? (t ? .igual : .sinDatos)
+                                    : (t && ref ? .igual : (!t && ref ? .falta : (t ? .distinto : .sinDatos)))
+                                let s = t ? (i == 0 || ref ? "✓" : "+") : (ref && i != 0 ? "✗" : "–")
+                                Text("\(s) \(fichas[i].nombre)")
+                                    .font(.caption.bold()).foregroundStyle(e.color)
+                                    .padding(.horizontal, 10).padding(.vertical, 5)
+                                    .background(Capsule().fill(e.color.opacity(0.16)))
+                            }
+                        }
+                    }
+                }
+                Text("✓ lo tiene · ✗ le falta · + lo tiene y la referencia no. Se comparan por nombre: si uno está en inglés, corrígelo en la pestaña Dijes.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .padding(16)
+        }
+        .navigationTitle("Dijes")
+    }
+}
