@@ -1,0 +1,73 @@
+CAMBIOS DE ESTA RONDA (22-dic-2026) — D4Comparador
+=====================================================
+Se compara con el zip que enviaste. Aquí está el detalle de lo que se ha
+tocado para las 5 mejoras pedidas. Nada más cambia.
+
+NUEVOS (4 ficheros)
+-------------------
+  Sources/MecanicaVista.swift        Pantalla de la mecánica de cada clase
+                                     (la fila que antes solo era «Pericia con armas»).
+  Sources/DatosES.swift              Lee Recursos/datos_es.json (textos de Wowhead).
+  Recursos/mecanicas_clases.json     Las 8 mecánicas en español con sus textos e iconos.
+  Recursos/datos_es.json             271 descripciones de habilidad, 531 textos de nodo
+                                     del Paragon y 133 nombres internos traducidos.
+
+MODIFICADOS (13)
+----------------
+  Sources/App.swift                  R2/R3: sección «Tus personajes» agrupada por clase
+                                     (cabecera plegable; si una clase no tiene personajes
+                                     no aparece), «Añadir personaje» → NuevoPersonaje
+                                     (nombre + clase), deslizar para borrar, navegación con
+                                     un solo navigationDestination (enum Destino) y
+                                     FilasPerfil: clase de solo lectura en un personaje.
+  Sources/Datos.swift                R2: struct Personaje, personajes y personajeActivo,
+                                     crearPersonaje / seleccionarPersonaje / borrarPersonaje,
+                                     sincronización tras cada cambio y migración del dato
+                                     antiguo (un solo personaje) al abrir la app.
+  Sources/Copias.swift               R2: la copia total guarda y restaura los personajes.
+  Sources/Clase.swift                R4: mecanicaNombre y mecanicaIcono (las 8 clases).
+  Sources/ArbolClaseVista.swift      R5: descripción de la habilidad en español en el árbol
+                                     de las 7 clases (antes «Sin descripción todavía»).
+  Sources/Planos.swift               R5: nombre en español de los nodos del Paragon
+                                     («Generic Magic HPPercent» → «Vida máxima»…).
+  Sources/TableroExacto.swift        R5: texto de los nodos raros y legendarios de las
+                                     clases que no tienen guía (antes solo el nombre).
+  Sources/Modelo.swift               R1: engarce «daño físico» / «de daño físico».
+  Sources/CatalogoObjetos.swift      R1: ídem.
+  Sources/Dano.swift                 R1: ídem.
+  Sources/Aporte.swift               Texto de ayuda actualizado (Perfiles → Tus personajes).
+  Sources/ComparaVista.swift         Texto de ayuda actualizado (ídem).
+  PENDIENTE_CLASES.md                Memoria del trabajo actualizada.
+
+BORRADOS (56 PNG, ~1,9 MB)
+--------------------------
+Ya se cargan de la web (wow.zamimg.com) con Sprites; no hace falta tenerlos:
+  23 × Recursos/gl_*.png        (glifos del Bárbaro: ambidiestro, atracción mortal,
+                                 bebedor, cólera, contendiente, desentranar, dominar,
+                                 explotar, hirviente, impávido, ira, maestro de armas,
+                                 mariscal, pelear, poderío, remolino, retumbo, tajador,
+                                 territorial, triturador, venganza, verdugo, zampasangre)
+  24 × Recursos/hab_*.png       (iconos de habilidad con id numérico)
+  9  × Recursos/leg_*.png       (leg_01 … leg_08 y leg_10)
+Quedan 266 PNG en Recursos, todos referenciados por el código.
+
+LAS 5 MEJORAS, EN CORTO
+-----------------------
+1. Daño físico: el engarce acepta las dos formas («daño físico» y «de daño físico»).
+2. Perfiles con clase fija: puedes crear todos los personajes que quieras; cada uno
+   tiene su equipo, Paragon, dijes, daño y su clase, que ya no se cambia.
+   La app se queda con el último que estabas usando y migra solo lo que había.
+3. «Tus personajes»: en Perfiles, cabecera por clase (solo si tiene personajes),
+   al pulsar se despliegan sus nombres con «en uso» marcado; «Añadir personaje» abre
+   el formulario; desliza un nombre hacia la izquierda para borrarlo.
+4. Mecánica por clase: la fila dice la mecánica de cada clase —
+   Bárbaro → Pericia con armas; Druida → Favores de espíritu; Nigromante → Libro de
+   Muertos; Hechicero → Encantamientos; Pícaro → Especialización; Espiritista → Sala
+   de los espíritus; Paladín → Juramentos; Brujo → Esquirlas de alma.
+5. Idioma: los textos de Wowhead en español entran en el árbol de habilidades y en
+   los tableros del Paragon.
+
+AVISO
+-----
+Aquí no hay compilador de Swift: nada de esto se ha compilado. Si Codemagic o Xcode
+marca un error, pásame el texto y lo corrijo.

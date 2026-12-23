@@ -1,0 +1,85 @@
+import SwiftUI
+
+/// Las builds publicadas en Wowhead, ya traducidas (Recursos/builds_wowhead.json). No hace falta conexión.
+/// Solo traen equipo (afijos, aspectos, únicos y engarces); las habilidades y glifos salen en las notas.
+struct BuildWowhead: Decodable, Identifiable {
+    let id: Int
+    let nombre: String
+    let clase: String
+    let temporada: Int
+    let popularidad: Int
+    let url: String
+    let metas: [String: Meta]
+    let avisos: [String]
+
+    static let todas: [BuildWowhead] = {
+        guard let u = Bundle.main.url(forResource: "builds_wowhead", withExtension: "json"),
+              let d = try? Data(contentsOf: u),
+              let lista = try? JSONDecoder().decode([BuildWowhead].self, from: d) else { return [] }
+        return lista
+    }()
+
+    /// Nombre con el que se guarda (la temporada evita confundir dos versiones de la misma build).
+    var titulo: String { nombre.contains("Season \(temporada)") ? nombre : "\(nombre) (T\(temporada))" }
+
+    func crear() -> Build {
+        var m: [Ranura: Meta] = [:]
+        for (clave, meta) in metas {
+            if let r = Ranura(rawValue: clave) { m[r] = meta }
+        }
+        var b = Build(nombre: titulo, metas: m, avisos: avisos + ["Sacada de \(url)"])
+        b.clase = Clase(rawValue: clase)
+        return b
+    }
+}
+
+struct BuildsWowheadVista: View {
+    @EnvironmentObject var datos: Datos
+    let alElegir: (UUID) -> Void
+    @State private var clase: Clase = .barbaro
+    @State private var buscar = ""
+
+    private var lista: [BuildWowhead] {
+        BuildWowhead.todas.filter {
+            $0.clase == clase.rawValue && (buscar.isEmpty || $0.nombre.localizedCaseInsensitiveContains(buscar))
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Picker("Clase", selection: $clase) {
+                    // Wowhead no trae builds de todas las clases.
+                    ForEach(Clase.allCases.filter { c in BuildWowhead.todas.contains { $0.clase == c.rawValue } }) {
+                        Text($0.nombre).tag($0)
+                    }
+                }
+            } footer: {
+                Text("Al tocar una se guarda en tus builds. Los nombres de las builds vienen en inglés.")
+            }.listRowBackground(Color.clear)
+            Section {
+                ForEach(lista) { w in
+                    Button { elegir(w) } label: {
+                        VStack(alignment: .leading) {
+                            Text(w.nombre)
+                            Text("Temporada \(w.temporada)").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }.listRowBackground(Color.clear)
+        }
+        .searchable(text: $buscar, prompt: "Torbellino se escribe Whirlwind")
+        .fondoD4()
+        .navigationTitle("Builds de Wowhead")
+    }
+
+    private func elegir(_ w: BuildWowhead) {
+        if let ya = datos.builds.first(where: { $0.nombre == w.titulo }) {
+            alElegir(ya.id)
+            return
+        }
+        let b = w.crear()
+        datos.builds.append(b)
+        alElegir(b.id)
+    }
+}

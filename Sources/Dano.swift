@@ -1,0 +1,335 @@
+import Foundation
+
+/// Cada dato de la hoja de estadísticas del personaje que usa el cálculo de daño.
+/// El orden importa: al leer una captura se usa el primero cuya etiqueta coincide.
+enum Campo: String, Codable, CaseIterable, Identifiable {
+    case fuerza = "Fuerza"
+    case armaContundente = "Daño base de arma contundente"
+    case armaCortante = "Daño base de arma cortante"
+    case armaDoble = "Daño base de doble empuñadura"
+    case velArma = "Velocidad de arma"
+    case velAtaque = "Bonus de velocidad de ataque (%)"
+    case probCritico = "Prob. de golpe crítico (%)"
+    case danoCritico = "Daño de golpe crítico (%)"
+    case vulnerable = "Daño por vulnerabilidad (%)"
+    case todo = "Todo el daño (%)"
+    case fisico = "Daño físico (%)"
+    case cercanos = "Daño contra enemigos cercanos (%)"
+    case elite = "Daño contra élites (%)"
+    case saludables = "Daño contra enemigos saludables (%)"
+    case heridos = "Daño contra enemigos heridos (%)"
+    case sangrado = "Daño contra enemigos con sangrado (%)"
+    case estadoSaludable = "Daño en estado saludable (%)"
+    case fortificado = "Daño con fortificación (%)"
+    case vesania = "Daño mientras tienes vesanía (%)"
+    case sobrepoder = "Daño de sobrepoder (%)"
+    case probSobrepoder = "Prob. de sobrepoder (%)"
+    // Solo informativos (se leen de la hoja, no entran en el cálculo de daño).
+    case nivel = "Nivel"
+    case inteligencia = "Inteligencia"
+    case voluntad = "Voluntad"
+    case destreza = "Destreza"
+    case dureza = "Dureza"
+    case armadura = "Armadura"
+    case resFisica = "Resistencia física"
+    case resFuego = "Resistencia al fuego"
+    case resRayos = "Resistencia a los rayos"
+    case resFrio = "Resistencia al frío"
+    case resVeneno = "Resistencia al veneno"
+    case resSombra = "Resistencia a la sombra"
+    case danoFuego = "Daño con fuego (%)"
+    case danoRayos = "Daño con rayos (%)"
+    case danoFrio = "Daño con frío (%)"
+    case danoSagrado = "Daño sagrado (%)"
+    case danoVeneno = "Daño con veneno (%)"
+    case danoSombra = "Daño con sombra (%)"
+    case espinas = "Espinas"
+    case vidaMaxima = "Vida máxima"
+    case pociones = "Capacidad de pociones"
+    case curacionRecibida = "Curación recibida (%)"
+    var id: String { rawValue }
+
+    /// Etiqueta tal y como sale en el juego, en minúsculas y sin tildes.
+    var etiqueta: String {
+        switch self {
+        case .fuerza: return #"^fuerza\b"#
+        case .armaContundente: return #"dano base de arma contundente"#
+        case .armaCortante: return #"dano base de arma cortante"#
+        case .armaDoble: return #"dano base de armas? de doble"#
+        case .velArma: return #"^velocidad de arma"#
+        case .velAtaque: return #"bonus de velocidad de ataque"#
+        case .probCritico: return #"^prob.*golpe critico"#
+        case .danoCritico: return #"^dano de golpe critico"#
+        case .vulnerable: return #"^dano por vulnerabilidad"#
+        case .todo: return #"^todo el dano"#
+        case .fisico: return #"^dano (?:de )?fisico"#
+        case .cercanos: return #"^dano.*cercanos"#
+        case .elite: return #"^dano.*elite"#
+        case .saludables: return #"^dano.*contra.*saludable"#
+        case .heridos: return #"^dano.*heridos"#
+        case .sangrado: return #"^dano.*sangrado"#
+        case .estadoSaludable: return #"^dano.*(?:estado saludable|mientras.*saludable)"#
+        case .fortificado: return #"^dano.*fortificacion"#
+        case .vesania: return #"^dano.*vesania"#
+        case .sobrepoder: return #"^dano.*sobrepoder"#
+        case .probSobrepoder: return #"^prob.*sobrepoder"#
+        case .nivel: return #"^nivel$"#
+        case .inteligencia: return #"^inteligencia$"#
+        case .voluntad: return #"^voluntad$"#
+        case .destreza: return #"^destreza$"#
+        case .dureza: return #"^dureza$"#
+        case .armadura: return #"^armadura$"#
+        case .resFisica: return #"^resistencia fisica"#
+        case .resFuego: return #"^resistencia al fuego"#
+        case .resRayos: return #"^resistencia a los rayos"#
+        case .resFrio: return #"^resistencia al frio"#
+        case .resVeneno: return #"^resistencia al veneno"#
+        case .resSombra: return #"^resistencia a la sombra"#
+        case .danoFuego: return #"^dano con fuego"#
+        case .danoRayos: return #"^dano con rayos"#
+        case .danoFrio: return #"^dano con frio"#
+        case .danoSagrado: return #"^dano sagrado"#
+        case .danoVeneno: return #"^dano con veneno"#
+        case .danoSombra: return #"^dano con sombra"#
+        case .espinas: return #"^espinas"#
+        case .vidaMaxima: return #"^vida maxima"#
+        case .pociones: return #"^capacidad de pociones"#
+        case .curacionRecibida: return #"^curacion recibida"#
+        }
+    }
+
+    var esArma: Bool { self == .armaContundente || self == .armaCortante || self == .armaDoble }
+
+    /// Los que suman en el mismo grupo aditivo (se pueden activar o no según la situación).
+    static let aditivos: [Campo] = [
+        .vulnerable, .todo, .fisico, .cercanos, .elite, .saludables, .heridos, .sangrado,
+        .estadoSaludable, .fortificado, .vesania, .sobrepoder,
+    ]
+    static let porDefecto: Set<Campo> = [.vulnerable, .todo, .fisico, .cercanos, .elite, .vesania]
+    /// Daños elementales: en la fórmula de la guía son una zona multiplicativa propia (B3).
+    static let elementales: [Campo] = [.danoFuego, .danoRayos, .danoFrio, .danoSagrado, .danoVeneno, .danoSombra]
+}
+
+struct Habilidad: Codable {
+    var nombre = "Torbellino"
+    var arma = Campo.armaCortante      // con qué tipo de arma pega
+    var porcentaje = 0.0               // % de daño de arma por golpe (de la descripción de la habilidad)
+    var rango = 0
+    var golpesPorAtaque = 1.0
+    var usaVelAtaque = false           // las habilidades canalizadas no suelen aprovecharla
+    var elemento: Campo?               // elemento de la habilidad (zona B3 de la fórmula de la guía); nil = físico/ninguno
+}
+
+struct DatosDano: Codable {
+    var valores: [Campo: Double] = [:]
+    var aplican: Set<Campo> = Campo.porDefecto
+    var multiplicadores: [Double] = []   // [x]% que no salen en el equipo (aspectos, paragon, glifos…)
+    var habilidad = Habilidad()
+    var vulnerable = true                // el enemigo está vulnerable
+    var porPuntoFuerza = 0.001           // 1 punto = 0,1 % de daño de habilidad
+    var criticoBase = 1.5
+    var vulnerableBase = 1.2
+    var golpeReal: Double?               // golpe que ves en el juego, para calibrar
+    var factor: Double?                  // calibración: real / estimado
+    var misHabilidades: [String: EstadoHabilidad]?   // puntos y uso de cada habilidad (Habilidades.swift)
+    var mCrit: Double?                   // [x]% solo sobre el daño crítico (lo pone el cálculo de glifos)
+    var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
+    var usaFormulaGuia: Bool { formulaGuia ?? true }
+}
+
+struct CambioDano {
+    var golpe: Double   // % de cambio
+    var dps: Double
+    var notas: [String]
+}
+
+enum Dano {
+    /// Daño de un golpe. Es una estimación: sirve sobre todo para comparar (antes / después).
+    static func golpe(_ d: DatosDano) -> Double {
+        func v(_ c: Campo) -> Double { d.valores[c] ?? 0 }
+        let arma = v(d.habilidad.arma)
+        guard arma > 0 else { return 0 }
+        let porc = d.habilidad.porcentaje > 0 ? d.habilidad.porcentaje : 100
+        let fuerza = 1 + v(.fuerza) * d.porPuntoFuerza
+        let prob = min(max(v(.probCritico) / 100, 0), 1)
+        let csd = v(.danoCritico) / 100
+        let cm = 1 + (d.mCrit ?? 0) / 100
+        let mult = d.multiplicadores.reduce(1.0) { $0 * (1 + $1 / 100) }
+
+        if d.usaFormulaGuia {
+            // Fórmula de la guía de InfinityBuilds (Lord of Hatred):
+            // arma × habilidad × atributo × A × B1 × B2 × B3 × D
+            //   A  = 1 + suma de los % de daño (sin crítico, vulnerable ni elemental)
+            //   B1 = 1 + daño crítico (solo en golpes críticos)       B2 = 1 + daño vulnerable (si el enemigo lo está)
+            //   B3 = 1 + daño del elemento de la habilidad             D  = cada [x]% por separado, ×1,5 crítico, ×1,2 vulnerable
+            var a = 0.0
+            for c in Campo.aditivos where c != .vulnerable && d.aplican.contains(c) { a += v(c) / 100 }
+            let b2 = (d.vulnerable && d.aplican.contains(.vulnerable)) ? 1 + v(.vulnerable) / 100 : 1
+            let b3 = d.habilidad.elemento.map { 1 + v($0) / 100 } ?? 1
+            let critico = (1 - prob) + prob * (1 + csd) * d.criticoBase * cm
+            let vul = d.vulnerable ? d.vulnerableBase : 1
+            return arma * porc / 100 * fuerza * (1 + a) * critico * b2 * b3 * mult * vul * (d.factor ?? 1)
+        }
+
+        var aditivo = 0.0
+        for c in Campo.aditivos where d.aplican.contains(c) {
+            if c == .vulnerable && !d.vulnerable { continue }
+            aditivo += v(c) / 100
+        }
+        let esperado = (1 - prob) * (1 + aditivo) + prob * (1 + aditivo + csd) * d.criticoBase * cm
+        let vul = d.vulnerable ? d.vulnerableBase : 1
+        return arma * porc / 100 * fuerza * esperado * mult * vul * (d.factor ?? 1)
+    }
+
+    static func dps(_ d: DatosDano) -> Double {
+        let h = d.habilidad
+        let velArma = max(d.valores[.velArma] ?? 1, 0.1)
+        let ataque = h.usaVelAtaque ? 1 + (d.valores[.velAtaque] ?? 0) / 100 : 1
+        return golpe(d) * max(h.golpesPorAtaque, 0.0001) * velArma * ataque
+    }
+
+    /// Cuánto cambia el daño al cambiar `viejo` por `nuevo`. Solo cuenta lo que se puede traducir a números:
+    /// fuerza, crítico, velocidad de ataque, multiplicadores [x] y el DPS del arma.
+    static func cambio(_ d: DatosDano, viejo: Objeto?, nuevo: Objeto) -> CambioDano? {
+        let base = golpe(d)
+        guard base > 0 else { return nil }
+        var x = d
+        var factor = 1.0
+        var notas: [String] = []
+        for s in Stat.allCases {
+            let a = viejo?.stats[s] ?? 0, b = nuevo.stats[s] ?? 0
+            guard a != b else { continue }
+            switch s {
+            case .fuerza, .todasEstadisticas: x.valores[.fuerza, default: 0] += b - a
+            case .danoTodo: x.valores[.todo, default: 0] += b - a
+            case .danoVulnerable: x.valores[.vulnerable, default: 0] += b - a
+            case .probCritico: x.valores[.probCritico, default: 0] += b - a
+            case .danoCritico: x.valores[.danoCritico, default: 0] += b - a
+            case .velAtaque: x.valores[.velAtaque, default: 0] += b - a
+            case .multCritico, .multVulnerable, .multTodo, .multFisico:
+                factor *= (1 + b / 100) / (1 + a / 100)
+            default: continue
+            }
+        }
+        let pa = viejo?.multPoder ?? 0, pb = nuevo.multPoder ?? 0
+        if pa != pb { factor *= (1 + pb / 100) / (1 + pa / 100) }
+        if let a = viejo?.dps, let b = nuevo.dps, a > 0 {
+            x.valores[x.habilidad.arma, default: 0] *= b / a
+            notas.append("Arma: \(formato(a)) → \(formato(b)) de DPS")
+        }
+        notas.append("Aspectos y únicos solo cuentan si les has puesto su [x]% al editar la pieza; engarces no.")
+        let g = golpe(x) * factor
+        let p = dps(x) * factor
+        return CambioDano(golpe: (g / base - 1) * 100, dps: (p / dps(d) - 1) * 100, notas: notas)
+    }
+
+    static func porcentaje(_ v: Double) -> String {
+        (v >= 0 ? "+" : "−") + formato((abs(v) * 10).rounded() / 10) + " %"
+    }
+}
+
+// MARK: Lectura de la hoja de estadísticas
+
+enum LectorPersonaje {
+    private static func coincide(_ patron: String, _ s: String) -> Bool {
+        s.range(of: patron, options: .regularExpression) != nil
+    }
+
+    /// Valor al final de la línea: «Prob. de golpe crítico 72,6 %».
+    private static func finalDeLinea(_ n: String) -> Double? {
+        Lector.numeros(#"([0-9][0-9.,]*)\s*%?\s*$"#, en: n).first
+    }
+
+    private static func soloNumero(_ n: String) -> Double? {
+        guard coincide(#"^\s*[0-9][0-9.,]*\s*%?\s*$"#, n) else { return nil }
+        return finalDeLinea(n)
+    }
+
+    /// Si la etiqueta y el número salen en cajas distintas, se busca el número a su derecha y a su altura.
+    private static func vecino(de l: Linea, en lineas: [Linea]) -> Double? {
+        var mejor: (Double, Double)?   // (distancia, valor)
+        for o in lineas where o.caja.minX > l.caja.minX {
+            guard let v = soloNumero(Lector.normaliza(o.texto)) else { continue }
+            let alto = max(l.caja.height, o.caja.height)
+            guard abs(o.caja.midY - l.caja.midY) < alto * 0.9 else { continue }
+            let dist = Double(o.caja.minX - l.caja.maxX)
+            if mejor == nil || dist < mejor!.0 { mejor = (dist, v) }
+        }
+        return mejor?.1
+    }
+
+    /// Lee la hoja por filas: el número va a la derecha y la etiqueta (que puede partirse en dos líneas) a su izquierda y a su altura.
+    static func leer(_ lineas: [Linea]) -> [Campo: Double] {
+        var res: [Campo: Double] = [:]
+        for v in lineas {
+            let nv = Lector.normaliza(v.texto).trimmingCharacters(in: .whitespaces)
+            guard let valor = soloNumero(nv) else { continue }
+            let etiquetas = lineas.filter { o in
+                o.caja.maxX <= v.caja.minX + 0.01 && soloNumero(Lector.normaliza(o.texto)) == nil
+                    && abs(o.caja.midY - v.caja.midY) < max(o.caja.height, v.caja.height) * 1.3
+            }.sorted { $0.caja.midY > $1.caja.midY }
+            guard !etiquetas.isEmpty else { continue }
+            let texto = Lector.normaliza(etiquetas.map(\.texto).joined(separator: " ")).trimmingCharacters(in: .whitespaces)
+            if let c = Campo.allCases.first(where: { coincide($0.etiqueta, texto) }) { res[c] = valor }
+        }
+        // Respaldo: etiqueta y número en la misma línea de texto.
+        for l in lineas {
+            let n = Lector.normaliza(l.texto).trimmingCharacters(in: .whitespaces)
+            guard let c = Campo.allCases.first(where: { coincide($0.etiqueta, n) }) else { continue }
+            if let v = finalDeLinea(n), !coincide(#"^[^0-9]*$"#, n) {
+                if res[c] == nil { res[c] = v }
+            } else if let v = vecino(de: l, en: lineas) {
+                if res[c] == nil { res[c] = v }
+            }
+        }
+        return res
+    }
+}
+
+// MARK: Lectura de la habilidad (foto o web)
+
+struct Candidato: Identifiable {
+    let id = UUID()
+    let valor: Double
+    let texto: String
+}
+
+enum LectorHabilidad {
+    /// «62,5 % de daño» (español) o «62.5% damage» (inglés).
+    static func numero(_ s: String, espanol: Bool) -> Double? {
+        var t = s.trimmingCharacters(in: .whitespaces)
+        if espanol {
+            t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+        } else {
+            t = t.replacingOccurrences(of: ",", with: "")
+        }
+        return Double(t)
+    }
+
+    static func candidatas(_ texto: String, espanol: Bool, nombre: String = "") -> [Candidato] {
+        let plano = texto.replacingOccurrences(of: "\n", with: " ")
+        guard let re = try? NSRegularExpression(
+            pattern: #"([0-9][0-9.,]*)\s*%\s*(?:of\s+)?(?:weapon\s+)?(?:de\s+)?(?:da[nñ]o|damage)"#,
+            options: [.caseInsensitive]) else { return [] }
+        let ns = plano as NSString
+        var todos: [Candidato] = []
+        for m in re.matches(in: plano, range: NSRange(location: 0, length: ns.length)) {
+            guard let v = numero(ns.substring(with: m.range(at: 1)), espanol: espanol) else { continue }
+            let ini = max(0, m.range.location - 70)
+            let fin = min(ns.length, m.range.location + m.range.length + 70)
+            let trozo = ns.substring(with: NSRange(location: ini, length: fin - ini))
+            todos.append(Candidato(valor: v, texto: trozo))
+        }
+        let clave = Lector.normaliza(nombre)
+        let propios = todos.filter {
+            let t = Lector.normaliza($0.texto)
+            return (!clave.isEmpty && t.contains(clave)) || t.contains("whirlwind") || t.contains("torbellino")
+        }
+        return Array((propios.isEmpty ? todos : propios).prefix(15))
+    }
+
+    static func rango(_ texto: String) -> Int? {
+        let n = Lector.normaliza(texto)
+        return Lector.numeros(#"(?:rango|rank)\s*([0-9]+)"#, en: n).first.map { Int($0) }
+    }
+}

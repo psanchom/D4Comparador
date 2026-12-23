@@ -1,0 +1,31 @@
+name: D4Comparador
+options:
+  bundleIdPrefix: com.hobby
+targets:
+  D4Comparador:
+    type: application
+    platform: iOS
+    scheme: {}
+    deploymentTarget: "17.0"
+    sources:
+      - Sources
+      - Assets.xcassets
+      - path: Recursos
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: D4 Comparador
+        CFBundleShortVersionString: "0.67"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Para fotografiar objetos de la pantalla del PC.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hobby.d4comparador
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"

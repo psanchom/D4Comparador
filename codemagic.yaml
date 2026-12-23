@@ -1,0 +1,36 @@
+workflows:
+  ios-sin-firmar:
+    name: IPA sin firmar (SideStore)
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generar proyecto
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compilar y empaquetar
+        script: |
+          set -o pipefail
+          xcodebuild -project D4Comparador.xcodeproj -scheme D4Comparador \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          APP=build/Build/Products/Release-iphoneos/D4Comparador.app
+          echo "=== Contenido de la app compilada ==="
+          ls -la "$APP" | head -40
+          echo "=== Ejecutable declarado ==="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist"
+          test -f "$APP/D4Comparador" || { echo "FALTA EL EJECUTABLE D4Comparador"; exit 1; }
+          file "$APP/D4Comparador"
+          rm -rf Payload D4Comparador.ipa Descarga.zip
+          mkdir Payload
+          ditto "$APP" Payload/D4Comparador.app
+          xattr -cr Payload
+          chmod +x Payload/D4Comparador.app/D4Comparador
+          ditto -c -k --sequesterRsrc --keepParent Payload D4Comparador.ipa
+          echo "=== Contenido del IPA ==="
+          unzip -l D4Comparador.ipa | grep -E "D4Comparador.app/(D4Comparador|Info.plist)$"
+          zip -q Descarga.zip D4Comparador.ipa
+    artifacts:
+      - Descarga.zip
+      - D4Comparador.ipa

@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árbol de habilidades · Maqueta</title>
+<style>
+  :root{
+    --oro:#d9b472; --oro-claro:#f3dcab; --oro-osc:#6f5730; --bronce:#8a6b3d;
+    --rojo:#a8261c; --rojo-vivo:#ff4a35; --verde:#2f6b34; --fondo:#0b0b0a;
+    --tinta:#e6d7b8; --tinta-apag:#a99c84;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh; background:
+      radial-gradient(1100px 700px at 20% -10%, #2a1c10 0%, transparent 55%),
+      radial-gradient(900px 700px at 100% 110%, #1a110a 0%, transparent 60%),
+      #08080a;
+    color:var(--tinta);
+    font-family:-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display:flex; justify-content:center; align-items:flex-start; gap:46px;
+    padding:34px 26px 40px; flex-wrap:wrap;
+  }
+  .serif{ font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; }
+
+  /* ---------- Notas laterales ---------- */
+  .notas{ width:360px; padding-top:14px; }
+  .notas__sobretitulo{ font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:#b58c4d; margin-bottom:8px; }
+  .notas h1{ font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; font-weight:600; font-size:30px; line-height:1.12; margin:0 0 8px; color:var(--oro-claro); text-shadow:0 2px 0 #000; }
+  .notas__sub{ color:#b9aa90; font-size:14px; line-height:1.5; margin:0 0 20px; }
+  .leyenda{ display:flex; flex-direction:column; gap:11px; margin-bottom:22px; }
+  .leyenda__fila{ display:flex; gap:12px; align-items:flex-start; font-size:13.5px; line-height:1.42; color:#d8c9ad; }
+  .leyenda__ic{ flex:0 0 34px; height:34px; display:flex; align-items:center; justify-content:center; }
+  .muestra-cuad{ width:26px; height:26px; border-radius:3px; background:linear-gradient(145deg,#6b5330,#2a1d10); border:1px solid #c59a52; box-shadow:inset 0 0 0 2px #120d07, 0 2px 5px #000; }
+  .muestra-rombo{ width:19px; height:19px; transform:rotate(45deg); background:linear-gradient(145deg,#5a452a,#20170d); border:1.5px solid #c59a52; box-shadow:0 0 8px #ffb34733; }
+  .muestra-rombo.loh{ border-color:#c0463a; background:linear-gradient(145deg,#5a2a22,#1e0d0b); }
+  .muestra-red{ width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#6a5333,#22180c); border:1.5px solid #c59a52; }
+  .muestra-red.gris{ filter:grayscale(.8) brightness(.7); }
+  .notas h2{ font-family:"Palatino Linotype",Georgia,serif; font-size:15px; letter-spacing:.06em; color:var(--oro); margin:22px 0 8px; text-transform:uppercase; }
+  .notas ul{ margin:0; padding-left:18px; color:#c9bba1; font-size:13.5px; line-height:1.55; }
+  .notas ul li{ margin-bottom:5px; }
+  .notas code{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; background:#1b1710; border:1px solid #3b2f1b; padding:1px 5px; border-radius:4px; color:#e9cf9a; }
+  .notas__pie{ margin-top:22px; font-size:12px; color:#8f826d; line-height:1.5; border-top:1px solid #2a2318; padding-top:12px; }
+
+  /* ---------- Teléfono ---------- */
+  .telefono{
+    position:relative; width:412px; height:866px; flex:0 0 auto;
+    border-radius:58px; padding:10px;
+    background:linear-gradient(145deg,#3a3a40,#0f0f12 35%,#1b1b20 70%,#3a3a40);
+    box-shadow:0 40px 80px -20px #000, 0 0 0 1px #000, inset 0 0 0 2px #2c2c31;
+  }
+  .pantalla{
+    position:relative; width:100%; height:100%; border-radius:48px; overflow:hidden;
+    background:#0d0c0a; box-shadow:inset 0 0 0 1px #000;
+    display:flex; flex-direction:column;
+  }
+  .isla{
+    position:absolute; top:11px; left:50%; transform:translateX(-50%);
+    width:112px; height:31px; border-radius:20px; background:#000; z-index:60;
+    box-shadow:inset 0 0 0 1px #141416;
+  }
+  .estado{
+    height:48px; flex:0 0 48px; display:flex; align-items:center; justify-content:space-between;
+    padding:14px 26px 0; font-size:14px; font-weight:600; color:#f2ead9; letter-spacing:.01em;
+    background:#0d0c0a; z-index:40;
+  }
+  .estado__iconos{ display:flex; gap:5px; align-items:center; }
+  .estado__iconos span{ display:inline-block; }
+
+  /* Barra superior de la app */
+  .barra{
+    flex:0 0 50px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 12px 0 6px;
+    background:linear-gradient(180deg,#1d1811 0%,#130f0a 70%,#0c0a07 100%);
+    border-bottom:1px solid #3c2e1b;
+    box-shadow:0 1px 0 #000, 0 8px 18px -8px #000;
+    position:relative; z-index:30;
+  }
+  .barra__atras{
+    width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+    color:var(--oro); font-size:34px; line-height:1; padding-bottom:4px; cursor:pointer;
+    border-radius:50%; border:1px solid transparent; background:transparent; font-family:Georgia,serif;
+  }
+  .barra__atras:hover{ border-color:#4b3a22; background:#1c160f; }
+  .barra__titulo{
+    font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--oro-claro); text-shadow:0 1px 0 #000, 0 0 14px #d69a3d33; text-align:center;
+    white-space:nowrap;
+  }
+  .barra__der{ font-size:11px; color:#a9916a; text-align:right; line-height:1.2; white-space:nowrap; }
+  .barra__der b{ display:block; color:#e6cf9e; font-size:12px; letter-spacing:.04em; }
+
+  .subbarra{
+    flex:0 0 30px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:0 16px; font-size:11.5px; color:#b6a688;
+    background:linear-gradient(180deg,#0c0a07,#110e09);
+    border-bottom:1px solid #2d2417; position:relative; z-index:25;
+  }
+  .subbarra__puntos{ display:flex; align-items:center; gap:7px; white-space:nowrap; }
+  .subbarra__puntos b{ color:var(--oro-claro); font-size:12.5px; }
+  .orbe{
+    width:11px; height:11px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffd27d,#c0432b 70%,#52120c);
+    box-shadow:0 0 8px #ff8a3a88;
+  }
+  .subbarra__ayuda{ font-size:10.5px; color:#8e7f66; white-space:nowrap; }
+
+  /* ---------- Lienzo del árbol ---------- */
+  .arbol{
+    position:relative; flex:1 1 auto; overflow:hidden; touch-action:none; cursor:grab;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(60,54,30,.35) 0%, transparent 60%),
+      radial-gradient(90% 70% at 20% 100%, rgba(40,50,26,.3) 0%, transparent 65%),
+      linear-gradient(180deg,#14150e 0%,#0e100b 45%,#0a0b08 100%);
+  }
+  .arbol:active{ cursor:grabbing; }
+  .arbol::after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:8;
+    background:radial-gradient(85% 75% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  .lienzo{
+    position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform;
+  }
+  .lienzo__tex{
+    position:absolute; inset:0; pointer-events:none; opacity:.4;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/></svg>");
+    mix-blend-mode:overlay;
+  }
+  .banda{
+    position:absolute; border-radius:8px;
+    background:linear-gradient(180deg, rgba(46,39,24,.42) 0%, rgba(24,21,13,.3) 45%, rgba(14,12,8,.18) 100%);
+    border:1px solid rgba(122,96,55,.22);
+    box-shadow:inset 0 0 46px rgba(0,0,0,.55), inset 0 1px 0 rgba(224,183,112,.06);
+    pointer-events:none;
+  }
+  .cat{
+    position:absolute; display:flex; align-items:center; gap:13px; white-space:nowrap;
+    font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    font-size:19px; font-weight:700; letter-spacing:.26em; text-transform:uppercase;
+    color:#d9b775; text-shadow:0 1px 0 #000, 0 0 14px rgba(216,150,60,.25);
+    pointer-events:none; z-index:2;
+  }
+  .cat::before, .cat::after{
+    content:""; width:130px; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(196,154,90,.65), rgba(240,206,140,.8));
+  }
+  .cat::after{ background:linear-gradient(270deg, transparent, rgba(196,154,90,.65), rgba(240,206,140,.8)); }
+  .cat i{
+    width:7px; height:7px; transform:rotate(45deg); background:#b48b4e; display:inline-block;
+    box-shadow:0 0 6px rgba(255,190,90,.4); flex:0 0 7px;
+  }
+  svg.lineas{ position:absolute; left:0; top:0; pointer-events:none; overflow:visible; }
+
+  /* Nodos */
+  .nodo{ position:absolute; cursor:pointer; z-index:3; }
+  .nodo *{ pointer-events:none; }
+  .nodo:active{ transform:scale(.985); }
+
+  .main{
+    width:96px; height:96px; padding:5px; border-radius:5px;
+    background:linear-gradient(145deg,#6e5632 0%,#3a2c18 30%,#1b140b 70%,#4a3820 100%);
+    border:2px solid #0b0805;
+    box-shadow:0 0 0 1px #7c6138f0, inset 0 0 0 2px #0c0906, 0 8px 16px rgba(0,0,0,.75);
+  }
+  .main__marco{
+    width:100%; height:100%; padding:4px; border-radius:2px;
+    background:linear-gradient(145deg,#2a2013,#120d08);
+    border:1px solid rgba(205,163,95,.55); box-shadow:inset 0 0 8px #000;
+  }
+  .main img{ width:100%; height:100%; display:block; object-fit:cover; border-radius:1px; }
+  .main.on{
+    box-shadow:0 0 0 1px #e7b96c, inset 0 0 0 2px #0c0906, 0 0 22px rgba(255,161,66,.45), 0 8px 16px rgba(0,0,0,.75);
+  }
+  .main.on .main__marco{ border-color:#ecc27a; }
+  .main.off img{ filter:grayscale(.85) brightness(.55) contrast(.95); }
+  .main.off{ background:linear-gradient(145deg,#3d3427 0%,#221c13 40%,#120e09 100%); box-shadow:0 0 0 1px #4a3d2a, inset 0 0 0 2px #0c0906, 0 6px 12px rgba(0,0,0,.6); }
+  .main .cursor{ position:absolute; inset:-2px; }
+
+  .rango{
+    position:absolute; left:0; width:96px; top:170px; text-align:center;
+    font-family:"Palatino Linotype",Georgia,serif; font-weight:700; font-size:15px; letter-spacing:.03em;
+    color:#f1d391; text-shadow:0 1px 2px #000, 0 0 8px rgba(255,170,60,.25);
+  }
+  .rango.off{ color:#7d7362; text-shadow:0 1px 1px #000; font-weight:600; font-size:13px; }
+  .rango.max{ color:#ffd77a; }
+
+  .rombo{
+    width:40px; height:40px; border-radius:3px; transform:rotate(45deg);
+    background:linear-gradient(145deg,#69522f,#2b1f10 60%,#171009);
+    border:2px solid #0b0805;
+    box-shadow:0 0 0 1px #9c7943, inset 0 0 0 2px #120d07, 0 5px 10px rgba(0,0,0,.65);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .rombo__in{
+    width:30px; height:30px; transform:rotate(-45deg); overflow:hidden; border-radius:2px;
+    border:1px solid rgba(210,168,100,.55); background:#0a0806; box-shadow:inset 0 0 5px #000;
+  }
+  .rombo__in img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .nodo.variante.on .rombo{
+    border-color:#0b0805;
+    box-shadow:0 0 0 1px #eec27a, 0 0 18px rgba(255,165,70,.5), inset 0 0 0 2px #120d07, 0 5px 10px rgba(0,0,0,.65);
+    background:linear-gradient(145deg,#8a6c3b,#3a2a15 60%,#1d140a);
+  }
+  .nodo.variante.off .rombo__in img{ filter:grayscale(.9) brightness(.5); }
+  .nodo.variante.loh.off .rombo{ border-color:#3a1f1b; box-shadow:0 0 0 1px #63322a, inset 0 0 0 2px #120d07, 0 5px 10px rgba(0,0,0,.65); }
+  .nodo.variante.loh.off .rombo__in{ border-color:#7b3f34; }
+  .nodo.variante.loh.on .rombo{
+    box-shadow:0 0 0 1px #ffb066, 0 0 20px rgba(255,84,50,.55), inset 0 0 0 2px #120d07, 0 5px 10px rgba(0,0,0,.65);
+    background:linear-gradient(145deg,#8a4b30,#3a1e13 60%,#1d0f0a);
+  }
+  .nodo.variante.loh::after{
+    content:"LoH"; position:absolute; left:50%; bottom:-15px; transform:translateX(-50%);
+    font-size:8px; letter-spacing:.08em; color:#d98f79; font-weight:700; text-shadow:0 1px 1px #000;
+  }
+  .nodo.variante.on::before{
+    content:""; position:absolute; left:50%; top:50%; width:54px; height:54px;
+    transform:translate(-50%,-50%) rotate(45deg); border:1px solid rgba(255,214,140,.28); border-radius:5px;
+    pointer-events:none;
+  }
+
+  .redondo{
+    width:42px; height:42px; border-radius:50%; padding:3px;
+    background:linear-gradient(145deg,#6f5835,#332615 55%,#1a130b);
+    border:2px solid #0b0805;
+    box-shadow:0 0 0 1px #9b7a46, inset 0 0 0 2px #100c07, 0 5px 10px rgba(0,0,0,.6);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .redondo img{
+    width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;
+    border:1px solid rgba(214,172,104,.45); background:#0b0907;
+  }
+  .nodo.mod.on .redondo{
+    box-shadow:0 0 0 1px #eec27a, 0 0 16px rgba(255,165,70,.45), inset 0 0 0 2px #100c07, 0 5px 10px rgba(0,0,0,.6);
+    background:linear-gradient(145deg,#8b6e3d,#3c2c16 55%,#1d140a);
+  }
+  .nodo.mod.off .redondo img{ filter:grayscale(.9) brightness(.5); }
+
+  .cruce{
+    width:8px; height:8px; transform:rotate(45deg);
+    background:#3a2d1a; border:1px solid #8a6b3d; box-shadow:0 0 4px #000;
+  }
+  .cruce.on{ background:#b33a25; border-color:#ff8b5c; box-shadow:0 0 8px rgba(255,90,50,.65); }
+
+  /* líneas SVG */
+  .linea-base{ fill:none; stroke:#0a0805; stroke-width:5.4; stroke-linecap:round; stroke-linejoin:round; }
+  .linea-metal{ fill:none; stroke:#5c4a2d; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.95; }
+  .linea-on-sombra{ fill:none; stroke:rgba(255,70,35,.55); stroke-width:6.5; stroke-linecap:round; stroke-linejoin:round; filter:blur(2px); }
+  .linea-on{ fill:none; stroke:#e0452c; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 3px rgba(255,92,50,.9)); }
+
+  /* Botones de zoom */
+  .zoom{
+    position:absolute; right:10px; bottom:14px; z-index:20; display:flex; flex-direction:column; gap:8px;
+  }
+  .zoom button{
+    width:34px; height:34px; border-radius:50%; cursor:pointer;
+    background:linear-gradient(145deg,#4d3b21,#20170c); color:#f0d59d;
+    border:1px solid #0b0805; box-shadow:0 0 0 1px #987745, 0 4px 10px rgba(0,0,0,.6);
+    font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; font-family:Georgia,serif;
+  }
+  .zoom button:active{ transform:translateY(1px); }
+
+  /* ---------- Ficha / tooltip ---------- */
+  .velo{
+    position:absolute; inset:0; z-index:45; background:rgba(0,0,0,.45);
+    opacity:0; pointer-events:none; transition:opacity .22s ease;
+  }
+  .velo.on{ opacity:1; pointer-events:auto; }
+
+  .ficha{
+    position:absolute; left:0; right:0; bottom:0; z-index:50;
+    height:78%; max-height:78%;
+    transform:translateY(106%); transition:transform .28s cubic-bezier(.2,.8,.25,1);
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(95,72,34,.32) 0%, transparent 60%),
+      linear-gradient(180deg,#1c1710 0%,#14110c 40%,#0e0c09 100%);
+    border-top:1px solid #8a6b3d;
+    box-shadow:0 -14px 40px rgba(0,0,0,.85), inset 0 1px 0 rgba(240,206,140,.15);
+    border-radius:20px 20px 0 0;
+    overflow-y:auto; overflow-x:hidden; color:var(--tinta);
+    padding:0 0 18px;
+    scrollbar-width:thin; scrollbar-color:#5c4a2d transparent;
+  }
+  .ficha.on{ transform:translateY(0); }
+  .ficha::-webkit-scrollbar{ width:5px; }
+  .ficha::-webkit-scrollbar-thumb{ background:#5c4a2d; border-radius:4px; }
+  .ficha__adorno{
+    height:5px; margin:7px 14px 0; border-radius:4px;
+    background:linear-gradient(90deg, transparent, #6b5330 20%, #c59a52 50%, #6b5330 80%, transparent);
+    opacity:.55;
+  }
+  .ficha__cerrar{
+    position:sticky; top:6px; float:right; margin:6px 10px 0 0; z-index:5;
+    width:28px; height:28px; border-radius:50%; cursor:pointer;
+    background:#1c150d; color:#e6c98f; border:1px solid #7a5f37; font-size:15px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px #000;
+  }
+  .ficha__cab{
+    clear:both; display:flex; flex-direction:column; align-items:center; padding:4px 22px 0;
+  }
+  .ficha__icono{
+    width:74px; height:74px; padding:5px; border-radius:6px; margin-top:-6px;
+    background:linear-gradient(145deg,#71603d 0%,#3a2c18 35%,#171009 75%,#5a4525 100%);
+    border:2px solid #0b0805;
+    box-shadow:0 0 0 1px #b08a4f, inset 0 0 0 2px #0a0805, 0 8px 18px rgba(0,0,0,.75);
+  }
+  .ficha__icono img{ width:100%; height:100%; object-fit:cover; border-radius:2px; display:block; border:1px solid rgba(220,180,110,.35); }
+  .ficha__nombre{
+    font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    font-size:25px; font-weight:700; letter-spacing:.02em; color:#f5e6c2;
+    text-shadow:0 2px 3px #000, 0 0 18px rgba(255,190,90,.18); margin-top:10px; text-align:center;
+  }
+  .ficha__rango{
+    width:min(290px,82%); margin-top:8px; text-align:center; position:relative;
+    font-family:"Palatino Linotype",Georgia,serif; font-size:11.5px; font-weight:700;
+    letter-spacing:.24em; color:#e8cc91; text-shadow:0 1px 1px #000;
+    padding:3px 10px; border-top:1px solid #7c6138; border-bottom:1px solid #7c6138;
+    background:linear-gradient(90deg, rgba(20,15,9,.1), rgba(70,52,26,.55) 50%, rgba(20,15,9,.1));
+    overflow:hidden;
+  }
+  .ficha__rango::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:var(--pct,30%);
+    background:linear-gradient(90deg, rgba(196,143,60,.28), rgba(230,178,88,.38));
+    border-right:1px solid rgba(255,214,140,.55);
+  }
+  .ficha__rango span{ position:relative; z-index:1; }
+  .ficha__etiquetas{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; padding:0 10px; }
+  .et{
+    font-size:11.5px; padding:3px 9px; border-radius:2px; border:1px solid #4a3a22;
+    background:linear-gradient(180deg,#231b10,#16110a); color:#d8c39c; letter-spacing:.02em; white-space:nowrap;
+  }
+  .et--cat{ background:linear-gradient(180deg,#33622f,#1e3a1d); border-color:#5d9450; color:#dcf0d0; }
+  .ficha__cuerpo{ padding:12px 20px 0; }
+  .ficha__coste{ font-size:12.5px; color:#d7c29c; line-height:1.55; }
+  .ficha__coste b{ color:#efc36d; font-weight:600; }
+  .ficha__desc{ font-size:13.5px; line-height:1.55; color:#d9cbb2; margin:6px 0 0; }
+  .ficha__desc b, .ficha__sig b, .ficha__desc strong{ color:#efc36d; font-weight:600; }
+  .ficha__sig{ font-size:12.5px; color:#bfae92; margin-top:8px; line-height:1.5; }
+  .ficha__sig .et2{ font-family:"Palatino Linotype",Georgia,serif; color:#c8a962; }
+  .ficha__sig .delta{ color:#e8b85c; font-weight:600; }
+  .ficha__requisito{ font-size:11.5px; color:#a3937b; font-style:italic; margin-top:9px; text-align:center; }
+  .ficha__tipo{ font-size:11.5px; color:#c8ab7a; margin-top:3px; text-align:center; display:flex; gap:5px; justify-content:center; align-items:center; }
+  .ficha__tipo i{
+    width:13px; height:13px; display:inline-block;
+    background:radial-gradient(circle at 35% 35%, #e2a35c, #7c3a1d 70%, #2a150a);
+    border-radius:50% 50% 45% 45%; box-shadow:0 0 4px #000, inset 0 0 0 1px #0d0805;
+  }
+  .ficha__sep{
+    display:flex; align-items:center; gap:10px; margin:14px 20px 6px;
+    font-family:"Palatino Linotype",Georgia,serif; font-size:11.5px; letter-spacing:.22em;
+    color:#c5a568; text-transform:uppercase;
+  }
+  .ficha__sep::before, .ficha__sep::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, #6f5730); }
+  .ficha__sep::after{ background:linear-gradient(270deg, transparent, #6f5730); }
+  .ficha__sep i{ width:6px; height:6px; transform:rotate(45deg); background:#c5a568; display:inline-block; }
+
+  .mejoras{ display:flex; flex-direction:column; gap:7px; padding:4px 14px 0; }
+  .mejora{
+    display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; cursor:pointer;
+    background:linear-gradient(180deg,#1d1811 0%,#14110c 100%);
+    border:1px solid #382d1c; border-radius:4px; padding:8px 10px; color:inherit; font:inherit;
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.04), 0 2px 5px rgba(0,0,0,.35);
+    transition:border-color .15s, background .15s, box-shadow .15s, opacity .15s;
+  }
+  .mejora:hover{ border-color:#6c5531; }
+  .mejora__ic{
+    flex:0 0 34px; height:34px; border-radius:50%; overflow:hidden;
+    border:1px solid #8a6b3d; background:#0b0907; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 2px #1a130b, 0 0 0 3px #5f4b2c, 0 2px 5px #000;
+  }
+  .mejora__ic img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .mejora.romboide .mejora__ic{ border-radius:4px; transform:rotate(45deg) scale(.86); }
+  .mejora.romboide .mejora__ic img{ transform:rotate(-45deg) scale(1.18); }
+  .mejora.loh .mejora__ic{ border-color:#a54335; box-shadow:0 0 0 2px #1a0f0b, 0 0 0 3px #6d2e25, 0 2px 5px #000; }
+  .mejora__tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .mejora__tx b{
+    font-family:"Palatino Linotype",Georgia,serif; font-size:13.5px; font-weight:700; color:#e9d6ac;
+    letter-spacing:.01em; display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  }
+  .mejora__tx b em{ font-style:normal; font-family:-apple-system,"Segoe UI",sans-serif; font-size:9px; font-weight:700; letter-spacing:.06em; color:#f0a48f; border:1px solid #7c3a2b; background:#2a130e; padding:0 4px; border-radius:2px; }
+  .mejora__tx span{ font-size:12px; line-height:1.45; color:#b8a98f; }
+  .mejora.activa{
+    border-color:#b08a4f; background:linear-gradient(180deg,#2b2112 0%,#1a140c 100%);
+    box-shadow:inset 0 0 0 1px rgba(230,184,100,.22), 0 0 16px rgba(255,150,50,.12), 0 2px 6px rgba(0,0,0,.4);
+  }
+  .mejora.activa .mejora__tx b{ color:#ffe2a6; }
+  .mejora.activa .mejora__tx span{ color:#d3c3a6; }
+  .mejora.loh.activa{ border-color:#c0523f; box-shadow:inset 0 0 0 1px rgba(255,120,90,.22), 0 0 16px rgba(255,80,50,.16), 0 2px 6px rgba(0,0,0,.4); }
+  .mejora.vacia{ opacity:.55; }
+  .mejora.vacia .mejora__tx span{ font-style:italic; }
+  .mejora__marca{
+    margin-left:auto; font-size:9.5px; color:#e6c586; letter-spacing:.06em; align-self:center;
+    padding-left:6px; white-space:nowrap;
+  }
+  .mejora.activa .mejora__marca{ color:#f6d791; }
+  .mejora.loh.activa .mejora__marca{ color:#ffb099; }
+
+  .grupo-titulo{
+    display:flex; align-items:center; gap:8px; padding:0 16px; margin-top:9px;
+    font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#9c8866;
+  }
+  .grupo-titulo::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, #4a3c24, transparent); }
+
+  @media (max-width: 860px){
+    body{ gap:22px; padding:18px 10px 30px; }
+    .notas{ width:min(390px,94vw); order:2; }
+    .telefono{ transform:scale(.94); transform-origin:top center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="telefono" id="telefono">
+  <div class="pantalla">
+    <div class="isla"></div>
+
+    <div class="estado">
+      <span>9:41</span>
+      <span class="estado__iconos">
+        <span aria-hidden="true">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="#f2ead9"><rect x="0" y="7" width="3" height="4" rx=".6"/><rect x="4.5" y="5" width="3" height="6" rx=".6"/><rect x="9" y="2.5" width="3" height="8.5" rx=".6"/><rect x="13.5" y="0" width="3" height="11" rx=".6"/></svg>
+        </span>
+        <span aria-hidden="true">
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="20" height="11" rx="3" stroke="#f2ead9" stroke-opacity=".55"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="#f2ead9"/><path d="M22.5 4v4c1-.3 1.6-1 1.6-2s-.6-1.7-1.6-2z" fill="#f2ead9" fill-opacity=".6"/></svg>
+        </span>
+      </span>
+    </div>
+
+    <div class="barra">
+      <button class="barra__atras" aria-label="Atrás">‹</button>
+      <div class="barra__titulo">Árbol de habilidades</div>
+      <div class="barra__der"><b>Bárbaro</b>Nivel 60</div>
+    </div>
+
+    <div class="subbarra">
+      <span class="subbarra__puntos"><i class="orbe"></i> Puntos: <b id="puntosTotal">51</b> / 83</span>
+      <span class="subbarra__ayuda">Arrastra · rueda para zoom · toca un nodo</span>
+    </div>
+
+    <div class="arbol" id="arbol">
+      <div class="lienzo" id="lienzo">
+        <div class="lienzo__tex" id="tex"></div>
+        <svg class="lineas" id="lineas" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="bandas"></div>
+        <div id="nodos"></div>
+      </div>
+      <div class="zoom">
+        <button id="mas" aria-label="Acercar">+</button>
+        <button id="menos" aria-label="Alejar">−</button>
+      </div>
+    </div>
+
+    <div class="velo" id="velo"></div>
+    <div class="ficha" id="ficha" aria-hidden="true"></div>
+  </div>
+</div>
+
+<aside class="notas">
+  <div class="notas__sobretitulo">Maqueta · sin tocar aún el código Swift</div>
+  <h1>Árbol de habilidades<br>al estilo del juego</h1>
+  <p class="notas__sub">Así quedaría la pantalla dentro de la app. Es interactiva: arrastra el lienzo, usa la rueda o los botones <b>+ −</b> y toca los nodos (sobre todo <b>Torbellino</b>) para ver su ficha.</p>
+
+  <div class="leyenda">
+    <div class="leyenda__fila">
+      <span class="leyenda__ic"><span class="muestra-cuad"></span></span>
+      <span><b>Habilidad activa.</b> Nodo cuadrado con el icono del juego (recortado de tus capturas) y su rango <code>x/15</code> debajo.</span>
+    </div>
+    <div class="leyenda__fila">
+      <span class="leyenda__ic"><span class="muestra-rombo"></span></span>
+      <span><b>Variantes.</b> 3 rombos por habilidad: 2 de base y 1 de <i>Lord of Hatred</i> (marcado <b>LoH</b> en rojo). Se elige una.</span>
+    </div>
+    <div class="leyenda__fila">
+      <span class="leyenda__ic"><span class="muestra-red"></span></span>
+      <span><b>Modificadores.</b> Dos pares de nodos redondos (A y B); se elige uno de cada par.</span>
+    </div>
+    <div class="leyenda__fila">
+      <span class="leyenda__ic"><span class="muestra-red gris"></span></span>
+      <span><b>Estado.</b> Lo activo se ilumina en oro y el camino recorrido en rojo carmesí; lo no puesto queda apagado.</span>
+    </div>
+  </div>
+
+  <h2>Qué imita del juego</h2>
+  <ul>
+    <li>Lienzo oscuro con pan y zoom (como el tablero de Paragon de la app).</li>
+    <li>Las 6 categorías apiladas: Básica, Principal, Defensiva, Refriega, Dominio de las armas y Definitiva.</li>
+    <li>Las 24 habilidades del Bárbaro con sus nombres en español y sus iconos reales.</li>
+    <li>Conexiones grabadas en bronce y tramo activo en rojo con brillo.</li>
+    <li>Ficha al tocar: rango, etiquetas, coste, descripción, siguiente rango y la lista de mejoras (variantes y modificadores) con lo elegido iluminado.</li>
+  </ul>
+
+  <h2>Notas de la maqueta</h2>
+  <ul>
+    <li>Solo <b>Torbellino</b> lleva el texto real de tus capturas; el resto de fichas muestran texto de relleno hasta leer las 24 imágenes.</li>
+    <li>Las mejoras de Torbellino se pueden pulsar para cambiar la elección y ver cómo se ilumina el nodo en el árbol.</li>
+    <li>Los iconos están recortados de tus PNG y guardados en <code>Mockups/iconos/</code>.</li>
+  </ul>
+
+  <div class="notas__pie">Cuando te guste el resultado, se pasa a SwiftUI en <code>Sources/</code> (pantalla nueva + datos de habilidades y mejoras leídos de tus capturas).</div>
+</aside>
+
+<script>
+/* ====================== DATOS DE LA MAQUETA ====================== */
+const CATEGORIAS = [
+  { nombre:"Básica", skills:[
+    { clave:"acometida", nombre:"Acometida", icono:"acometida.png", rango:15, selV:1, selA:0, selB:0 },
+    { clave:"desollar", nombre:"Desollar", icono:"desollar.png", rango:5, selV:0, selA:1, selB:0 },
+    { clave:"frenesi", nombre:"Frenesí", icono:"frenesi.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"porrazo", nombre:"Porrazo", icono:"porrazo.png", rango:0, selV:0, selA:0, selB:0 },
+  ]},
+  { nombre:"Principal", skills:[
+    { clave:"ataque-doble", nombre:"Ataque doble", icono:"ataque-doble.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"ataque-tectonico", nombre:"Ataque tectónico", icono:"ataque-tectonico.png", rango:5, selV:0, selA:0, selB:0 },
+    { clave:"hender", nombre:"Hender", icono:"hender.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"martillo-de-los-ancestros", nombre:"Martillo de los Ancestros", icono:"martillo-de-los-ancestros.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"torbellino", nombre:"Torbellino", icono:"torbellino.png", rango:5, selV:0, selA:0, selB:0,
+      etiquetas:["Principal","Canalizada","Torbellino","Marcial"],
+      coste:"Coste de furia: <b>6,5</b> por segundo<br>Probabilidad de golpe de suerte: <b>20%</b>",
+      desc:"Atacas rápidamente a los enemigos cercanos y les infliges <b>3.556</b> [<b>71,5%</b>] de daño.",
+      siguiente:'<span class="et2">◆ Daño ▸</span> <span class="delta">3.912</span> [<b>78,7%</b>]',
+      requisito:"Requiere cualquier arma del arsenal completa",
+      tipo:"Daño físico",
+      variantes:[
+        { icono:"mejora-torb-1.png", nombre:"Pulverización", desc:"Torbellino también explota para infligir <b>889</b> de daño de fuego y <b>2.487</b> de daño de quemadura durante <b>5</b> s. Torbellino ahora inflige daño de fuego." },
+        { icono:"mejora-torb-2.png", nombre:"Tornado", desc:"Torbellino también crea <b>2</b> tolvaneras, cada una de las cuales inflige <b>3.078</b> de daño." },
+        { icono:"mejora-torb-7.png", nombre:"Enrollamiento", loh:true, desc:"Atacar con otra habilidad otorga <b>4</b> acumulaciones de carga, hasta un máximo de <b>20</b>, pero decae con el tiempo. Tu Torbellino inflige un <b>1%</b> más de daño y obtiene un <b>1%</b> de velocidad de movimiento por acumulación. Mientras Torbellino tenga cargas, lanza metralla de hierro a los enemigos cercanos para infligir <b>821</b> de daño y <b>684</b> de daño de sangrado durante <b>5</b> s." },
+      ],
+      mods:[
+        [
+          { icono:"mejora-torb-3.png", nombre:"Debilitar", desc:"Los golpes críticos de Torbellino debilitan a los enemigos durante <b>4</b> s." },
+          { icono:"mejora-torb-4.png", nombre:"Bonus de daño de canalización", desc:"Canalizar Torbellino hace que inflijas un <b>1%</b> más de daño cada vez que golpea a un enemigo. Se acumula hasta <b>25</b> veces." },
+        ],
+        [
+          { icono:"mejora-torb-5.png", nombre:"Bonus de daño de coste", desc:"Torbellino inflige un <b>40%</b> más de daño y cuesta <b>10</b> más de furia." },
+          { icono:"mejora-torb-6.png", nombre:"Velocidad de movimiento", desc:"Obtienes un <b>12%</b> más de velocidad de movimiento mientras usas Torbellino." },
+        ],
+      ]
+    },
+  ]},
+  { nombre:"Defensiva", skills:[
+    { clave:"grito-alentador", nombre:"Grito alentador", icono:"grito-alentador.png", rango:5, selV:0, selA:0, selB:0 },
+    { clave:"grito-desafiante", nombre:"Grito desafiante", icono:"grito-desafiante.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"piel-ferrea", nombre:"Piel férrea", icono:"piel-ferrea.png", rango:1, selV:0, selA:0, selB:0 },
+    { clave:"pisoton", nombre:"Pisotón", icono:"pisoton.png", rango:0, selV:0, selA:0, selB:0 },
+  ]},
+  { nombre:"Refriega", skills:[
+    { clave:"carga", nombre:"Carga", icono:"carga.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"grito-de-guerra", nombre:"Grito de guerra", icono:"grito-de-guerra.png", rango:5, selV:0, selA:0, selB:0 },
+    { clave:"patada", nombre:"Patada", icono:"patada.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"salto-ofensivo", nombre:"Salto ofensivo", icono:"salto-ofensivo.png", rango:0, selV:0, selA:0, selB:0 },
+  ]},
+  { nombre:"Dominio de las armas", skills:[
+    { clave:"golpe-mortal", nombre:"Golpe mortal", icono:"golpe-mortal.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"lanzamiento-poderoso", nombre:"Lanzamiento poderoso", icono:"lanzamiento-poderoso.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"ruptura", nombre:"Ruptura", icono:"ruptura.png", rango:5, selV:0, selA:0, selB:0 },
+    { clave:"tenaza-de-acero", nombre:"Tenaza de acero", icono:"tenaza-de-acero.png", rango:0, selV:0, selA:0, selB:0 },
+  ]},
+  { nombre:"Definitiva", skills:[
+    { clave:"colera-de-berseker", nombre:"Cólera de berserker", icono:"colera-de-berseker.png", rango:0, selV:0, selA:0, selB:0 },
+    { clave:"llamada-de-los-ancestros", nombre:"Llamada a los Ancestros", icono:"llamada-de-los-ancestros.png", rango:5, selV:0, selA:0, selB:0 },
+    { clave:"voragine-de-hierro", nombre:"Vorágine de hierro", icono:"voragine-de-hierro.png", rango:0, selV:0, selA:0, selB:0 },
+  ]},
+];
+
+/* ====================== GEOMETRÍA ====================== */
+const W = 1452, H = 1866;
+const BAND_H = 298, BAND_GAP = 10, BAND_Y0 = 14, HEAD_H = 40;
+const CL_W = 280, CL_H = 250, CL_X0 = 26, CL_PASO = 282;
+const P = {
+  main:{ x:28, y:68, s:96, cx:76, cy:116 },
+  A:[{x:56,y:30},{x:102,y:30}], r:21,
+  B:[{x:56,y:216},{x:102,y:216}],
+  V:[{x:194,y:58},{x:240,y:116},{x:194,y:174}], vs:40,
+  jI:{x:14,y:116}, jD:{x:152,y:116},
+  rangoY:170
+};
+
+let fichaAbierta = null;   // skill seleccionada para la ficha
+let escala = .46, tx = -480 * .46, ty = -6;
+
+const lienzo = document.getElementById('lienzo');
+const nodosEl = document.getElementById('nodos');
+const bandasEl = document.getElementById('bandas');
+const lineasEl = document.getElementById('lineas');
+
+function colocar(skill, ci, si){
+  return { x: CL_X0 + si * CL_PASO, y: BAND_Y0 + ci * (BAND_H + BAND_GAP) + HEAD_H };
+}
+
+function path(pts){
+  return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+}
+
+function el(html){
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+
+function render(){
+  // bandas + títulos
+  let bHTML = '';
+  CATEGORIAS.forEach((cat, ci) => {
+    const by = BAND_Y0 + ci * (BAND_H + BAND_GAP);
+    bHTML += `<div class="banda" style="left:12px;top:${by}px;width:${W - 24}px;height:${BAND_H - 8}px"></div>`;
+    bHTML += `<div class="cat" style="left:26px;top:${by + 2}px"><i></i><span>${cat.nombre}</span><i></i></div>`;
+  });
+  bandasEl.innerHTML = bHTML;
+
+  // líneas base y activas
+  let base = '', onSombra = '', on = '';
+  let nodosHTML = '';
+
+  CATEGORIAS.forEach((cat, ci) => {
+    cat.skills.forEach((sk, si) => {
+      const { x: ox, y: oy } = colocar(sk, ci, si);
+      const X = v => ox + v, Y = v => oy + v;
+      const activo = sk.rango > 0;
+
+      // ---- líneas base del cluster
+      const segs = [
+        [[X(28),Y(116)],[X(14),Y(116)]],
+        [[X(14),Y(116)],[X(14),Y(30)],[X(102),Y(30)]],
+        [[X(14),Y(116)],[X(14),Y(216)],[X(102),Y(216)]],
+        [[X(124),Y(116)],[X(240),Y(116)]],
+        [[X(152),Y(116)],[X(152),Y(58)],[X(194),Y(58)]],
+        [[X(152),Y(116)],[X(152),Y(174)],[X(194),Y(174)]],
+      ];
+      segs.forEach(s => {
+        const d = path(s);
+        base += `<path class="linea-base" d="${d}"/><path class="linea-metal" d="${d}"/>`;
+      });
+
+      // ---- líneas encendidas (rojo) del camino elegido
+      if (activo){
+        const lit = [];
+        lit.push([[X(28),Y(116)],[X(14),Y(116)]]);
+        // variante elegida
+        if (sk.selV === 0) lit.push([[X(124),Y(116)],[X(152),Y(116)],[X(152),Y(58)],[X(194),Y(58)]]);
+        else if (sk.selV === 1) lit.push([[X(124),Y(116)],[X(240),Y(116)]]);
+        else lit.push([[X(124),Y(116)],[X(152),Y(116)],[X(152),Y(174)],[X(194),Y(174)]]);
+        // modificadores elegidos (par A y par B)
+        const ax = P.A[sk.selA].x, bx = P.B[sk.selB].x;
+        lit.push([[X(14),Y(116)],[X(14),Y(30)],[X(ax),Y(30)]]);
+        lit.push([[X(14),Y(116)],[X(14),Y(216)],[X(bx),Y(216)]]);
+        lit.forEach(s => {
+          const d = path(s);
+          onSombra += `<path class="linea-on-sombra" d="${d}"/>`;
+          on += `<path class="linea-on" d="${d}"/>`;
+        });
+      }
+
+      // ---- nodos
+      // cruces
+      nodosHTML += `<div class="cruce ${activo ? 'on' : ''}" style="left:${X(14)-4}px;top:${Y(116)-4}px"></div>`;
+      nodosHTML += `<div class="cruce ${activo ? 'on' : ''}" style="left:${X(152)-4}px;top:${Y(116)-4}px"></div>`;
+
+      // principales
+      const maxR = sk.rango >= 15;
+      nodosHTML += `
+        <div class="nodo main ${activo ? 'on' : 'off'}" data-skill="${sk.clave}" data-tipo="main"
+             style="left:${X(28)}px;top:${Y(68)}px" title="${sk.nombre}">
+          <div class="main__marco"><img src="iconos/${sk.icono}" alt="${sk.nombre}" draggable="false"></div>
+        </div>
+        <div class="rango ${activo ? (maxR ? 'max' : '') : 'off'}" style="left:${X(28)}px;top:${Y(170)}px">${sk.rango}/15</div>`;
+
+      // variantes (rombos)
+      for (let i = 0; i < 3; i++){
+        const on = activo && sk.selV === i;
+        nodosHTML += `
+          <div class="nodo variante ${on ? 'on' : 'off'} ${i === 2 ? 'loh' : ''}" data-skill="${sk.clave}" data-tipo="v" data-idx="${i}"
+               style="left:${X(P.V[i].x) - 20}px;top:${Y(P.V[i].y) - 20}px">
+            <div class="rombo"><div class="rombo__in"><img src="iconos/${sk.icono}" alt="" draggable="false"></div></div>
+          </div>`;
+      }
+
+      // modificadores (redondos), pares A y B
+      for (let par = 0; par < 2; par++){
+        for (let i = 0; i < 2; i++){
+          const pos = par === 0 ? P.A[i] : P.B[i];
+          const on = activo && ((par === 0 && sk.selA === i) || (par === 1 && sk.selB === i));
+          nodosHTML += `
+            <div class="nodo mod ${on ? 'on' : 'off'}" data-skill="${sk.clave}" data-tipo="${par === 0 ? 'a' : 'b'}" data-idx="${i}"
+                 style="left:${X(pos.x) - 21}px;top:${Y(pos.y) - 21}px">
+              <div class="redondo"><img src="iconos/${sk.icono}" alt="" draggable="false"></div>
+            </div>`;
+        }
+      }
+    });
+  });
+
+  lineasEl.setAttribute('width', W);
+  lineasEl.setAttribute('height', H);
+  lineasEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  lineasEl.innerHTML = base + onSombra + on;
+  nodosEl.innerHTML = nodosHTML;
+  document.getElementById('tex').style.width = W + 'px';
+  document.getElementById('tex').style.height = H + 'px';
+
+  const total = CATEGORIAS.flatMap(c => c.skills).reduce((a, s) => a + s.rango, 0);
+  document.getElementById('puntosTotal').textContent = total;
+}
+
+/* ====================== CÁMARA (PAN / ZOOM) ====================== */
+function aplicarCamara(){
+  const minS = .28, maxS = 1.05;
+  escala = Math.min(maxS, Math.max(minS, escala));
+  lienzo.style.transform = `translate(${tx}px, ${ty}px) scale(${escala})`;
+}
+
+function zoomEn(factor, cx, cy){
+  const nueva = Math.min(1.05, Math.max(.28, escala * factor));
+  const k = nueva / escala;
+  tx = cx - (cx - tx) * k;
+  ty = cy - (cy - ty) * k;
+  escala = nueva;
+  aplicarCamara();
+}
+
+const arbol = document.getElementById('arbol');
+let arrastrando = false, movido = false, px0 = 0, py0 = 0, tx0 = 0, ty0 = 0;
+
+arbol.addEventListener('pointerdown', e => {
+  if (e.target.closest('.zoom')) return;
+  arrastrando = true; movido = false;
+  px0 = e.clientX; py0 = e.clientY; tx0 = tx; ty0 = ty;
+  arbol.setPointerCapture(e.pointerId);
+});
+arbol.addEventListener('pointermove', e => {
+  if (!arrastrando) return;
+  const dx = e.clientX - px0, dy = e.clientY - py0;
+  if (Math.abs(dx) + Math.abs(dy) > 5) movido = true;
+  tx = tx0 + dx; ty = ty0 + dy;
+  aplicarCamara();
+});
+arbol.addEventListener('pointerup', e => {
+  arrastrando = false;
+  try { arbol.releasePointerCapture(e.pointerId); } catch(_){}
+});
+arbol.addEventListener('pointercancel', () => { arrastrando = false; });
+arbol.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = arbol.getBoundingClientRect();
+  zoomEn(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+document.getElementById('mas').addEventListener('click', () => {
+  const r = arbol.getBoundingClientRect();
+  zoomEn(1.18, r.width / 2, r.height / 2);
+});
+document.getElementById('menos').addEventListener('click', () => {
+  const r = arbol.getBoundingClientRect();
+  zoomEn(1 / 1.18, r.width / 2, r.height / 2);
+});
+
+/* ====================== CLICS EN NODOS ====================== */
+function buscarSkill(clave){
+  for (const cat of CATEGORIAS) for (const s of cat.skills) if (s.clave === clave) return { skill:s, categoria:cat.nombre };
+  return null;
+}
+
+nodosEl.addEventListener('click', e => {
+  if (movido) { movido = false; return; }
+  const nodo = e.target.closest('.nodo');
+  if (!nodo) return;
+  const clave = nodo.dataset.skill, tipo = nodo.dataset.tipo;
+  const r = buscarSkill(clave);
+  if (!r) return;
+  const sk = r.skill;
+
+  if (tipo === 'main'){
+    fichaAbierta = clave;
+    abrirFicha();
+    return;
+  }
+  if (sk.rango <= 0) {           // nodo apagado: primero abre la ficha
+    fichaAbierta = clave;
+    abrirFicha();
+    return;
+  }
+  const idx = Number(nodo.dataset.idx);
+  if (tipo === 'v') sk.selV = idx;
+  if (tipo === 'a') sk.selA = idx;
+  if (tipo === 'b') sk.selB = idx;
+  render();
+  if (fichaAbierta === clave) pintarFicha();
+});
+
+/* ====================== FICHA ====================== */
+const ficha = document.getElementById('ficha');
+const velo = document.getElementById('velo');
+
+function cerrarFicha(){
+  ficha.classList.remove('on');
+  ficha.setAttribute('aria-hidden', 'true');
+  velo.classList.remove('on');
+  fichaAbierta = null;
+}
+velo.addEventListener('click', cerrarFicha);
+
+function abrirFicha(){
+  pintarFicha();
+  ficha.classList.add('on');
+  ficha.setAttribute('aria-hidden', 'false');
+  velo.classList.add('on');
+  ficha.scrollTop = 0;
+}
+
+function mejoraHTML(opts){
+  const { icono, nombre, desc, activa, romboide, loh, vacia, tipo, idx, marca } = opts;
+  const clases = ['mejora'];
+  if (romboide) clases.push('romboide');
+  if (loh) clases.push('loh');
+  if (activa) clases.push('activa');
+  if (vacia) clases.push('vacia');
+  return `
+    <button class="${clases.join(' ')}" type="button" data-tipo="${tipo}" data-idx="${idx}">
+      <span class="mejora__ic">${icono ? `<img src="iconos/${icono}" alt="" draggable="false">` : ''}</span>
+      <span class="mejora__tx">
+        <b>${nombre}${loh ? '<em>LoH</em>' : ''}</b>
+        <span>${desc}</span>
+      </span>
+      ${marca ? `<span class="mejora__marca">${marca}</span>` : ''}
+    </button>`;
+}
+
+function pintarFicha(){
+  const r = buscarSkill(fichaAbierta);
+  if (!r) return;
+  const sk = r.skill, cat = r.categoria;
+  const tieneTexto = Array.isArray(sk.variantes);
+  const rango = sk.rango || 0;
+  const pct = Math.round(rango / 15 * 100);
+
+  let html = `<div class="ficha__adorno"></div>
+    <button class="ficha__cerrar" id="cerrarFicha" aria-label="Cerrar">✕</button>
+    <div class="ficha__cab">
+      <div class="ficha__icono"><img src="iconos/${sk.icono}" alt="${sk.nombre}" draggable="false"></div>
+      <div class="ficha__nombre">${sk.nombre}</div>
+      <div class="ficha__rango" style="--pct:${pct}%"><span>RANGO ${rango}/15</span></div>`;
+
+  if (tieneTexto){
+    html += `<div class="ficha__etiquetas">`;
+    sk.etiquetas.forEach((t, i) => {
+      html += `<span class="et ${i === 0 ? 'et--cat' : ''}">${t}</span>`;
+    });
+    html += `</div></div>
+      <div class="ficha__cuerpo">
+        <div class="ficha__coste">${sk.coste}</div>
+        <p class="ficha__desc">${sk.desc}</p>
+        <div class="ficha__sig">Siguiente rango:<br>${sk.siguiente}</div>
+        <div class="ficha__requisito">${sk.requisito}</div>
+        <div class="ficha__tipo"><i></i>${sk.tipo}</div>
+      </div>
+      <div class="ficha__sep"><i></i> Mejoras <i></i></div>
+      <div class="grupo-titulo">Variantes · elige 1</div>
+      <div class="mejoras">`;
+    sk.variantes.forEach((v, i) => {
+      html += mejoraHTML({
+        icono:v.icono, nombre:v.nombre, desc:v.desc, romboide:true, loh:!!v.loh,
+        activa: sk.selV === i, tipo:'v', idx:i,
+        marca: sk.selV === i ? 'Elegida' : ''
+      });
+    });
+    html += `</div>
+      <div class="grupo-titulo">Modificadores A · elige 1</div>
+      <div class="mejoras">`;
+    sk.mods[0].forEach((m, i) => {
+      html += mejoraHTML({
+        icono:m.icono, nombre:m.nombre, desc:m.desc, activa: sk.selA === i, tipo:'a', idx:i,
+        marca: sk.selA === i ? 'Elegido' : ''
+      });
+    });
+    html += `</div>
+      <div class="grupo-titulo">Modificadores B · elige 1</div>
+      <div class="mejoras">`;
+    sk.mods[1].forEach((m, i) => {
+      html += mejoraHTML({
+        icono:m.icono, nombre:m.nombre, desc:m.desc, activa: sk.selB === i, tipo:'b', idx:i,
+        marca: sk.selB === i ? 'Elegido' : ''
+      });
+    });
+    html += `</div>`;
+  } else {
+    const nombresV = ['Variante 1','Variante 2','Variante 3'];
+    html += `<div class="ficha__etiquetas"><span class="et et--cat">${cat}</span><span class="et">Habilidad activa</span></div></div>
+      <div class="ficha__cuerpo">
+        <p class="ficha__desc">Aquí va el texto de la habilidad leído de tus capturas (coste, daño, probabilidad de golpe de suerte y siguiente rango).</p>
+        <div class="ficha__requisito">Ficha de ejemplo · texto pendiente de leer de las capturas</div>
+      </div>
+      <div class="ficha__sep"><i></i> Mejoras <i></i></div>
+      <div class="grupo-titulo">Variantes · elige 1</div>
+      <div class="mejoras">`;
+    for (let i = 0; i < 3; i++){
+      html += mejoraHTML({ nombre:nombresV[i], desc:'Nombre y texto de la variante leídos de tus capturas.', romboide:true, loh:(i === 2),
+        activa: sk.selV === i, tipo:'v', idx:i, vacia:true, marca: sk.selV === i && sk.rango > 0 ? 'Elegida' : '' });
+    }
+    html += `</div>
+      <div class="grupo-titulo">Modificadores A · elige 1</div>
+      <div class="mejoras">`;
+    for (let i = 0; i < 2; i++){
+      html += mejoraHTML({ nombre:'Modificador A' + (i + 1), desc:'Nombre y texto del modificador leídos de tus capturas.',
+        activa: sk.selA === i, tipo:'a', idx:i, vacia:true, marca: sk.selA === i && sk.rango > 0 ? 'Elegido' : '' });
+    }
+    html += `</div>
+      <div class="grupo-titulo">Modificadores B · elige 1</div>
+      <div class="mejoras">`;
+    for (let i = 0; i < 2; i++){
+      html += mejoraHTML({ nombre:'Modificador B' + (i + 1), desc:'Nombre y texto del modificador leídos de tus capturas.',
+        activa: sk.selB === i, tipo:'b', idx:i, vacia:true, marca: sk.selB === i && sk.rango > 0 ? 'Elegido' : '' });
+    }
+    html += `</div>`;
+  }
+
+  ficha.innerHTML = html;
+
+  const cerrar = document.getElementById('cerrarFicha');
+  if (cerrar) cerrar.addEventListener('click', cerrarFicha);
+
+  ficha.querySelectorAll('.mejora').forEach(b => {
+    b.addEventListener('click', () => {
+      const sk2 = buscarSkill(fichaAbierta)?.skill;
+      if (!sk2 || sk2.rango <= 0) return;
+      const tipo = b.dataset.tipo, idx = Number(b.dataset.idx);
+      if (tipo === 'v') sk2.selV = idx;
+      if (tipo === 'a') sk2.selA = idx;
+      if (tipo === 'b') sk2.selB = idx;
+      render();
+      pintarFicha();
+      // conservar la posición del scroll al cambiar de mejora
+      const y = ficha.scrollTop;
+      ficha.scrollTop = y;
+    });
+  });
+}
+
+/* ====================== ARRANQUE ====================== */
+render();
+aplicarCamara();
+</script>
+</body>
+</html>

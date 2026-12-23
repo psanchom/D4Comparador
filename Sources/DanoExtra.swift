@@ -1,0 +1,125 @@
+import SwiftUI
+
+/// Lo que suman al daño total, además de los glifos: los [x]% de los nodos legendarios del Paragon
+/// y los multiplicadores [x] del equipo (aspectos, poderes únicos y afijos «multiplicador»).
+/// Ninguno de los dos sale en la hoja de estadísticas del juego, por eso se añaden aquí.
+
+private struct ReglaLegendario {
+    let texto: String
+    let valor: Double
+    let critico: Bool
+    let cumple: (DatosDano) -> (Bool, String)
+}
+
+enum DanoExtra {
+    private static func situacion(_ c: Campo) -> (DatosDano) -> (Bool, String) {
+        { d in
+            let ok = d.aplican.contains(c)
+            return (ok, ok ? "activado en «Qué bonus cuentan»" : "desactivado en «Qué bonus cuentan» (\(c.rawValue))")
+        }
+    }
+    private static let siempre: (DatosDano) -> (Bool, String) = { _ in (true, "sin condiciones") }
+
+    /// Bonos [x] de cada nodo legendario con su condición. Lo que no está aquí (daño en el tiempo, cargas…) no se calcula.
+    private static func reglas(_ tablero: String) -> [ReglaLegendario] {
+        switch tablero {
+        case "Paragon_Barb_02":
+            return [ReglaLegendario(texto: "+45%[x] de daño con vesania", valor: 45, critico: false, cumple: situacion(.vesania))]
+        case "Paragon_Barb_03":
+            return [ReglaLegendario(texto: "+45%[x] de daño físico y de fuego", valor: 45, critico: false, cumple: siempre)]
+        case "Paragon_Barb_04":
+            return [ReglaLegendario(texto: "+25%[x] de daño a vulnerables", valor: 25, critico: false, cumple: { d in
+                (d.vulnerable, d.vulnerable ? "el enemigo está vulnerable" : "«El enemigo está vulnerable» está desactivado")
+            })]
+        case "Paragon_Barb_06":
+            return [ReglaLegendario(texto: "+45%[x] de daño crítico", valor: 45, critico: true, cumple: siempre)]
+        case "Paragon_Barb_07":
+            return [ReglaLegendario(texto: "+45%[x] de daño con fortificación", valor: 45, critico: false, cumple: situacion(.fortificado))]
+        case "Paragon_Barb_08":
+            return [ReglaLegendario(texto: "+75%[x] de daño a heridos y saludables", valor: 75, critico: false, cumple: { d in
+                let ok = d.aplican.contains(.heridos) || d.aplican.contains(.saludables)
+                return (ok, ok ? "activado en «Qué bonus cuentan»" : "desactivado en «Qué bonus cuentan» (heridos / saludables)")
+            })]
+        case "Paragon_Barb_10":
+            return [ReglaLegendario(texto: "+45%[x] de daño de terremoto y tolvanera", valor: 45, critico: false, cumple: { d in
+                let n = Lector.normaliza(d.habilidad.nombre)
+                let ok = n.contains("terremoto") || n.contains("tolvanera")
+                return (ok, ok ? "la habilidad es de terremoto o tolvanera" : "«\(d.habilidad.nombre)» no es de terremoto ni tolvanera")
+            })]
+        default:
+            return []
+        }
+    }
+
+    static func efectoLegendario(tablero: String, d: DatosDano) -> EfectoGlifoDano {
+        var e = EfectoGlifoDano()
+        guard let leg = GuiaNodos.legendario(tablero) else { return e }
+        let reg = reglas(tablero)
+        if reg.isEmpty {
+            e.lineas.append(LineaGlifoDano(glifo: "Nodo legendario · \(leg.nombre)", texto: "bono [x]",
+                                           simbolo: "≡", motivo: "no se calcula (daño en el tiempo, cargas o sin bono de daño directo)"))
+            return e
+        }
+        for r in reg {
+            let (ok, motivo) = r.cumple(d)
+            if ok {
+                if r.critico { e.factorCritico *= 1 + r.valor / 100 } else { e.mult.append(r.valor) }
+            }
+            e.lineas.append(LineaGlifoDano(glifo: "Nodo legendario · \(leg.nombre)", texto: r.texto,
+                                           simbolo: ok ? "✓" : "✗", motivo: motivo))
+        }
+        return e
+    }
+}
+
+extension Datos {
+    /// Nodos legendarios que tienes marcados como activos en tus tableros.
+    func efectosLegendarios(excepto: Int? = nil) -> EfectoGlifoDano {
+        var total = EfectoGlifoDano()
+        for i in miParagon.tableros.indices where i != excepto {
+            guard let plano = planoActual(buildID: nil, indice: i) else { continue }
+            let activos = marcas(mios: true, buildID: nil, indice: i)
+            guard plano.nodos.contains(where: { $0.tipo == .legendario && activos.contains($0.id) }) else { continue }
+            total.unir(DanoExtra.efectoLegendario(tablero: plano.id, d: dano))
+        }
+        return total
+    }
+
+    /// [x] del equipo: aspecto o poder único (el [x]% que pusiste al editar la pieza) y afijos de multiplicador.
+    func efectosAspectos() -> EfectoGlifoDano {
+        var e = EfectoGlifoDano()
+        let d = dano
+        for r in Ranura.allCases {
+            guard let o = equipo[r] else { continue }
+            let quien = "\(r.rawValue) · \(o.nombre)"
+            if let m = o.multPoder, m != 0 {
+                e.mult.append(m)
+                e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(m))%[x] aspecto / poder", simbolo: "✓", motivo: "siempre activo"))
+            }
+            for (s, v) in o.stats.sorted(by: { $0.key.rawValue < $1.key.rawValue }) where v != 0 {
+                switch s {
+                case .multTodo, .multFisico:
+                    e.mult.append(v)
+                    e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(v))%[x] \(s.rawValue.lowercased())", simbolo: "✓", motivo: "afijo multiplicador"))
+                case .multVulnerable:
+                    if d.vulnerable { e.mult.append(v) }
+                    e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(v))%[x] vulnerable", simbolo: d.vulnerable ? "✓" : "✗",
+                                                   motivo: d.vulnerable ? "el enemigo está vulnerable" : "«El enemigo está vulnerable» está desactivado"))
+                case .multCritico:
+                    e.factorCritico *= 1 + v / 100
+                    e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(v))%[x] crítico", simbolo: "✓", motivo: "afijo multiplicador del daño crítico"))
+                default: break
+                }
+            }
+        }
+        return e
+    }
+
+    /// Todo lo que se suma al cálculo además de la hoja: glifos, nodos legendarios y multiplicadores del equipo.
+    func efectosTodos(excepto: Int? = nil) -> EfectoGlifoDano {
+        var t = efectosGlifos(excepto: excepto)
+        t.unir(efectosLegendarios(excepto: excepto))
+        t.unir(efectosAspectos())
+        return t
+    }
+}
