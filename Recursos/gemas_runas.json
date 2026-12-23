@@ -1,0 +1,542 @@
+[
+{
+"id": 315720,
+"nombre": "Amatista sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de sombra x20%",
+"armadura": "+8.0% de generación de barrera",
+"joyeria": "+900 de resistencia a la sombra"
+},
+{
+"id": 315721,
+"nombre": "Amatista real",
+"clase": "Gema",
+"arma": "Multiplicador de daño de sombra x22%",
+"armadura": "+12.0% de generación de barrera",
+"joyeria": "+1.750 de resistencia a la sombra"
+},
+{
+"id": 315722,
+"nombre": "Amatista grandiosa",
+"clase": "Gema",
+"arma": "Multiplicador de daño de sombra x24%",
+"armadura": "+18.0% de generación de barrera",
+"joyeria": "+2.625 de resistencia a la sombra"
+},
+{
+"id": 315723,
+"nombre": "Amatista horádrica",
+"clase": "Gema",
+"arma": "Multiplicador de daño de sombra x28%",
+"armadura": "+25.0% de generación de barrera",
+"joyeria": "+3.500 de resistencia a la sombra"
+},
+{
+"id": 2598927,
+"nombre": "Amatista horádrica sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de sombra x32%",
+"armadura": "+30.0% de generación de barrera",
+"joyeria": "+4.375 de resistencia a la sombra"
+},
+{
+"id": 632904,
+"nombre": "Cráneo sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño físico x20%",
+"armadura": "+10.0% de curación recibida",
+"joyeria": "+900 de resistencia física"
+},
+{
+"id": 2059554,
+"nombre": "Cráneo real",
+"clase": "Gema",
+"arma": "Multiplicador de daño físico x22%",
+"armadura": "+15.0% de curación recibida",
+"joyeria": "+1.750 de resistencia física"
+},
+{
+"id": 2513273,
+"nombre": "Cráneo grandioso",
+"clase": "Gema",
+"arma": "Multiplicador de daño físico x24%",
+"armadura": "+22.5% de curación recibida",
+"joyeria": "+2.625 de resistencia física"
+},
+{
+"id": 2550460,
+"nombre": "Cráneo horádrico",
+"clase": "Gema",
+"arma": "Multiplicador de daño físico x28%",
+"armadura": "+30.0% de curación recibida",
+"joyeria": "+3.500 de resistencia física"
+},
+{
+"id": 2598937,
+"nombre": "Cráneo horádrico sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño físico x32%",
+"armadura": "+38.0% de curación recibida",
+"joyeria": "+4.375 de resistencia física"
+},
+{
+"id": 632882,
+"nombre": "Diamante sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de todo el daño x16%",
+"armadura": "+13 de todas las estadísticas",
+"joyeria": "+125 de resistencia a todos los elementos"
+},
+{
+"id": 2059548,
+"nombre": "Diamante real",
+"clase": "Gema",
+"arma": "Multiplicador de todo el daño x18%",
+"armadura": "+20 de todas las estadísticas",
+"joyeria": "+250 de resistencia a todos los elementos"
+},
+{
+"id": 2513268,
+"nombre": "Diamante grandioso",
+"clase": "Gema",
+"arma": "Multiplicador de todo el daño x20%",
+"armadura": "+30 de todas las estadísticas",
+"joyeria": "+375 de resistencia a todos los elementos"
+},
+{
+"id": 2550446,
+"nombre": "Diamante horádrico",
+"clase": "Gema",
+"arma": "Multiplicador de todo el daño x24%",
+"armadura": "+40 de todas las estadísticas",
+"joyeria": "+500 de resistencia a todos los elementos"
+},
+{
+"id": 2598929,
+"nombre": "Diamante horádrico sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de todo el daño x28%",
+"armadura": "+50 de todas las estadísticas",
+"joyeria": "+625 de resistencia a todos los elementos"
+},
+{
+"id": 315729,
+"nombre": "Esmeralda sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de veneno x20%",
+"armadura": "+40 de destreza",
+"joyeria": "+900 de resistencia al veneno"
+},
+{
+"id": 315730,
+"nombre": "Esmeralda real",
+"clase": "Gema",
+"arma": "Multiplicador de daño de veneno x22%",
+"armadura": "+60 de destreza",
+"joyeria": "+1.750 de resistencia al veneno"
+},
+{
+"id": 315731,
+"nombre": "Esmeralda grandiosa",
+"clase": "Gema",
+"arma": "Multiplicador de daño de veneno x24%",
+"armadura": "+90 de destreza",
+"joyeria": "+2.625 de resistencia al veneno"
+},
+{
+"id": 315732,
+"nombre": "Esmeralda horádrica",
+"clase": "Gema",
+"arma": "Multiplicador de daño de veneno x28%",
+"armadura": "+120 de destreza",
+"joyeria": "+3.500 de resistencia al veneno"
+},
+{
+"id": 2598931,
+"nombre": "Esmeralda horádrica sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de veneno x32%",
+"armadura": "+150 de destreza",
+"joyeria": "+4.375 de resistencia al veneno"
+},
+{
+"id": 315737,
+"nombre": "Rubí sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño sagrado y de fuego x20%",
+"armadura": "+40 de fuerza",
+"joyeria": "+900 de resistencia al fuego"
+},
+{
+"id": 315738,
+"nombre": "Rubí real",
+"clase": "Gema",
+"arma": "Multiplicador de daño sagrado y de fuego x22%",
+"armadura": "+60 de fuerza",
+"joyeria": "+1.750 de resistencia al fuego"
+},
+{
+"id": 315739,
+"nombre": "Rubí grandioso",
+"clase": "Gema",
+"arma": "Multiplicador de daño sagrado y de fuego x24%",
+"armadura": "+90 de fuerza",
+"joyeria": "+2.625 de resistencia al fuego"
+},
+{
+"id": 315740,
+"nombre": "Rubí horádrico",
+"clase": "Gema",
+"arma": "Multiplicador de daño sagrado y de fuego x28%",
+"armadura": "+120 de fuerza",
+"joyeria": "+3.500 de resistencia al fuego"
+},
+{
+"id": 2598933,
+"nombre": "Rubí horádrico sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño sagrado y de fuego x32%",
+"armadura": "+150 de fuerza",
+"joyeria": "+4.375 de resistencia al fuego"
+},
+{
+"id": 315754,
+"nombre": "Topacio sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de rayos x20%",
+"armadura": "+40 de inteligencia",
+"joyeria": "+900 de resistencia a los rayos"
+},
+{
+"id": 315756,
+"nombre": "Topacio real",
+"clase": "Gema",
+"arma": "Multiplicador de daño de rayos x22%",
+"armadura": "+60 de inteligencia",
+"joyeria": "+1.750 de resistencia a los rayos"
+},
+{
+"id": 315757,
+"nombre": "Topacio grandioso",
+"clase": "Gema",
+"arma": "Multiplicador de daño de rayos x24%",
+"armadura": "+90 de inteligencia",
+"joyeria": "+2.625 de resistencia a los rayos"
+},
+{
+"id": 315758,
+"nombre": "Topacio horádrico",
+"clase": "Gema",
+"arma": "Multiplicador de daño de rayos x28%",
+"armadura": "+120 de inteligencia",
+"joyeria": "+3.500 de resistencia a los rayos"
+},
+{
+"id": 2598939,
+"nombre": "Topacio horádrico sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de rayos x32%",
+"armadura": "+150 de inteligencia",
+"joyeria": "+4.375 de resistencia a los rayos"
+},
+{
+"id": 315744,
+"nombre": "Zafiro sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de frío x20%",
+"armadura": "+40 de voluntad",
+"joyeria": "+900 de resistencia al frío"
+},
+{
+"id": 315745,
+"nombre": "Zafiro real",
+"clase": "Gema",
+"arma": "Multiplicador de daño de frío x22%",
+"armadura": "+60 de voluntad",
+"joyeria": "+1.750 de resistencia al frío"
+},
+{
+"id": 315746,
+"nombre": "Zafiro grandioso",
+"clase": "Gema",
+"arma": "Multiplicador de daño de frío x24%",
+"armadura": "+90 de voluntad",
+"joyeria": "+2.625 de resistencia al frío"
+},
+{
+"id": 315747,
+"nombre": "Zafiro horádrico",
+"clase": "Gema",
+"arma": "Multiplicador de daño de frío x28%",
+"armadura": "+120 de voluntad",
+"joyeria": "+3.500 de resistencia al frío"
+},
+{
+"id": 2598935,
+"nombre": "Zafiro horádrico sin defectos",
+"clase": "Gema",
+"arma": "Multiplicador de daño de frío x32%",
+"armadura": "+150 de voluntad",
+"joyeria": "+4.375 de resistencia al frío"
+},
+{
+"id": 2080568,
+"nombre": "Ahu",
+"clase": "Runa de ritual"
+},
+{
+"id": 1999352,
+"nombre": "Bac",
+"clase": "Runa de ritual"
+},
+{
+"id": 1968097,
+"nombre": "Cem",
+"clase": "Runa de ritual"
+},
+{
+"id": 2060618,
+"nombre": "Cir",
+"clase": "Runa de ritual"
+},
+{
+"id": 2006748,
+"nombre": "Feo",
+"clase": "Runa de ritual"
+},
+{
+"id": 2165977,
+"nombre": "Igni",
+"clase": "Runa de ritual"
+},
+{
+"id": 2081285,
+"nombre": "Kaa",
+"clase": "Runa de ritual"
+},
+{
+"id": 2060482,
+"nombre": "Lith",
+"clase": "Runa de ritual"
+},
+{
+"id": 2063887,
+"nombre": "Moni",
+"clase": "Runa de ritual"
+},
+{
+"id": 2155997,
+"nombre": "Nagu",
+"clase": "Runa de ritual"
+},
+{
+"id": 2063988,
+"nombre": "Neo",
+"clase": "Runa de ritual"
+},
+{
+"id": 2089875,
+"nombre": "Noc",
+"clase": "Runa de ritual"
+},
+{
+"id": 2004454,
+"nombre": "Poc",
+"clase": "Runa de ritual"
+},
+{
+"id": 1968107,
+"nombre": "Tam",
+"clase": "Runa de ritual"
+},
+{
+"id": 2020681,
+"nombre": "Ur",
+"clase": "Runa de ritual"
+},
+{
+"id": 2040700,
+"nombre": "Xol",
+"clase": "Runa de ritual"
+},
+{
+"id": 1969054,
+"nombre": "Yax",
+"clase": "Runa de ritual"
+},
+{
+"id": 2004498,
+"nombre": "Yul",
+"clase": "Runa de ritual"
+},
+{
+"id": 1968550,
+"nombre": "Zan",
+"clase": "Runa de ritual"
+},
+{
+"id": 2057116,
+"nombre": "Ceh",
+"clase": "Runa de invocación"
+},
+{
+"id": 2166985,
+"nombre": "Chac",
+"clase": "Runa de invocación"
+},
+{
+"id": 2060652,
+"nombre": "Eom",
+"clase": "Runa de invocación"
+},
+{
+"id": 1969099,
+"nombre": "Gar",
+"clase": "Runa de invocación"
+},
+{
+"id": 2039543,
+"nombre": "Jah",
+"clase": "Runa de invocación"
+},
+{
+"id": 2432808,
+"nombre": "Kel",
+"clase": "Runa de invocación"
+},
+{
+"id": 2039679,
+"nombre": "Kry",
+"clase": "Runa de invocación"
+},
+{
+"id": 2090245,
+"nombre": "Lac",
+"clase": "Runa de invocación"
+},
+{
+"id": 1968586,
+"nombre": "Lum",
+"clase": "Runa de invocación"
+},
+{
+"id": 2004724,
+"nombre": "Met",
+"clase": "Runa de invocación"
+},
+{
+"id": 2089935,
+"nombre": "Mot",
+"clase": "Runa de invocación"
+},
+{
+"id": 2039603,
+"nombre": "Ner",
+"clase": "Runa de invocación"
+},
+{
+"id": 2530517,
+"nombre": "Obr",
+"clase": "Runa de invocación"
+},
+{
+"id": 1969851,
+"nombre": "Ohm",
+"clase": "Runa de invocación"
+},
+{
+"id": 2006151,
+"nombre": "Ono",
+"clase": "Runa de invocación"
+},
+{
+"id": 2531291,
+"nombre": "Prid",
+"clase": "Runa de invocación"
+},
+{
+"id": 2059627,
+"nombre": "Qax",
+"clase": "Runa de invocación"
+},
+{
+"id": 2043182,
+"nombre": "Qua",
+"clase": "Runa de invocación"
+},
+{
+"id": 2004805,
+"nombre": "Que",
+"clase": "Runa de invocación"
+},
+{
+"id": 2040871,
+"nombre": "Tal",
+"clase": "Runa de invocación"
+},
+{
+"id": 2088917,
+"nombre": "Teb",
+"clase": "Runa de invocación"
+},
+{
+"id": 1983345,
+"nombre": "Tec",
+"clase": "Runa de invocación"
+},
+{
+"id": 1969846,
+"nombre": "Thul",
+"clase": "Runa de invocación"
+},
+{
+"id": 2004876,
+"nombre": "Ton",
+"clase": "Runa de invocación"
+},
+{
+"id": 2004782,
+"nombre": "Tun",
+"clase": "Runa de invocación"
+},
+{
+"id": 2093514,
+"nombre": "Tzic",
+"clase": "Runa de invocación"
+},
+{
+"id": 2024157,
+"nombre": "Vex",
+"clase": "Runa de invocación"
+},
+{
+"id": 2004863,
+"nombre": "Wat",
+"clase": "Runa de invocación"
+},
+{
+"id": 2021641,
+"nombre": "Xal",
+"clase": "Runa de invocación"
+},
+{
+"id": 2047114,
+"nombre": "Xan",
+"clase": "Runa de invocación"
+},
+{
+"id": 2090794,
+"nombre": "Yom",
+"clase": "Runa de invocación"
+},
+{
+"id": 1968672,
+"nombre": "Zec",
+"clase": "Runa de invocación"
+},
+{
+"id": 2433258,
+"nombre": "Zid",
+"clase": "Runa de invocación"
+}
+]

@@ -1,0 +1,1770 @@
+[
+ {
+  "id": "Rare_063_Intelligence_Side",
+  "nombre": "Astuto",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño no físico"
+  ],
+  "adicional": "El daño no físico aumenta un 1%[x] todo el daño no físico que le infliges a un enemigo, hasta un máximo de un 15%[x], durante 15 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_004_Intelligence_Main",
+  "nombre": "Adepto",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   12.6,
+   "más de daño de las habilidades de dominio"
+  ],
+  "adicional": "Las habilidades de dominio tienen un 30% más de área.",
+  "legendario": "Aumenta un 14,2%[x] el daño con habilidades de dominio."
+ },
+ {
+  "id": "Rare_039_Willpower_Main",
+  "nombre": "Garra y colmillo",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Mientras estás en forma de hombre lobo o de hombre oso, infliges un 20%[x] más de daño a los enemigos cercanos.",
+  "legendario": "Aumenta un 10,4%[x] el daño durante un cambio de forma."
+ },
+ {
+  "id": "Rare_049_Dexterity_Side",
+  "nombre": "Aventajar",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 20%[x] más de daño físico a los enemigos que no sean de élite y a los jefes.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_071_Intelligence_Main",
+  "nombre": "Alzamuertos",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "l",
+   218
+  ],
+  "adicional": "Cada vez que tus invocaciones infligen daño a un enemigo, le infliges un 1%[x] más de daño durante 10 s, hasta un máximo de un 15%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_048_Dexterity_Side",
+  "nombre": "Rastreador",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos envenenados"
+  ],
+  "adicional": "Los efectos de daño de envenenamiento duran un 40%[x] más.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_010_Dexterity_Main",
+  "nombre": "Táctico",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 15%[x] más de daño durante 4 s después de lanzar una habilidad defensiva. Esta duración aumenta 4 s por cada habilidad defensiva que no tengas en la barra de acción.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_045_Strength_Side",
+  "nombre": "Arruinador",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de veneno"
+  ],
+  "adicional": "Los efectos de daño de envenenamiento tienen un 20% de probabilidad de infligir el doble de daño mientras duran.",
+  "legendario": "Aumenta un 10,4%[x] el daño de veneno."
+ },
+ {
+  "id": "Rare_Int_Generic",
+  "nombre": "Eliminador",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "n",
+   100
+  ],
+  "adicional": "Infliges un 18%[x] más de daño a los enemigos de élite.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra enemigos de élite."
+ },
+ {
+  "id": "Rare_064_Intelligence_Side",
+  "nombre": "Eficacia",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Aumenta un 20%[x] la potencia de los efectos de habilidades de imbuición.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_052_Dexterity_Main",
+  "nombre": "Versatilidad",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Las habilidades no básicas y no principales infligen un 25%[x] más de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_127_Intelligence_Side",
+  "nombre": "Atrición",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Los golpes de habilidades de archidemonio aumentan un 4%[x] el daño que reciben los enemigos durante 20 s, y se acumula hasta un máximo de un 20%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_002_Intelligence_Main",
+  "nombre": "Desatar",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Tras gastar 50 de maná, infliges un 8%[x] más de daño y obtienes un 25% más de regeneración de maná durante 3 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_001_Intelligence_Main",
+  "nombre": "Encantamiento",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño"
+  ],
+  "adicional": "Por cada habilidad equipada en tus casillas de encantamiento, obtienes un 5%[+] de resistencia al elemento de esa habilidad.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_035_Willpower_Side_Necro",
+  "nombre": "Dominar",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   1.5,
+   "más de daño por carga de arrollamiento"
+  ],
+  "adicional": "Cuando obtienes una carga de arrollamiento, infliges un 12%[x] más de daño durante 5 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_128_Strength_Side",
+  "nombre": "Demonólogo",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de demonología"
+  ],
+  "adicional": "Obtienes un 17%[x] más de daño mientras tengas invocado un demonio superior.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de demonología."
+ },
+ {
+  "id": "Rare_115_Intelligence_Side",
+  "nombre": "Desatar",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Tras gastar 50 de cólera, infliges un 10%[x] más de daño y obtienes un 25% más de regeneración de cólera durante 3 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_120_Willpower_Main",
+  "nombre": "Visión sobrenatural",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "más de daño a objetivos vulnerables"
+  ],
+  "adicional": "Infligir daño a un objetivo vulnerable aumenta tu daño un 3%[x] durante 20 s, hasta un máximo de un 18%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_019_Dexterity_Side",
+  "nombre": "Destrucción",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Los golpes críticos aumentan todo el daño que infliges al enemigo un 2%[x] durante 10 s, hasta un máximo de un 12%[x].",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_116_Intelligence_Side",
+  "nombre": "Fragua del Infierno",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de fuego infernal"
+  ],
+  "adicional": "Las habilidades potenciadas por Volatilidad infligen un 15%[x] más de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de fuego infernal."
+ },
+ {
+  "id": "Rare_123_Willpower_Main",
+  "nombre": "Mente magistral",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "más de daño con habilidades de abismo"
+  ],
+  "adicional": "Infliges un 18%[x] más de daño en forma de sombra.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de abismo."
+ },
+ {
+  "id": "Rare_050_Dexterity_Side",
+  "nombre": "Espíritu",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Los golpes críticos aumentan el daño que le infliges a un enemigo un 5%[x] durante 20 s, hasta un máximo de un 20%[x].",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_107_Strength_Main",
+  "nombre": "Resplandor",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Tras lanzar una habilidad de aura, el tiempo de reutilización activo del resto de habilidades que no sean de aura se reduce 2 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_129_Strength_Side",
+  "nombre": "Potenciado",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   0.7,
+   "más de daño de arrollamiento por acumulación"
+  ],
+  "adicional": "Tus habilidades esotéricas infligen un 15%[x] más de daño mientras tengas arrollamiento.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_046_Dexterity_Side",
+  "nombre": "Abisal",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 10%[x] más de daño no físico.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_113_Willpower_Main",
+  "nombre": "Aura mortal",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Obtienes un 40%[+] a todas las resistencias durante 10 s cuando muere uno de tus demonios.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_121_Intelligence_Side",
+  "nombre": "Entropía",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño al potenciarse con volatilidad de tus habilidades"
+  ],
+  "adicional": "Las habilidades potenciadas por Volatilidad infligen un 15%[x] más de daño.",
+  "legendario": "Las habilidades potenciadas por Volatilidad infligen un 10,4%[x] más de daño."
+ },
+ {
+  "id": "Rare_003_Intelligence_Main",
+  "nombre": "Elementalista",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infligir daño de fuego, frío o rayos a un enemigo aumenta todo el daño que le infliges un 5%[x] durante 10 s. Se acumula una vez por elemento.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_074_Willpower_Side",
+  "nombre": "Gólem",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de los gólems"
+  ],
+  "adicional": "Los gólems infligen un 25%[x] más de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_Dex_Generic",
+  "nombre": "Cazacabezas",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "n",
+   100
+  ],
+  "adicional": "Infliges un 18%[x] más de daño a los enemigos de élite.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_114_Intelligence_Side",
+  "nombre": "Ocultista",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades esotéricas"
+  ],
+  "adicional": "Los golpes con arrollamiento contra un enemigo aumentan un 15%[x] el daño que le infliges durante 10 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades esotéricas."
+ },
+ {
+  "id": "Rare_106_Strength_Main",
+  "nombre": "Castigo",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "r",
+   218
+  ],
+  "adicional": "Castigo obtiene un 10%[x] más de daño y un 50%[+] de tamaño.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_006_Intelligence_Main",
+  "nombre": "Cargado",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de la energía crepitante"
+  ],
+  "adicional": "Recoger energía crepitante te otorga un 5%[x] más de daño durante 5 s, hasta un máximo de un 15%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_047_Dexterity_Side",
+  "nombre": "Fulminar",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de rayos"
+  ],
+  "adicional": "Infliges un 35%[x] más de daño de rayos a enemigos saludables y heridos.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_056_Dexterity_Main",
+  "nombre": "Granadero",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de las habilidades de granada"
+  ],
+  "adicional": "Las habilidades de granada que no son definitivas tienen un 25%[x] más de radio.",
+  "legendario": "Aumenta un 18,0%[x] el daño de las habilidades de granada."
+ },
+ {
+  "id": "Rare_066_Dexterity_Side",
+  "nombre": "Esencia",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Los golpes críticos infligen un 22%[x] más de daño a enemigos que no estén saludables.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_033_Willpower_Side_Necro",
+  "nombre": "Venganza",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "El daño de espinas aumenta un 1%[x] todo el daño que le infliges a un enemigo, hasta un máximo de un 10%[x], durante 10 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_083_Intelligence_Side",
+  "nombre": "Acechanoche",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de sombra"
+  ],
+  "adicional": "Al entrar en sigilo, se reduce 4,0 s el tiempo de reutilización activo de Imbuición de sombra.",
+  "legendario": "Aumenta un 10,4%[x] el daño de sombra."
+ },
+ {
+  "id": "Rare_095_Dexterity_Main",
+  "nombre": "Penacho dentado",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de potencia de las plumas de tormenta"
+  ],
+  "adicional": "Generar una pluma de tormenta te otorga un 3%[x] más de daño y un 5% más de velocidad de movimiento durante 5 s. Este efecto se acumula hasta 5 veces.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_016_Intelligence_Side",
+  "nombre": "Explotar",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   6.5,
+   "más de daño a objetivos vulnerables"
+  ],
+  "adicional": "Cuando infliges daño a un enemigo, se vuelve vulnerable durante 3 s. Este efecto no puede ocurrir más de una vez cada 5 s por enemigo.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_005_Intelligence_Main",
+  "nombre": "Conjurador",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   12.6,
+   "más de daño de las habilidades de evocación"
+  ],
+  "adicional": "Las habilidades de evocación tienen un 10% más de probabilidad de golpe crítico.",
+  "legendario": "Aumenta un 14,2%[x] el daño con habilidades de evocación."
+ },
+ {
+  "id": "Rare_046_Intelligence_Side",
+  "nombre": "Guardián",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Tus compañeros y tú infligís un 20%[x] más de daño no físico.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_053_Dexterity_Main",
+  "nombre": "Proximidad",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   5.6,
+   "más de daño de las habilidades de degollador"
+  ],
+  "adicional": "Al usar un arma cuerpo a cuerpo, sufres un 10% menos de daño.",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_073_Intelligence_Main",
+  "nombre": "Amplificar",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Infliges un 10%[x] más de daño a los enemigos afectados por habilidades de maldición.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_047_Intelligence_Side",
+  "nombre": "Fulminar",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de rayos"
+  ],
+  "adicional": "Infliges un 35%[x] más de daño de rayos a enemigos saludables y heridos.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_132_Strength_Side",
+  "nombre": "Homicida",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño a enemigos de élite"
+  ],
+  "adicional": "Infliges un 25%[x] más de daño a los enemigos de élite con habilidades de degollador y tirador.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra enemigos de élite."
+ },
+ {
+  "id": "Rare_008_Willpower_Side",
+  "nombre": "Pirómano",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Por cada habilidad de piromancia que lances o por cada segundo que canalices Incinerar, tu daño de fuego aumenta un 3%[x] durante 5 s, hasta un máximo de un 18%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño de fuego."
+ },
+ {
+  "id": "Rare_018_Dexterity_Side",
+  "nombre": "Electrocutar",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Tu daño de rayos tiene un 15%[+] más de probabilidad de asestar un golpe crítico a enemigos que estén aturdidos, inmovilizados o congelados.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_082_Dexterity_Main",
+  "nombre": "Explosión",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   31.1,
+   "más de daño de tus Granadas aturdidoras"
+  ],
+  "adicional": "Obtienes un 15%[x] de reducción de daño durante 2 s tras soltar una Granada aturdidora.",
+  "legendario": "Aumenta un 30,1%[x] el daño de Granada aturdidora."
+ },
+ {
+  "id": "Rare_101_Strength_Side",
+  "nombre": "Altivez",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Obtienes hasta 6.450 de espinas según tu bonus de Esquivar.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_040_Willpower_Main",
+  "nombre": "Tierra y cielo",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Las habilidades de magia de la naturaleza infligen un 20%[x] más de daño a enemigos afectados por control de masas o vulnerables.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de magia de la naturaleza."
+ },
+ {
+  "id": "Rare_069_Intelligence_Main",
+  "nombre": "Sacrificio",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Infliges un 20%[x] más de daño mientras no tienes esbirros activos.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_072_Intelligence_Main",
+  "nombre": "Mago",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de los magos esqueletos"
+  ],
+  "adicional": "Ganas un 20%[x] de daño de invocaciones.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_062_Dexterity_Side",
+  "nombre": "Guardatumbas",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 3%[x] más de daño, hasta un máximo de un 18%[x], por cada cadáver cercano.",
+  "legendario": "Infliges un 20,0%[x] más de daño a enemigos saludables y heridos."
+ },
+ {
+  "id": "Rare_098_Strength_Side",
+  "nombre": "Colosal",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de gorila"
+  ],
+  "adicional": "Infliges un 2%[x] más de daño por cada acumulación de Resolución que tengas.",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_033_Intelligence_Side",
+  "nombre": "Venganza",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   218
+  ],
+  "adicional": "Infligir daño de espinas a un enemigo aumenta un 1%[x] todo el daño que le infliges, hasta un máximo de un 15%[x], durante 10 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_118_Willpower_Main",
+  "nombre": "Carapacho de icor",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "más de daño con habilidades de demonología"
+  ],
+  "adicional": "Obtienes un 35%[+] más de armadura.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de demonología."
+ },
+ {
+  "id": "Rare_122_Willpower_Main",
+  "nombre": "Vanguardia",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "al bonus de daño de tu forma demoníaca"
+  ],
+  "adicional": "Infliges un 18%[x] más de daño a enemigos cercanos.",
+  "legendario": "La forma demoníaca aumenta el daño de las habilidades de demonología un 10,4%[x]."
+ },
+ {
+  "id": "Rare_124_Willpower_Main",
+  "nombre": "Archidemonio",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "más de daño con habilidades de archidemonio"
+  ],
+  "adicional": "La forma demoníaca aumenta el daño de las habilidades de demonología un 14%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de archidemonio."
+ },
+ {
+  "id": "Rare_126_Strength_Side",
+  "nombre": "Destrucción",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "al bonus de daño de tu embrujo"
+  ],
+  "adicional": "Cada acumulación de embrujo aumenta el daño de habilidad de abismo sufrido por los enemigos hasta un 8%[x] en función de la vida que les falte.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_007_Willpower_Side",
+  "nombre": "Antorcha",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de quemadura"
+  ],
+  "adicional": "Infliges un 2,5%[x] más de daño por enemigo cercano que esté quemándose, hasta un máximo de un 25,0%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_059_Dexterity_Main",
+  "nombre": "Artero",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Cuando golpeas a un enemigo o jefe con un ataque que aplica un efecto de control de masas, le infliges un 3%[x] más de daño, hasta un máximo de un 15%[x], durante 20 s.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_020_Intelligence_Side",
+  "nombre": "Control",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   12.5,
+   "más de daño a objetivos afectados por control de masas"
+  ],
+  "adicional": "Infliges un 10%[x] más de daño a enemigos ralentizados o helados, o bien un 20%[x] más de daño a enemigos aturdidos o congelados.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_014_Strength_Side",
+  "nombre": "Territorio",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos cercanos"
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño contra enemigos cercanos.",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_091_Strength_Side",
+  "nombre": "Pulir",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de jaguar"
+  ],
+  "adicional": "Infligir daño con tus habilidades de jaguar aumenta un 1%[+] tu probabilidad de golpe crítico durante 6 s, hasta un máximo de un 5%[+].",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_100_Dexterity_Main",
+  "nombre": "Garfa",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de águila"
+  ],
+  "adicional": "Tus habilidades de águila infligen un 25%[x] más de daño de golpe crítico.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_106_Willpower_Side",
+  "nombre": "Árbitro",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   14.1,
+   "más de daño de tus ataques de ala del Árbitro"
+  ],
+  "adicional": "Infliges un 3%[x] más de daño por cada segundo que permanezcas en forma de Árbitro hasta un máximo de 18%[x].",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_112_Willpower_Main",
+  "nombre": "Eliminador",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "n",
+   100
+  ],
+  "adicional": "Tus habilidades de demonología infligen un 15%[x] más de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de demonología."
+ },
+ {
+  "id": "Rare_015_Dexterity_Side",
+  "nombre": "Zampallamas",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos que estén quemándose"
+  ],
+  "adicional": "Infliges un 10%[x] más de daño no físico.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_017_Dexterity_Side",
+  "nombre": "Invierno",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Cada vez que hielas o congelas a un enemigo, infliges un 3,6%[x] más de daño de frío durante 10 s, hasta un máximo de un 18%[x].",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_044_Willpower_Main",
+  "nombre": "Humano",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño mientras estás en forma humana"
+  ],
+  "adicional": "Obtienes un 20% más de daño y de reducción de daño mientras estás en forma humana.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de magia de la naturaleza."
+ },
+ {
+  "id": "Rare_054_Dexterity_Main",
+  "nombre": "Montaraz",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   5.6,
+   "más de daño de las habilidades de tirador"
+  ],
+  "adicional": "Al usar un arma a distancia, sufres un 10% menos de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de tirador."
+ },
+ {
+  "id": "Rare_016_Strength_Side",
+  "nombre": "Explotar",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   6.5,
+   "más de daño a objetivos vulnerables"
+  ],
+  "adicional": "Cuando infliges daño a un enemigo, se vuelve vulnerable durante 3 s. Este efecto no puede ocurrir más de una vez cada 5 s por enemigo.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_068_Strength_Side",
+  "nombre": "Emboscada",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos afectados por habilidades de trampa"
+  ],
+  "adicional": "Infliges un 12%[x] más de daño a los enemigos afectados por habilidades de trampa.",
+  "legendario": "Aumenta un 18,0%[x] el daño con habilidades de trampa."
+ },
+ {
+  "id": "Rare_088_Intelligence_Main",
+  "nombre": "Exhumación",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   11.5,
+   "más de daño de tus habilidades de cadáveres"
+  ],
+  "adicional": "Consumir un cadáver fortifica un 1% de tu vida máxima (8,6) y te otorga un 10% de reducción de daño durante 8 s.",
+  "legendario": "Aumenta un 12,2%[x] el daño en estado saludable."
+ },
+ {
+  "id": "Rare_049_Strength_Side",
+  "nombre": "Aventajar",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 20%[x] más de daño físico a los enemigos que no sean de élite y a los jefes.",
+  "legendario": "Aumenta un 12,2%[x] el daño en estado saludable."
+ },
+ {
+  "id": "Rare_103_Strength_Main",
+  "nombre": "Centinela",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   10.8,
+   "más de daño de tus habilidades de juggernaut"
+  ],
+  "adicional": "Infliges un 1,5%[x] más de daño por cada acumulación de Resolución que tengas.",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_108_Intelligence_Side",
+  "nombre": "Judicante",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   14.1,
+   "más de daño de tus habilidades de judicante"
+  ],
+  "adicional": "Inflige un 20%[x] más de daño no físico a los enemigos de élite.",
+  "legendario": "Daño de fuego y sagrado aumentados un 10,4%[x]."
+ },
+ {
+  "id": "Rare_109_Dexterity_Side",
+  "nombre": "Febril",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   14.1,
+   "más de daño de tus habilidades de zelote"
+  ],
+  "adicional": "Infliges un 5,0%[x] más de daño por cada acumulación de Fervor que tengas.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_049_Strength_Main",
+  "nombre": "Aventajar",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 20%[x] más de daño físico a los enemigos que no sean de élite y a los jefes.",
+  "legendario": "Aumenta un 12,2%[x] el daño en estado saludable."
+ },
+ {
+  "id": "Rare_111_Willpower_Main",
+  "nombre": "Frenesí de sangre",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   4.3,
+   "más de daño a objetivos con sangrado"
+  ],
+  "adicional": "Infliges un 18%[x] más de daño contra enemigos a los que hayas eviscerado.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_009_Willpower_Side",
+  "nombre": "Criopatía",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   12.5,
+   "más de daño a objetivos helados"
+  ],
+  "adicional": "Los enemigos te infligen un 15% menos de daño durante 5 s tras dejar de estar congelados.",
+  "legendario": "Aumenta un 10,4%[x] el daño de frío."
+ },
+ {
+  "id": "Rare_012_Willpower_Side",
+  "nombre": "Reforzado",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño mientras tienes una barrera activa.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_020_Dexterity_Side",
+  "nombre": "Control",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   12.5,
+   "de daño a objetivos afectados por control de masas"
+  ],
+  "adicional": "Infliges un 10%[x] más de daño a enemigos ralentizados o helados, o bien un 20%[x] más de daño a enemigos aturdidos o congelados.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_041_Intelligence_Side",
+  "nombre": "Tierra virgen",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   20.9,
+   "más de daño de las habilidades de compañero"
+  ],
+  "adicional": "El efecto pasivo de las habilidades de compañero inflige un 130%[x] más de daño.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_035_Intelligence_Side",
+  "nombre": "Dominar",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Obtienes un 4%[x] más de daño mientras tienes arrollamiento.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_086_Dexterity_Side",
+  "nombre": "Tectónico",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   12.5,
+   "de daño de golpe crítico de tus habilidades de tierra"
+  ],
+  "adicional": "Obtienes un 35%[x] de daño a enemigos afectados por control de masas",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de tierra."
+ },
+ {
+  "id": "Rare_097_Dexterity_Main",
+  "nombre": "Fuego salvaje",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de fuego"
+  ],
+  "adicional": "Golpe de suerte: Infligir daño a enemigos con daño de fuego directo tiene hasta un 30% de probabilidad de reducir 0,5 s uno de tus tiempos de reutilización activos.",
+  "legendario": "Aumenta un 10,4%[x] el daño de fuego."
+ },
+ {
+  "id": "Rare_094_Intelligence_Side",
+  "nombre": "Ritual",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   1.2,
+   "más de potencia de los círculos místicos"
+  ],
+  "adicional": "Mientras estás dentro de un círculo místico, infliges un 10%[x] más de daño y sufres un 10%[x] menos de daño.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_Will_Generic",
+  "nombre": "Cazacabezas",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "n",
+   100
+  ],
+  "adicional": "Infliges un 18%[x] más de daño a los enemigos de élite.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_104_Dexterity_Side",
+  "nombre": "Pulido",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.2,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Las habilidades que asesten golpes críticos generan 1 de fe.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_105_Strength_Main",
+  "nombre": "Ley",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   10.8,
+   "más de daño de tu Sentencia"
+  ],
+  "adicional": "Juzgar a un enemigo hace que sufra un 15%[x] de daño durante 5 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_110_Strength_Main",
+  "nombre": "Apóstol",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   9.4,
+   "más de daño de tus habilidades de discípulo"
+  ],
+  "adicional": "Las habilidades de discípulo infligen un 15%[x] más de daño a los enemigos vulnerables.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_011_Intelligence_Side",
+  "nombre": "Tragón",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.1,
+   "más de daño en estado saludable"
+  ],
+  "adicional": "Obtienes un 5%[x] más de daño y 5%[+] más de curación de pociones por cada una que te falte, hasta un máximo de 20%[x] por poción.",
+  "legendario": "Aumenta un 12,2%[x] el daño en estado saludable."
+ },
+ {
+  "id": "Rare_058_Intelligence_Side",
+  "nombre": "Infusión",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   12.5,
+   "más de daño de las habilidades imbuidas"
+  ],
+  "adicional": "Lanzar una habilidad de imbuición reduce 2,0 s el tiempo de reutilización activo de otra habilidad de imbuición al azar.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_048_Intelligence_Side",
+  "nombre": "Rastreador",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos envenenados"
+  ],
+  "adicional": "Los efectos de daño de envenenamiento duran un 40%[x] más.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_038_Intelligence_Main",
+  "nombre": "Corpóreo",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Infliges un 10%[x] más de daño físico y obtienes un 1%[+] de velocidad de movimiento por cada esbirro activo.",
+  "legendario": "Aumenta un 10,4%[x] el daño físico."
+ },
+ {
+  "id": "Rare_060_Dexterity_Side",
+  "nombre": "Guerrero",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de los guerreros esqueléticos"
+  ],
+  "adicional": "Ganas un 20%[x] de daño de invocaciones.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_102_Dexterity_Main",
+  "nombre": "Ulcerar",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de ciempiés"
+  ],
+  "adicional": "Tus habilidades de ciempiés infligen un 15%[x] más de daño a enemigos afectados por control de masas.",
+  "legendario": "Aumenta un 10,4%[x] el daño de veneno."
+ },
+ {
+  "id": "Rare_131_Intelligence_Side",
+  "nombre": "Eclipse",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de tus habilidades de penumbra"
+  ],
+  "adicional": "Obtienes un 20%[x] de velocidad de lanzamiento durante 3 s después de usar una habilidad de penumbra.",
+  "legendario": "Aumenta un 18,0%[x] el daño de las habilidades de penumbra."
+ },
+ {
+  "id": "Rare_042_Willpower_Main",
+  "nombre": "Hombre oso",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño mientras estás en forma de hombre oso"
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño mientras estás en forma de hombre oso.",
+  "legendario": "Aumenta un 10,4%[x] el daño en forma de hombre oso."
+ },
+ {
+  "id": "Rare_045_Intelligence_Side",
+  "nombre": "Arruinador",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de veneno"
+  ],
+  "adicional": "Los efectos de daño de envenenamiento tienen un 20% de probabilidad de infligir el doble de daño mientras duran.",
+  "legendario": "Aumenta un 10,4%[x] el daño de veneno."
+ },
+ {
+  "id": "Rare_051_Dexterity_Side",
+  "nombre": "Cambiaformas",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Cambiar de forma aumenta la probabilidad de golpe crítico y el daño de golpe crítico un 5% durante 4 s.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_055_Dexterity_Main",
+  "nombre": "Esquirla",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño físico"
+  ],
+  "adicional": "El daño físico aumenta un 1%[x] el daño que le infliges a un enemigo, hasta un máximo de un 15%[x], durante 15 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño físico."
+ },
+ {
+  "id": "Rare_070_Intelligence_Main",
+  "nombre": "Bebesangre",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Los orbes de sangre fortifican un 3% de tu vida máxima (26).",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_078_Willpower_Side",
+  "nombre": "Oscuridad",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   5.6,
+   "más de daño de sombra"
+  ],
+  "adicional": "Cada vez que infliges daño de sombra a un enemigo, este inflige un 2% menos de daño, hasta un máximo de un 10%, durante 5 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño de sombra."
+ },
+ {
+  "id": "Rare_079_Dexterity_Side",
+  "nombre": "Explotar",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   6.5,
+   "más de daño a objetivos vulnerables"
+  ],
+  "adicional": "Infligir daño a un enemigo vulnerable, aumenta tu daño un 1%[x] durante 6 s, hasta un máximo de un 10%[x].",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_089_Willpower_Side",
+  "nombre": "Desacralización",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   46.7,
+   "más de daño de tu Tierra desacralizada"
+  ],
+  "adicional": "Cuando estás sobre tu Tierra desacralizada, infliges un 20%[x] más de daño de sombra.",
+  "legendario": "Aumenta un 18,0%[x] el daño de Tierra desacralizada."
+ },
+ {
+  "id": "Rare_119_Strength_Side",
+  "nombre": "Cólera",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Las habilidades que asesten golpes críticos generan 1 de cólera.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_125_Willpower_Main",
+  "nombre": "Control",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño a objetivos afectados por control de masas"
+  ],
+  "adicional": "Infliges un 15%[x] más de daño a enemigos afectados por control de masas. Este bonus se duplica contra enemigos amedrentados.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_013_Dexterity_Side",
+  "nombre": "Aplomo",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Al cambiar de forma, tienes un 30% de probabilidad de obtener una barrera que absorbe un 15% de tu vida máxima (129) como daño durante 6 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_043_Willpower_Main",
+  "nombre": "Hombre lobo",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño mientras estás en forma de hombre lobo"
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño mientras estás en forma de hombre lobo.",
+  "legendario": "Aumenta un 10,4%[x] el daño en forma de hombre lobo."
+ },
+ {
+  "id": "Rare_061_Intelligence_Side",
+  "nombre": "Combate",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Las habilidades que asestan golpes críticos restauran un 12% de su coste de energía.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_067_Strength_Side",
+  "nombre": "Orgullo",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Infliges un 35%[x] más de daño físico a enemigos saludables y heridos.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra enemigos de élite."
+ },
+ {
+  "id": "Rare_020_Intelligence_Main",
+  "nombre": "Control",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "de daño a objetivos afectados por control de masas"
+  ],
+  "adicional": "Infliges un 20%[x] más de daño a enemigos afectados por control de masas.",
+  "legendario": "Aumenta un 14,2%[x] el daño contra objetivos afectados por control de masas."
+ },
+ {
+  "id": "Rare_075_Willpower_Side",
+  "nombre": "Azote",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   5.6,
+   "más de daño corruptor"
+  ],
+  "adicional": "Infliges un 10%[x] más de daño a los enemigos corruptos.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_012_Intelligence_Side",
+  "nombre": "Protector",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño mientras tienes una barrera activa.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_076_Strength_Side",
+  "nombre": "Merma",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Los enemigos vulnerables te infligen un 15% menos de daño físico.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_087_Willpower_Main",
+  "nombre": "Electrocución",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   31.1,
+   "más de daño de tus Rayos y tus Descargas danzantes"
+  ],
+  "adicional": "Infliges un 35%[x] más de daño durante 5 s a los enemigos dañados por tus Rayos y tus Descargas danzantes.",
+  "legendario": "Aumenta un 10,4%[x] el daño de rayos."
+ },
+ {
+  "id": "Rare_096_Strength_Side",
+  "nombre": "Innato",
+  "attr": "Str",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de encarnación"
+  ],
+  "adicional": "Lanzar una habilidad de encarnación te otorga un 15%[x] de reducción de daño durante 7 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_092_Intelligence_Side",
+  "nombre": "Tisis",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   17.2,
+   "más de daño de tus enjambres pestilentes"
+  ],
+  "adicional": "Infliges un 2%[x] más de daño por cada enjambre pestilente y enjambre de Toque de la muerte activo.",
+  "legendario": "Aumenta un 10,4%[x] el daño de veneno."
+ },
+ {
+  "id": "Rare_050_Dexterity_Main",
+  "nombre": "Espíritu",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Los golpes críticos aumentan el daño que le infliges a un enemigo un 3%[x] durante 20 s, hasta un máximo de un 12%[x].",
+  "legendario": "Aumenta un 14,2%[x] el daño contra enemigos de élite."
+ },
+ {
+  "id": "Rare_057_Dexterity_Main",
+  "nombre": "Fluidez",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Cuando lanzas una habilidad de agilidad, infliges un 10%[x] más de daño y obtienes un 15%[x] más de regeneración de energía durante 6 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_084_Intelligence_Main",
+  "nombre": "Estalagmita",
+  "attr": "Int",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   9.4,
+   "más de daño de tus Agujas de hielo"
+  ],
+  "adicional": "Tus Agujas de hielo obtienen un 15%[+] de probabilidad de golpe crítico.",
+  "legendario": "Aumenta un 10,4%[x] el daño de frío."
+ },
+ {
+  "id": "Rare_085_Dexterity_Side",
+  "nombre": "Invocación",
+  "attr": "Dex",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   22.3,
+   "de daño de golpe crítico de tus habilidades de evocación"
+  ],
+  "adicional": "Los enemigos dañados por tus habilidades de evocación te infligen un 1% menos de daño durante 6 s, hasta un máximo de un 15%.",
+  "legendario": "Aumenta un 14,2%[x] el daño con habilidades de evocación."
+ },
+ {
+  "id": "Rare_050_Willpower_Side",
+  "nombre": "Espíritu",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   16.7,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Los golpes críticos aumentan el daño que le infliges a un enemigo un 3%[x] durante 20 s, hasta un máximo de un 12%[x].",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_014_Strength_Main",
+  "nombre": "Territorio",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   5.6,
+   "más de daño a objetivos cercanos"
+  ],
+  "adicional": "Obtienes un 15% de reducción de daño contra enemigos cercanos.",
+  "legendario": "Infliges un 12,2%[x] más de daño a los enemigos cercanos."
+ },
+ {
+  "id": "Rare_117_Strength_Side",
+  "nombre": "Abisal",
+  "attr": "Will",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño con habilidades de abismo"
+  ],
+  "adicional": "Aumenta un 15%[x] el daño contra objetivos vulnerables.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de abismo."
+ },
+ {
+  "id": "Rare_065_Intelligence_Side",
+  "nombre": "Apresar",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   11.1,
+   "más de daño de las habilidades de trampa"
+  ],
+  "adicional": "Las habilidades de trampa que no sean definitivas tienen un 25%[x] más de radio.",
+  "legendario": "Aumenta un 18,0%[x] el daño con habilidades de trampa."
+ },
+ {
+  "id": "Rare_090_Dexterity_Main",
+  "nombre": "Coleccionista de fieras",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "m",
+   272.5
+  ],
+  "adicional": "Infligir daño con tus habilidades de gorila, jaguar, águila o ciempiés aumenta un 4%[x] todo el daño que infliges durante 10 s. Se acumula una vez por espíritu.",
+  "legendario": "Aumenta un 10,4%[x] el daño con habilidades de encarnación."
+ },
+ {
+  "id": "Rare_055_Willpower_Side",
+  "nombre": "Esquirla",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño físico"
+  ],
+  "adicional": "El daño físico aumenta un 1%[x] el daño que le infliges a un enemigo, hasta un máximo de un 15%[x], durante 15 s.",
+  "legendario": "Aumenta un 10,4%[x] el daño físico."
+ },
+ {
+  "id": "Rare_034_Intelligence_Side",
+  "nombre": "Impávido",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño mientras tienes fortificación"
+  ],
+  "adicional": "Obtienes hasta un 15% de reducción de daño cuanta más fortificación tengas.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
+ },
+ {
+  "id": "Rare_076_Strength_Main",
+  "nombre": "Merma",
+  "attr": "Str",
+  "umbral": 40,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Los enemigos vulnerables te infligen un 15% menos de daño físico.",
+  "legendario": "Aumenta un 10,4%[x] el daño contra objetivos vulnerables."
+ },
+ {
+  "id": "Rare_130_Dexterity_Main",
+  "nombre": "Salva",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   31.1,
+   "más de daño de tus tormentas de flechas"
+  ],
+  "adicional": "Obtienes un 20% de probabilidad de esquivar durante 3 s después de crear una tormenta de flechas.",
+  "legendario": "Aumenta un 30,1%[x] el daño de las tormentas de flechas."
+ },
+ {
+  "id": "Rare_077_Willpower_Side",
+  "nombre": "Custodia",
+  "attr": "Will",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "r",
+   272.5
+  ],
+  "adicional": "Sufres menos daño cuanto menos maná tienes, hasta un máximo de un 25%.",
+  "legendario": "Aumenta un 10,4%[x] el daño no físico."
+ },
+ {
+  "id": "Rare_093_Dexterity_Main",
+  "nombre": "En forma",
+  "attr": "Dex",
+  "umbral": 40,
+  "base": [
+   "porCinco",
+   8.3,
+   "más de daño de golpe crítico"
+  ],
+  "adicional": "Las habilidades que asesten golpes críticos generan 3 de vigor.",
+  "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ }
+]

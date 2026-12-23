@@ -1,0 +1,467 @@
+[
+    {
+        "opciones":  [
+                         {
+                             "icono":  2801599928,
+                             "nombre":  "Pericia con hachas de una mano",
+                             "texto":  "10,0% más de probabilidad de golpe crítico contra enemigos heridos. Esta cantidad se duplica al usar dos hachas. Golpe de suerte: Los golpes críticos tienen hasta un 55% de probabilidad de otorgar un 6% más de velocidad de ataque durante 2 s. El bonus de velocidad de ataque se duplica al usar dos hachas."
+                         },
+                         {
+                             "icono":  2700817008,
+                             "nombre":  "Pericia con mazas de una mano",
+                             "texto":  "10% más de daño a enemigos aturdidos. Esta cantidad se duplica al usar dos mazas. Golpe de suerte: Hasta un 10% de probabilidad de obtener vesania durante 3,00 s cuando golpeas a un enemigo aturdido. Esta probabilidad se duplica al usar dos mazas."
+                         },
+                         {
+                             "icono":  3262220297,
+                             "nombre":  "Pericia con espadas de una mano",
+                             "texto":  "Golpe de suerte: Hasta un 10% de probabilidad de obtener 5 de furia al golpear a un enemigo afectado por control de masas. Este porcentaje se duplica al usar dos espadas. Matar a un enemigo afectado por control de masas otorga un 15% más de velocidad de ataque durante 3 s. Esta cantidad se duplica al usar dos espadas."
+                         },
+                         {
+                             "icono":  2801599961,
+                             "nombre":  "Pericia con hachas de dos manos",
+                             "texto":  "10,0% más de daño a enemigos vulnerables. 5% más de probabilidad de golpe crítico contra enemigos vulnerables."
+                         },
+                         {
+                             "icono":  2700817041,
+                             "nombre":  "Pericia con mazas a dos manos",
+                             "texto":  "Golpe de suerte: Hasta un 10% de probabilidad de obtener 5 de furia al golpear a un enemigo. La cantidad de furia obtenida se duplica mientras tienes vesania. Infliges un 15% más de daño de golpe crítico mientras tienes vesania."
+                         },
+                         {
+                             "icono":  3365674513,
+                             "nombre":  "Pericia con armas de asta",
+                             "texto":  "15,0% más de probabilidad de golpe de suerte. Infliges un 15,0% más de daño en estado saludable."
+                         },
+                         {
+                             "icono":  3262220330,
+                             "nombre":  "Pericia con espadas de dos manos",
+                             "texto":  "Un 20% del daño directo que infliges se convierte en daño de sangrado a lo largo de 5 s. Infliges un 15% más de daño de sangrado."
+                         }
+                     ],
+        "nombre":  "Arsenal",
+        "intro":  "Ranura de Técnica: elige una Pericia con armas (7 opciones)",
+        "clase":  "Barbarian",
+        "grupos":  [
+
+                   ]
+    },
+    {
+        "opciones":  [
+
+                     ],
+        "nombre":  "Favores de espíritu",
+        "intro":  "Elige 1 favor por espíritu animal + 1 favor adicional mediante ofrendas espirituales druídicas",
+        "clase":  "Druid",
+        "grupos":  [
+                       {
+                           "icono":  3632952219,
+                           "nombre":  "Ciervo",
+                           "opciones":  [
+                                            {
+                                                "icono":  597571779,
+                                                "nombre":  "Piel espinosa",
+                                                "texto":  "Infliges un 15% más de daño a los enemigos durante 5 s después de que te ataquen."
+                                            },
+                                            {
+                                                "icono":  310826483,
+                                                "nombre":  "Don del venado",
+                                                "texto":  "Obtienes 30 de espíritu máximo. Obtienes 5 de espíritu cada segundo."
+                                            },
+                                            {
+                                                "icono":  2825784528,
+                                                "nombre":  "Cautela",
+                                                "texto":  "Sufres un 15% menos de daño de enemigos de élite."
+                                            },
+                                            {
+                                                "icono":  1846985525,
+                                                "nombre":  "Bestia ventajosa",
+                                                "texto":  "Obtienes un 15% de velocidad de movimiento y un 15% de reducción de pérdida de control."
+                                            }
+                                        ]
+                       },
+                       {
+                           "icono":  992986105,
+                           "nombre":  "Águila",
+                           "opciones":  [
+                                            {
+                                                "icono":  2488386693,
+                                                "nombre":  "Garfas de guadaña",
+                                                "texto":  "Obtienes un 10% más de probabilidad de golpe crítico y un 15% más de probabilidad de golpe de suerte."
+                                            },
+                                            {
+                                                "icono":  894160251,
+                                                "nombre":  "Pluma de hierro",
+                                                "texto":  "Obtienes un 30% de vida máxima."
+                                            },
+                                            {
+                                                "icono":  2900588485,
+                                                "nombre":  "Ataques en picado",
+                                                "texto":  "Obtienes un 20% de velocidad de ataque."
+                                            },
+                                            {
+                                                "icono":  2085545177,
+                                                "nombre":  "Cólera aviar",
+                                                "texto":  "Obtienes un 20% de daño de golpe crítico."
+                                            }
+                                        ]
+                       },
+                       {
+                           "icono":  1924044339,
+                           "nombre":  "Lobo",
+                           "opciones":  [
+                                            {
+                                                "icono":  320828880,
+                                                "nombre":  "Líder de la manada",
+                                                "texto":  "Golpe de suerte: Los golpes críticos tienen hasta un 15,0% de probabilidad de reiniciar el tiempo de reutilización de tus habilidades de compañero."
+                                            },
+                                            {
+                                                "icono":  3479528253,
+                                                "nombre":  "Energizar",
+                                                "texto":  "Golpe de suerte: Infligir daño tiene hasta un 15% de probabilidad de restaurar 15 de espíritu."
+                                            },
+                                            {
+                                                "icono":  3805788703,
+                                                "nombre":  "Reforzar",
+                                                "texto":  "Las habilidades defensivas obtienen un 40% más de reducción de tiempo de reutilización mientras tengas fortificación. Esta reducción se divide entre las habilidades defensivas equipadas."
+                                            },
+                                            {
+                                                "icono":  3701890872,
+                                                "nombre":  "Calamidad",
+                                                "texto":  "Prolonga un 35% la duración de tus habilidades definitivas."
+                                            }
+                                        ]
+                       },
+                       {
+                           "icono":  3374525517,
+                           "nombre":  "Serpiente",
+                           "opciones":  [
+                                            {
+                                                "icono":  759669274,
+                                                "nombre":  "Embate de obsidiana",
+                                                "texto":  "Lanzar una habilidad de tierra otorga 1 de acumulación de Resolución. Ganar o perder Resolución aumenta el daño de las habilidades de tierra un 20% durante 4 s."
+                                            },
+                                            {
+                                                "icono":  2994090848,
+                                                "nombre":  "Exceso de carga",
+                                                "texto":  "Las habilidades de tormenta obtienen un 15% más de velocidad de lanzamiento mientras tengas Ferocidad."
+                                            },
+                                            {
+                                                "icono":  706837275,
+                                                "nombre":  "Masoquista",
+                                                "texto":  "La vesania aumenta el daño de las habilidades de cambio de forma un 10%."
+                                            },
+                                            {
+                                                "icono":  2203732746,
+                                                "nombre":  "Calma antes de la tormenta",
+                                                "texto":  "Golpe de suerte: Las habilidades de magia de la naturaleza tienen hasta un 10% de probabilidad de reducir 2 s el tiempo de reutilización de tu habilidad definitiva."
+                                            }
+                                        ]
+                       }
+                   ]
+    },
+    {
+        "opciones":  [
+
+                     ],
+        "nombre":  "Libro de Muertos",
+        "intro":  "Configura tus esbirros o sacrifícalos para obtener bonificaciones personales",
+        "clase":  "Necromancer",
+        "grupos":  [
+                       {
+                           "icono":  547330735,
+                           "nombre":  "Guerreros esqueléticos",
+                           "opciones":  [
+                                            {
+                                                "icono":  2701541273,
+                                                "nombre":  "Escaramuzadores",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Puedes invocar 2 Escaramuzadores más. Cuando se invoca un Escaramuzador, salta automáticamente hacia un enemigo cercano y lo ataca."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los Escaramuzadores desgarran a los enemigos, haciéndolos Vulnerables y ralentizándolos un 50% durante 4 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Tu probabilidad de golpe crítico aumenta un 5%, pero la cantidad de Escaramuzadores que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  2740676666,
+                                                "nombre":  "Defensores",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Los Defensores obtienen 1.981 de espinas. Al recibir daño, sus huesos se astillan e infligen un 50% de sus espinas a los enemigos cercanos. Mandar a tus Defensores hace que provoquen la amenaza de los enemigos cercanos durante 6 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los Defensores tienen un 10% de probabilidad de formar un orbe de sangre cuando infligen daño."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Obtienes un 40% de resistencia a todos los elementos, pero la cantidad de Defensores que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  2779812059,
+                                                "nombre":  "Segadores",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Los ataques de carga de los Segadores ahora reducen 3 s una de tus reutilizaciones activas y forman un cadáver."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los Segadores infligen un 50% más de daño y tienen un 15% de probabilidad de aturdir a los enemigos durante 1 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Infliges un 15% más de daño, pero la cantidad de Segadores que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            }
+                                        ]
+                       },
+                       {
+                           "icono":  886052643,
+                           "nombre":  "Magos esqueléticos",
+                           "opciones":  [
+                                            {
+                                                "icono":  3170958797,
+                                                "nombre":  "Sombra",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Los Magos de sombra infligen un 100% adicional de daño corruptor a lo largo de 6 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los proyectiles de los Magos de sombra otorgan a ti y al Mago de sombra una barrera del 3,0% de tu vida máxima durante 4 s, hasta un 30%."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Tu regeneración de esencia aumenta un 20% y tu esencia máxima aumenta en 20, pero la cantidad de Magos de sombra que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  3210094190,
+                                                "nombre":  "Frío",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "El proyectil inicial de los Magos de frío se divide en 2 proyectiles al impactar. Los enemigos dañados por Magos de frío se Debilitan durante 4 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los Magos de frío lanzan ocasionalmente una ventisca que inflige un 200% de daño de frío a lo largo de 6 s y Enfría un 6% cada segundo. Los enemigos dañados por Magos de frío se hacen Vulnerables durante 4 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Infliges un 20% más de daño a enemigos Vulnerables, pero la cantidad de Magos de frío que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  3249229583,
+                                                "nombre":  "Hueso",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Los Magos de hueso disparan 2 proyectiles adicionales que infligen un 75% del daño normal."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Los ataques de los Magos de hueso te Fortifican en un 3,0% de tu vida máxima. Los Magos de hueso forman un cadáver al morir."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Infliges un 20% más de daño mientras tienes una acumulación de Sobrepoder, pero la cantidad de Magos de hueso que puedes invocar se reduce un 50%."
+                                                               }
+                                                           ]
+                                            }
+                                        ]
+                       },
+                       {
+                           "icono":  3926955448,
+                           "nombre":  "Gólems",
+                           "opciones":  [
+                                            {
+                                                "icono":  3807981415,
+                                                "nombre":  "Hueso",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Mandar a tu Gólem de hueso hace que forme 5 cadáveres."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Cuando tu Gólem de hueso recibe daño, lanza espinas de hueso que infligen un 250% de daño. Este efecto puede ocurrir una vez cada 3 s. Los enemigos dañados por el Gólem de hueso se hacen Vulnerables durante 4 s."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Obtienes un 10% más de velocidad de ataque, pero tu Gólem inflige un 50% menos de daño."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  3847116808,
+                                                "nombre":  "Sangre",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Mandar a tu Gólem de sangre también hace que drene vida de tus otros esbirros, aumentando su vida máxima un 5% y su daño un 5% por cada esbirro drenado durante 20 s, hasta un 50% más de vida máxima y un 50% más de daño."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "Cuando mandas a tu Gólem de sangre, te Fortificas en un 10% de tu vida máxima por cada enemigo que drene."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Tu vida máxima aumenta un 20%, pero tu Gólem inflige un 50% menos de daño."
+                                                               }
+                                                           ]
+                                            },
+                                            {
+                                                "icono":  3886252201,
+                                                "nombre":  "Hierro",
+                                                "partes":  [
+                                                               {
+                                                                   "titulo":  "Mejora 1",
+                                                                   "texto":  "Cada ataque de tu Gólem de hierro causa una onda expansiva que inflige un 125% de daño al enemigo principal y a los enemigos que hay detrás."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Mejora 2",
+                                                                   "texto":  "El golpe de tu Gólem de hierro Atrae a los enemigos y su tamaño aumenta un 50%."
+                                                               },
+                                                               {
+                                                                   "titulo":  "Sacrificio",
+                                                                   "texto":  "Infliges un 15% más de daño crítico, pero tu Gólem inflige un 50% menos de daño."
+                                                               }
+                                                           ]
+                                            }
+                                        ]
+                       }
+                   ]
+    },
+    {
+        "opciones":  [
+                         {
+                             "icono":  2143590228,
+                             "nombre":  "Puntos de combo",
+                             "texto":  "Ahora, tus habilidades básicas generan puntos de combo. Las habilidades principales los consumen para provocar efectos adicionales."
+                         },
+                         {
+                             "icono":  1979593602,
+                             "nombre":  "Vista interior",
+                             "texto":  "Ataca a enemigos para llenar la barra de Vista interior. Los enemigos marcados llenan la barra más rápido. Cuando se llena, recuperas 300 de energía y obtienes un 100% de reducción de coste de energía, un 25% de probabilidad de golpe crítico y un 25% de daño de golpe crítico durante 4 s."
+                         },
+                         {
+                             "icono":  3144293964,
+                             "nombre":  "Preparación",
+                             "texto":  "Gasta 75 de energía para reducir 5 s el tiempo de reutilización de tu habilidad definitiva. Las habilidades definitivas otorgan un 15% de reducción de daño durante 10 s."
+                         }
+                     ],
+        "nombre":  "Especialización",
+        "intro":  "Elige una especialización para tu estilo de juego",
+        "clase":  "Rogue",
+        "grupos":  [
+
+                   ]
+    },
+    {
+        "opciones":  [
+                         {
+                             "icono":  null,
+                             "nombre":  "Ranura de encantamiento 1",
+                             "texto":  "Coloca aquí una habilidad activa para obtener su bonificación pasiva de encantamiento."
+                         },
+                         {
+                             "icono":  null,
+                             "nombre":  "Ranura de encantamiento 2",
+                             "texto":  "Se desbloquea al nivel 30. Coloca una segunda habilidad para obtener su efecto de encantamiento."
+                         }
+                     ],
+        "nombre":  "Encantamientos",
+        "intro":  "Coloca 2 habilidades como encantamientos para obtener bonificaciones pasivas",
+        "clase":  "Sorcerer",
+        "grupos":  [
+
+                   ]
+    },
+    {
+        "opciones":  [
+                         {
+                             "icono":  2032617212,
+                             "nombre":  "Jaguar",
+                             "texto":  "Cada 15.ª vez que infliges daño directo con una habilidad de jaguar, desatas un Golpe de ritmo que inflige un 100% de daño, aumenta todo el daño que infliges un 3% y duplica el daño de cada Golpe de ritmo posterior, acumulándose 5 veces. Pierdes todas las acumulaciones si dejas de atacar durante 1 s. Todas las habilidades pasan a ser también de jaguar."
+                         },
+                         {
+                             "icono":  576266656,
+                             "nombre":  "Águila",
+                             "texto":  "Lanzar una habilidad de águila o esquivar dispara 6 Plumas de tormenta: cada una inflige un 140% de daño de rayos y aplica Vulnerable durante 5 s. Solo puede ocurrir una vez cada 0,5 s. El bono de velocidad de movimiento de las Plumas de tormenta se duplica y permanece siempre activo. Todas las habilidades pasan a ser también de águila."
+                         },
+                         {
+                             "icono":  3632943212,
+                             "nombre":  "Gorilla",
+                             "texto":  "Atacar con una habilidad de gorila inflige un 150% de daño de espinas a los enemigos golpeados y otorga una barrera del 2,5% de tu vida máxima durante 3 s. Todas las habilidades pasan a ser también de gorila."
+                         },
+                         {
+                             "icono":  4251441363,
+                             "nombre":  "Ciempiés",
+                             "texto":  "Golpear a un enemigo con una habilidad de ciempiés reduce su daño un 4,0%, lo ralentiza un 10% y lo envenena. Todas las habilidades pasan a ser también de ciempiés."
+                         }
+                     ],
+        "nombre":  "Sala de los espíritus",
+        "intro":  "Elige un espíritu guardián principal y uno secundario para obtener bonificaciones",
+        "clase":  "Spiritborn",
+        "grupos":  [
+
+                   ]
+    },
+    {
+        "opciones":  [
+                         {
+                             "icono":  3284321678,
+                             "nombre":  "Zelote",
+                             "texto":  "Lanzar habilidades de zelote proporciona Fervor durante 2 s. Al asestar golpes críticos con estas habilidades, se produce un eco del ataque que inflige un 35% del daño y se repite por cada acumulación de Fervor. Cuando tu Fervor esté al máximo, además te fortificas un 1% de tu vida máxima."
+                         },
+                         {
+                             "icono":  1657518779,
+                             "nombre":  "Juggernaut",
+                             "texto":  "Lanzar una habilidad de juggernaut consume 8 acumulaciones de Resolución, lo que otorga a tus habilidades de juggernaut un 100% más de daño, y hace que ganes un aumento de tamaño del 20% durante 5 s. Aumenta tu Resolución mínima un 1 y no se consume cuando recibes golpes."
+                         },
+                         {
+                             "icono":  270599908,
+                             "nombre":  "Judicante",
+                             "texto":  "Tus habilidades básicas ahora aplican Sentencia. Sentencia se puede detonar antes con las habilidades principales de judicante, infligiendo un 80% de daño de arma en un área pequeña y obteniendo los beneficios de las habilidades de judicante. Cada vez que juzgas a un enemigo, aumentas en un 8% (hasta un 80%) el daño que le infliges hasta que muera. Si Sentencia solo alcanza a un enemigo, le inflige un 100% más de daño."
+                         },
+                         {
+                             "icono":  689114888,
+                             "nombre":  "Discípulo",
+                             "texto":  "Lanzar una habilidad de discípulo con un tiempo de reutilización otorga Árbitro durante 4,5 s. Los golpes de ala obtienen los beneficios de las habilidades de discípulo. En forma de Árbitro, tus habilidades de discípulo infligen un 100% más de daño."
+                         }
+                     ],
+        "nombre":  "Juramentos",
+        "intro":  "Elige un juramento que defina tu estilo de juego (4 opciones)",
+        "clase":  "Paladin",
+        "grupos":  [
+
+                   ]
+    },
+    {
+        "opciones":  [
+
+                     ],
+        "nombre":  "Esquirlas de alma",
+        "intro":  "Elige un demonio superior para invocarlo con esquirlas de alma",
+        "clase":  "Warlock",
+        "grupos":  [
+
+                   ]
+    }
+]
