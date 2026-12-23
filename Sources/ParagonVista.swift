@@ -587,7 +587,7 @@ struct EditarTablero: View {
                 .listRowBackground(Color.clear)
             }.listRowBackground(Color.clear)
             Section("Glifo") {
-                Text("La build lleva: \(referencia.glifo)").font(.footnote)
+                if !referencia.glifo.isEmpty { Text("La build lleva: \(referencia.glifo)").font(.footnote) }
                 LabeledContent("Nivel del glifo") {
                     TextField("0", value: enlace(\.glifoNivel), format: .number)
                         .keyboardType(.numberPad)

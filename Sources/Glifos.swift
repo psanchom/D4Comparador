@@ -89,8 +89,8 @@ enum Glifos {
         for candidato in [nombre, Traductor.es(nombre)] {
             let k = Comparador.clave(candidato)
             if k.isEmpty { continue }
-            if let g = todos.first(where: { Comparador.clave($0.nombre) == k && pertenece(g, a: clase) }) { return g }
-            if let g = todos.first(where: { k.hasPrefix(Comparador.clave($0.nombre)) && pertenece(g, a: clase) }) { return g }
+            if let g = todos.first(where: { Comparador.clave($0.nombre) == k && pertenece($0, a: clase) }) { return g }
+            if let g = todos.first(where: { k.hasPrefix(Comparador.clave($0.nombre)) && pertenece($0, a: clase) }) { return g }
         }
         return nil
     }
