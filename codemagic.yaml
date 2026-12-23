@@ -14,7 +14,7 @@ workflows:
           set -o pipefail
           xcodebuild -project D4Comparador.xcodeproj -scheme D4Comparador \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build || exit 1
           APP=build/Build/Products/Release-iphoneos/D4Comparador.app
           echo "=== Contenido de la app compilada ==="
           ls -la "$APP" | head -40
