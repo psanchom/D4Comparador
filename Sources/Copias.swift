@@ -17,6 +17,7 @@ struct CopiaTotal: Codable {
     var otrasClases: [Clase: DatosClase]?
     var personajes: [Personaje]?
     var personajeActivo: UUID?
+    var ajustes: [String: String]?   // mecánica de clase y pericia con armas
 
     var resumen: String {
         let marcas = builds.compactMap { $0.paragon?.tableros.filter { !$0.activos.isEmpty }.count }.reduce(0, +)
@@ -88,11 +89,13 @@ extension Datos {
     func copia() -> CopiaTotal {
         CopiaTotal(equipo: equipo, builds: builds, activa: activa, miParagon: miParagon,
                    misDijes: misDijes, dijesGuardados: dijesGuardados, dano: dano, traducciones: Traductor.tabla,
-                   clase: clase, otrasClases: otrasClases, personajes: personajes, personajeActivo: personajeActivo)
+                   clase: clase, otrasClases: otrasClases, personajes: personajes, personajeActivo: personajeActivo,
+                   ajustes: Elecciones.exportar())
     }
 
     /// `reemplazar`: lo que hay se sustituye. Si no, solo se añade lo que falta.
     func restaurar(_ c: CopiaTotal, reemplazar: Bool) -> String {
+        if let a = c.ajustes { Elecciones.importar(a, reemplazar: reemplazar) }
         if reemplazar {
             equipo = c.equipo
             builds = c.builds
@@ -159,6 +162,9 @@ struct DatosVista: View {
     @State private var aviso = ""
     @State private var listado: [URL] = []
     @State private var elegida: URL?
+    @State private var aSobrescribir: URL?       // copia automática que se va a sobrescribir
+    @State private var exportada: URL?           // copia exportada que se va a sobrescribir
+    @State private var eligiendoDestino = false  // el selector de archivos es para sobrescribir, no para importar
 
     private var nombreArchivo: String {
         let f = DateFormatter()
@@ -176,7 +182,14 @@ struct DatosVista: View {
                 Button("Exportar una copia (iCloud Drive, Archivos…)", systemImage: "square.and.arrow.up") {
                     exportando = true
                 }
-                Button("Importar una copia", systemImage: "square.and.arrow.down") { importando = true }
+                Button("Importar una copia", systemImage: "square.and.arrow.down") {
+                    eligiendoDestino = false
+                    importando = true
+                }
+                Button("Sobrescribir una copia exportada", systemImage: "arrow.triangle.2.circlepath") {
+                    eligiendoDestino = true
+                    importando = true
+                }
                 if !aviso.isEmpty { Text(aviso).font(.footnote).foregroundStyle(.orange) }
             } header: {
                 Text("Copia de seguridad")
@@ -191,7 +204,11 @@ struct DatosVista: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(u.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "copia-", with: "Copia del "))
-                            if let c = Copias.leer(u) { Text(c.resumen).font(.caption).foregroundStyle(.secondary) }
+                            if let c = Copias.leer(u) {
+                                Text(c.resumen).font(.caption).foregroundStyle(.secondary)
+                                Text("Guardada el \(c.fecha.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .buttonStyle(.plain)
@@ -199,7 +216,7 @@ struct DatosVista: View {
             } header: {
                 Text("Copias automáticas (una por día, las 14 últimas)")
             } footer: {
-                Text("Están en la app Archivos → En mi iPhone → D4 Comparador. Toca una para recuperarla.")
+                Text("Están en la app Archivos → En mi iPhone → D4 Comparador. Toca una para recuperarla o sobrescribirla.")
             }.listRowBackground(Color.clear)
         }
         .fondoD4()
@@ -211,6 +228,10 @@ struct DatosVista: View {
         }
         .fileImporter(isPresented: $importando, allowedContentTypes: [.json]) { r in
             guard case .success(let url) = r else { return }
+            if eligiendoDestino {
+                exportada = url
+                return
+            }
             let permiso = url.startAccessingSecurityScopedResource()
             defer { if permiso { url.stopAccessingSecurityScopedResource() } }
             if let d = try? Data(contentsOf: url) { pendiente = d } else { aviso = "No se pudo abrir el archivo." }
@@ -237,7 +258,52 @@ struct DatosVista: View {
                 if let u = elegida, let c = Copias.leer(u) { aviso = datos.restaurar(c, reemplazar: true) }
                 elegida = nil
             }
+            Button("Sobrescribir con lo que tengo ahora", role: .destructive) {
+                aSobrescribir = elegida
+                elegida = nil
+            }
             Button("Cancelar", role: .cancel) { elegida = nil }
+        }
+        .modifier(ConfirmarSobrescribir(url: $aSobrescribir, titulo: "¿Sobrescribir esta copia?", accion: sobrescribir))
+        .modifier(ConfirmarSobrescribir(url: $exportada, titulo: "¿Sobrescribir el archivo elegido?", accion: sobrescribir))
+    }
+
+    private func sobrescribir(_ u: URL) {
+        let permiso = u.startAccessingSecurityScopedResource()
+        defer { if permiso { u.stopAccessingSecurityScopedResource() } }
+        // Solo se escribe encima de archivos que ya son una copia de la app.
+        guard Copias.leer(u) != nil else {
+            aviso = "Ese archivo no es una copia de D4 Comparador: no se ha tocado."
+            return
+        }
+        guard let d = Copias.codificar(datos.copia()), (try? d.write(to: u)) != nil else {
+            aviso = "No se pudo sobrescribir."
+            return
+        }
+        aviso = "Copia sobrescrita."
+        listado = Copias.lista()
+    }
+}
+
+/// Pregunta antes de escribir encima de una copia.
+private struct ConfirmarSobrescribir: ViewModifier {
+    @Binding var url: URL?
+    let titulo: String
+    let accion: (URL) -> Void
+
+    private var visible: Binding<Bool> {
+        Binding(get: { url != nil }, set: { if !$0 { url = nil } })
+    }
+
+    func body(content: Content) -> some View {
+        content.alert(titulo, isPresented: visible) {
+            Button("Sobrescribir", role: .destructive) {
+                if let u = url { accion(u) }
+                url = nil
+            }
+            Button("Cancelar", role: .cancel) { url = nil }
+        } message: {
+            Text("Lo que había se pierde y queda lo que tienes ahora: \(url?.lastPathComponent ?? "")")
         }
     }
 }

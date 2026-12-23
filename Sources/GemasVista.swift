@@ -55,12 +55,14 @@ struct GemasVista: View {
     var body: some View {
         List {
             Section {
-                Picker("Tipo", selection: $tipo) {
-                    Text("Gemas").tag("Gema")
-                    Text("Ritual").tag("Runa de ritual")
-                    Text("Invocación").tag("Runa de invocación")
+                if alElegir != nil {
+                    Picker("Tipo", selection: $tipo) {
+                        Text("Gemas").tag("Gema")
+                        Text("Ritual").tag("Runa de ritual")
+                        Text("Invocación").tag("Runa de invocación")
+                    }
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
             }.listRowBackground(Color.clear)
             Section {
                 ForEach(lista) { g in
@@ -77,7 +79,7 @@ struct GemasVista: View {
         }
         .searchable(text: $buscar, prompt: "Buscar por nombre")
         .fondoD4()
-        .navigationTitle("Gemas y runas")
+        .navigationTitle(alElegir == nil ? "Gemas" : "Gemas y runas")
     }
 
     private func fila(_ g: GemaRuna) -> some View {
@@ -94,6 +96,8 @@ struct GemasVista: View {
                         Text("Joyería: \(g.joyeria ?? "")")
                     }
                     .font(.caption).foregroundStyle(.secondary)
+                } else if let r = Runas.info(g.nombre, ritual: g.clase == "Runa de ritual") {
+                    Text(r.texto).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }

@@ -40,40 +40,48 @@ enum MecanicasES {
     static func porClase(_ c: Clase) -> Mecanica? { lista.first { $0.clase == c.rawValue } }
 }
 
-/// Pantalla de la mecánica de la clase del perfil (la fila que antes solo existía para el Bárbaro).
+/// Pantalla de la mecánica de la clase del perfil: se elige y queda guardado.
 struct MecanicaVista: View {
     @EnvironmentObject var datos: Datos
     @ObservedObject private var sprites = Sprites.estado   // redibuja al llegar un icono
+    @State private var elegido: [String: String] = [:]     // copia en memoria de lo guardado
     private var m: MecanicasES.Mecanica? { MecanicasES.porClase(datos.clase) }
+
+    private func valor(_ hueco: String) -> String { elegido[hueco] ?? Elecciones.leer(datos, hueco) }
+
+    private func fijar(_ hueco: String, _ v: String) {
+        elegido[hueco] = v
+        Elecciones.guardar(datos, hueco, v)
+    }
+
+    /// Botón que marca o desmarca una opción en un hueco.
+    private func boton(_ titulo: String, hueco: String, v: String) -> some View {
+        let si = valor(hueco) == v
+        return Button {
+            fijar(hueco, si ? "" : v)
+        } label: {
+            Label(titulo, systemImage: si ? "checkmark.circle.fill" : "circle")
+                .font(.footnote.bold())
+                .foregroundStyle(si ? Color.green : Color.secondary)
+        }
+        .buttonStyle(.borderless)
+    }
 
     var body: some View {
         List {
             if let m {
                 Section {
                     Text(m.intro).font(.footnote).foregroundStyle(.secondary)
+                    Text("Tu elección se guarda en este personaje. Todavía no cambia el cálculo de daño.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 } header: { RotuloD4(texto: m.nombre) }.listRowBackground(Color.clear)
-                if !m.grupos.isEmpty {
-                    ForEach(m.grupos) { g in
-                        Section {
-                            ForEach(g.opciones) { opcion($0) }
-                        } header: {
-                            HStack(spacing: 8) {
-                                if let i = g.icono, let im = Sprites.imagen("ico_\(i)") {
-                                    Image(uiImage: im).resizable().frame(width: 18, height: 18)
-                                }
-                                Text(g.nombre)
-                            }
-                        }.listRowBackground(Color.clear)
-                    }
-                } else if !m.opciones.isEmpty {
-                    Section {
-                        ForEach(m.opciones) { opcion($0) }
-                    }.listRowBackground(Color.clear)
-                } else {
-                    Section {
-                        Text("Esta mecánica todavía no tiene opciones traducidas en la app: de momento solo está su introducción.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }.listRowBackground(Color.clear)
+                switch datos.clase {
+                case .druida: druida(m)
+                case .nigromante: nigromante(m)
+                case .hechicero: hechicero
+                case .brujo: brujo
+                case .espiritista: espiritista(m)
+                default: unaSola(m)
                 }
             } else {
                 Section {
@@ -84,6 +92,115 @@ struct MecanicaVista: View {
         }
         .fondoD4()
         .navigationTitle(m?.nombre ?? datos.clase.mecanicaNombre)
+        .onAppear { elegido = [:] }
+    }
+
+    /// Pícaro y Paladín: una sola opción.
+    private func unaSola(_ m: MecanicasES.Mecanica) -> some View {
+        Section {
+            ForEach(m.opciones) { o in
+                VStack(alignment: .leading, spacing: 6) {
+                    opcion(o)
+                    boton("Elegir", hueco: "eleccion", v: o.nombre)
+                }
+            }
+        }.listRowBackground(Color.clear)
+    }
+
+    private func espiritista(_ m: MecanicasES.Mecanica) -> some View {
+        Section {
+            ForEach(m.opciones) { o in
+                VStack(alignment: .leading, spacing: 6) {
+                    opcion(o)
+                    HStack(spacing: 24) {
+                        boton("Principal", hueco: "principal", v: o.nombre)
+                        boton("Secundario", hueco: "secundario", v: o.nombre)
+                    }
+                }
+            }
+        }.listRowBackground(Color.clear)
+    }
+
+    /// Un favor por animal y uno adicional de cualquiera (distinto de los ya elegidos).
+    @ViewBuilder private func druida(_ m: MecanicasES.Mecanica) -> some View {
+        ForEach(m.grupos) { g in
+            Section {
+                ForEach(g.opciones) { o in
+                    VStack(alignment: .leading, spacing: 6) {
+                        opcion(o)
+                        HStack(spacing: 24) {
+                            if valor("extra") != o.nombre { boton("Favor", hueco: g.nombre, v: o.nombre) }
+                            if valor(g.nombre) != o.nombre { boton("Adicional", hueco: "extra", v: o.nombre) }
+                        }
+                    }
+                }
+            } header: { cabecera(g) }.listRowBackground(Color.clear)
+        }
+    }
+
+    /// Por cada tipo de esbirro: una variante con una de sus dos mejoras, o su sacrificio.
+    @ViewBuilder private func nigromante(_ m: MecanicasES.Mecanica) -> some View {
+        ForEach(m.grupos) { g in
+            Section {
+                ForEach(g.opciones) { o in
+                    VStack(alignment: .leading, spacing: 6) {
+                        opcion(o)
+                        HStack(spacing: 16) {
+                            ForEach(o.partes ?? []) { p in
+                                boton(p.titulo, hueco: g.nombre, v: o.nombre + "#" + p.titulo)
+                            }
+                        }
+                    }
+                }
+            } header: { cabecera(g) }.listRowBackground(Color.clear)
+        }
+    }
+
+    private var encantables: [String] {
+        CatalogoHabilidades.todas(de: .hechicero).filter { $0.categoria != "Definitiva" }.map { $0.nombre }
+    }
+
+    private var hechicero: some View {
+        Section {
+            ForEach(["enc1", "enc2"], id: \.self) { hueco in
+                Picker(hueco == "enc1" ? "Encantamiento 1" : "Encantamiento 2 (nivel 30)",
+                       selection: Binding(get: { valor(hueco) }, set: { fijar(hueco, $0) })) {
+                    Text("Sin elegir").tag("")
+                    ForEach(encantables.filter { $0 != valor(hueco == "enc1" ? "enc2" : "enc1") }, id: \.self) {
+                        Text($0).tag($0)
+                    }
+                }
+            }
+        } footer: {
+            Text("Aún no están en la app los textos del efecto de cada encantamiento.")
+        }.listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder private var brujo: some View {
+        ForEach(Esquirla.todas) { e in
+            Section("\(e.nombre) · \(e.demonio)") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(e.texto).font(.footnote)
+                    boton("Usar esta esquirla", hueco: "esquirla", v: e.nombre)
+                }
+                ForEach(e.fragmentos) { f in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Fragmento \(f.nombre)").font(.subheadline.bold())
+                        Text(f.texto).font(.footnote).foregroundStyle(.secondary)
+                        boton("Elegir fragmento", hueco: e.nombre, v: f.nombre)
+                    }
+                }
+            }.listRowBackground(Color.clear)
+        }
+    }
+
+    private func cabecera(_ g: MecanicasES.Grupo) -> some View {
+        HStack(spacing: 8) {
+            if let i = g.icono, let im = Sprites.imagen("ico_\(i)") {
+                Image(uiImage: im).resizable().frame(width: 18, height: 18)
+            }
+            Text(g.nombre)
+        }
     }
 
     @ViewBuilder private func opcion(_ o: MecanicasES.Opcion) -> some View {

@@ -416,6 +416,7 @@ struct FilasPerfil: View {
                 HStack {
                     Text("Clase").foregroundStyle(.secondary)
                     Spacer()
+                    EmblemaClase(clase: datos.clase, lado: 36)
                     Text(datos.clase.nombre).bold()
                 }
                 Text("La clase del personaje se eligió al crearlo y no se cambia. Cada personaje tiene su equipo, Paragon, dijes y daño.")
@@ -492,6 +493,7 @@ struct PerfilesVista: View {
                                     HStack {
                                         Image(systemName: abiertas.contains(c) ? "chevron.down" : "chevron.right")
                                             .font(.caption).foregroundStyle(.secondary)
+                                        EmblemaClase(clase: c, lado: 34)
                                         Text(c.nombre).font(.headline)
                                         Spacer()
                                         Text("\(lista.count)").font(.caption).foregroundStyle(.secondary)
@@ -504,8 +506,8 @@ struct PerfilesVista: View {
                                             destino = .personaje
                                         } label: {
                                             HStack {
-                                                Label(p.nombreVisto,
-                                                      systemImage: datos.personajeActivo == p.id ? "checkmark.circle.fill" : "person")
+                                                EmblemaClase(clase: c, lado: 28)
+                                                Text(p.nombreVisto)
                                                 Spacer()
                                                 if datos.personajeActivo == p.id {
                                                     Text("en uso").font(.caption).foregroundStyle(.secondary)
@@ -549,7 +551,9 @@ struct PerfilesVista: View {
                         .listRowBackground(Color.clear)
                     NavigationLink { BuildVista() } label: { Text("Crear desde un enlace").centradoD4() }
                         .listRowBackground(Color.clear)
-                    NavigationLink { GemasVista() } label: { Text("Gemas y runas").centradoD4() }
+                    NavigationLink { GemasVista() } label: { Text("Gemas").centradoD4() }
+                        .listRowBackground(Color.clear)
+                    NavigationLink { RunasVista() } label: { Text("Runas").centradoD4() }
                         .listRowBackground(Color.clear)
                     NavigationLink { TraduccionesVista() } label: { Text("Traducciones de nombres").centradoD4() }
                         .listRowBackground(Color.clear)
