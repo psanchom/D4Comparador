@@ -347,7 +347,7 @@ enum CatalogoObjetos {
         var n = palabras.count - 1
         while n >= 1 {
             let clave = palabras[0..<n].joined()
-            if clave.count >= 4, let ruta = tabla[clave] { return ruta }
+            if clave.count >= (n >= 2 ? 4 : 9), let ruta = tabla[clave] { return ruta }
             n -= 1
         }
         return nil

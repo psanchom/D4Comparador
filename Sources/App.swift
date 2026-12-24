@@ -156,7 +156,8 @@ struct CompararVista: View {
     @ViewBuilder private func resultado(_ o: Objeto) -> some View {
         Section("Leído (comprueba los números)") {
             HStack(spacing: 12) {
-                Baldosa(icono: ranura.icono, rareza: o.rareza, tam: 54)
+                Baldosa(icono: ranura.icono, rareza: o.rareza, tam: 54,
+                         url: datos.iconoConocido(o, ranura: ranura), silueta: ranura.silueta, engarces: o.engarces)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(o.nombre).bold()
                     Text("\(o.tipo) · \(o.poder)").font(.footnote).foregroundStyle(.secondary)
@@ -390,7 +391,7 @@ struct EquipoVista: View {
                 Button("Quitar", role: .destructive) { datos.equipo[r] = nil }
             } label: {
                 HStack(spacing: 12) {
-                    Baldosa(icono: r.icono, rareza: o.rareza, url: datos.iconoConocido(o, ranura: r) ?? (esBuild ? nil : datos.iconoRanura(r)), silueta: r.silueta, engarces: o.engarces)
+                    Baldosa(icono: r.icono, rareza: o.rareza, url: datos.iconoConocido(o, ranura: r), silueta: r.silueta, engarces: o.engarces)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(o.nombre).font(.subheadline.bold()).lineLimit(2).foregroundColor(o.rareza.color)
                         Text(r.rawValue).font(.caption).foregroundStyle(.secondary)
@@ -415,7 +416,7 @@ struct EquipoVista: View {
                 HStack(spacing: 12) {
                     Baldosa(icono: r.icono,
                             rareza: m.map { Datos.rareza(tipo: $0.tipo ?? "", poder: $0.poder) },
-                            url: m?.iconoURL, silueta: r.silueta, engarces: m?.engarces ?? [])
+                            url: m.flatMap { Datos.dibujo($0, ranura: r) }, silueta: r.silueta, engarces: m?.engarces ?? [])
                     VStack(alignment: .leading, spacing: 2) {
                         Text(titulo).font(.subheadline.bold()).lineLimit(2)
                         Text(m == nil ? "\(r.rawValue) · vacío" : "\(r.rawValue) · solo lo que pide la build")
@@ -515,7 +516,6 @@ struct PerfilesVista: View {
     var body: some View {
         NavigationStack {
             List {
-                if !datos.personajes.isEmpty {
                     Section {
                         ForEach(Clase.allCases) { c in
                             let lista = datos.personajes.filter { $0.clase == c }
@@ -560,9 +560,8 @@ struct PerfilesVista: View {
                             Label("Añadir personaje", systemImage: "plus.circle").centradoD4()
                         }.listRowBackground(Color.clear)
                     } header: { RotuloD4(texto: "Tus personajes") } footer: {
-                        Text("Desliza un nombre hacia la izquierda para borrarlo. Si solo queda un personaje no se borra: la app necesita siempre uno.")
+                        Text("Desliza un nombre hacia la izquierda para borrarlo. La app no crea personajes por su cuenta.")
                     }.listRowBackground(Color.clear)
-                }
                 Section {
                     ForEach(datos.builds) { b in
                         NavigationLink { BuildDetalle(id: b.id) } label: { Label(b.nombre, systemImage: "list.bullet.rectangle").centradoD4() }
@@ -633,7 +632,7 @@ struct NuevoPersonaje: View {
             } header: {
                 Text("Nombre")
             } footer: {
-                Text("Vacío = «Personaje 2», «Personaje 3»…")
+                Text("Vacío = «Personaje 1», «Personaje 2»…")
             }
             Section {
                 Picker("Clase", selection: $clase) {

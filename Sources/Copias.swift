@@ -110,7 +110,11 @@ extension Datos {
             otrasClases = c.otrasClases ?? [:]
             Traductor.tabla = c.traducciones
             // Los personajes de la copia (con su clase fija) mandan sobre lo de arriba.
-            if let ps = c.personajes, !ps.isEmpty {
+            let ps = (c.personajes ?? []).filter { !$0.esYoVacio }
+            if ps.isEmpty && c.personajes != nil {
+                personajeActivo = nil
+                personajes = []
+            } else if !ps.isEmpty {
                 let id = c.personajeActivo.flatMap { x in ps.contains(where: { $0.id == x }) ? x : nil } ?? ps[0].id
                 personajes = ps
                 personajeActivo = id
@@ -129,7 +133,7 @@ extension Datos {
         }
         // Personajes de la copia que aquí no están (o están vacíos).
         var recuperados = 0
-        for p in c.personajes ?? [] {
+        for p in c.personajes ?? [] where !p.esYoVacio {
             if let i = personajes.firstIndex(where: { $0.id == p.id }) {
                 guard personajes[i].estaVacio && !p.estaVacio else { continue }
                 if p.id == personajeActivo {

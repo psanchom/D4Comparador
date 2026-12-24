@@ -29,22 +29,15 @@ struct Ficha {
 }
 
 extension Datos {
-    /// Dibujo de una pieza tuya, si alguna build guardada tiene ese mismo aspecto o único con su imagen.
+    /// Dibujo de una pieza tuya: el del catálogo por su nombre o, si no está, el de una build que tenga
+    /// esa misma pieza. Nunca se toma el de otra pieza de la misma ranura.
     func iconoConocido(_ o: Objeto, ranura r: Ranura) -> String? {
-        let mio = Comparador.clave(o.nombre + o.aspecto + o.poderUnico)
+        if let u = Self.dibujoCatalogo(o.nombre, ranura: r) { return u }
+        let mio = Comparador.clave(o.nombre)
         for b in builds {
-            for m in b.metas.values {
-                guard let u = m.iconoURL else { continue }
-                let k = Comparador.clave(m.poder)
-                if !k.isEmpty && mio.contains(k) { return u }
-            }
+            if let m = b.metas[r], let u = m.iconoURL, let n = m.nombre, Comparador.clave(n) == mio { return u }
         }
-        switch r {
-        case .manoDerecha, .manoIzquierda, .contundente2M, .cortante2M, .distancia:
-            return CatalogoArmas.icono(nombre: o.nombre)
-        default:
-            return CatalogoObjetos.icono(nombre: o.nombre, ranura: r)
-        }
+        return nil
     }
 
     /// Rareza de una pieza de build a partir del tipo que se leyó en la foto (igual que `Objeto.rareza`).
@@ -101,7 +94,7 @@ extension Datos {
                 eng[r] = m.engarces
                 if let t = m.poderTexto, !t.isEmpty { txt[r] = t }
                 if let n = m.nombre, !n.isEmpty { obj[r] = n } else if !m.poder.isEmpty { obj[r] = m.poder }
-                if let u = m.iconoURL { ico[r] = u }
+                if let u = Self.dibujo(m, ranura: r) { ico[r] = u }
                 est[r] = Set(m.prioridades)
                 if let v = m.valores {
                     let propios = v.filter { m.prioridades.contains($0.key) }
@@ -208,7 +201,9 @@ struct ComparaVista: View {
     @EnvironmentObject var datos: Datos
     @State private var elegidas: [Entidad] = []
 
-    private var todas: [Entidad] { [.yo] + datos.builds.map { Entidad.build($0.id) } }
+    /// Sin personaje ni piezas sueltas no hay un «yo» que comparar.
+    private var hayYo: Bool { !datos.personajes.isEmpty || !datos.equipo.isEmpty }
+    private var todas: [Entidad] { (hayYo ? [.yo] : []) + datos.builds.map { Entidad.build($0.id) } }
     private var fichas: [Ficha] { elegidas.compactMap { datos.ficha($0) } }
 
     var body: some View {
@@ -270,7 +265,7 @@ struct ComparaVista: View {
             .navigationTitle("Comparar")
             .onAppear {
                 if elegidas.isEmpty {
-                    elegidas = [.yo] + (datos.buildActiva.map { [Entidad.build($0.id)] } ?? [])
+                    elegidas = (hayYo ? [.yo] : []) + (datos.buildActiva.map { [Entidad.build($0.id)] } ?? [])
                 }
             }
         }
@@ -653,7 +648,8 @@ struct DijesComparado: View {
                     let ref = fichas[0].dijes[k] != nil
                     Tarjeta {
                         HStack(alignment: .top, spacing: 12) {
-                            Baldosa(icono: "📿", rareza: .legendario, tam: 42)
+                            Baldosa(icono: "📿", rareza: .legendario, tam: 42,
+                                     url: dije(k).flatMap { CatalogoObjetos.icono(nombre: $0.nombre, casilla: "Dije") })
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(dije(k)?.nombre ?? k).font(.subheadline.bold())
                                 if let t = dije(k)?.texto, !t.isEmpty {

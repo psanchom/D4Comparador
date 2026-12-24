@@ -19,6 +19,11 @@ struct Personaje: Codable, Identifiable {
             && dano.valores.isEmpty && otrasClases.isEmpty
     }
 
+    /// El «Yo» sin nada que la app creaba sola.
+    var esYoVacio: Bool {
+        estaVacio && ["", "yo"].contains(nombre.trimmingCharacters(in: .whitespaces).lowercased())
+    }
+
     /// Nombre para enseñar en la lista (vacío = «Yo», como en el resto de la app).
     var nombreVisto: String {
         let n = nombre.trimmingCharacters(in: .whitespaces)
@@ -100,16 +105,26 @@ final class Datos: ObservableObject {
            !c.builds.isEmpty || !c.equipo.isEmpty || (c.personajes ?? []).contains(where: { !$0.estaVacio }) {
             _ = restaurar(c, reemplazar: true)
         }
-        // Primera vez con esta versión: lo que había (un solo personaje sin clase fija) pasa a ser
-        // el primer personaje, con el nombre y la clase que estaban en uso.
-        if personajes.isEmpty {
-            let p = Personaje(nombre: nombreYo, clase: clase, equipo: equipo, paragon: miParagon,
-                              dijes: misDijes, dijesGuardados: dijesGuardados, dano: dano, otrasClases: otrasClases)
-            personajes = [p]
-            personajeActivo = p.id
-        } else if personajeActivo == nil || !personajes.contains(where: { $0.id == personajeActivo }) {
-            personajeActivo = personajes[0].id
+        // Una sola vez: se quita el «Yo» vacío que se creaba solo y, si había cosas guardadas sin
+        // personaje (versiones antiguas), pasan a uno. Nunca se crea un personaje vacío.
+        if !UserDefaults.standard.bool(forKey: "personajesLimpios") {
+            personajes.removeAll { $0.esYoVacio }
+            if personajes.isEmpty {
+                let p = Personaje(nombre: nombreYo, clase: clase, equipo: equipo, paragon: miParagon,
+                                  dijes: misDijes, dijesGuardados: dijesGuardados, dano: dano, otrasClases: otrasClases)
+                if !p.estaVacio {
+                    personajes = [p]
+                    personajeActivo = p.id
+                }
+            }
+            UserDefaults.standard.set(true, forKey: "personajesLimpios")
         }
+        if !personajes.contains(where: { $0.id == personajeActivo }) {
+            personajeActivo = personajes.first?.id
+        }
+        // Dentro de `init` no saltan los `didSet`: se guarda aquí.
+        UserDefaults.standard.set(try? JSONEncoder().encode(personajes), forKey: "personajes")
+        UserDefaults.standard.set(try? JSONEncoder().encode(personajeActivo), forKey: "personajeActivo")
         // Lo que se ve en la app es el personaje seleccionado.
         if let p = personajes.first(where: { $0.id == personajeActivo }) {
             equipo = p.equipo
@@ -185,15 +200,30 @@ final class Datos: ObservableObject {
     func crearPersonaje(nombre: String, clase c: Clase) -> UUID {
         sincronizarPersonaje()
         let n = nombre.trimmingCharacters(in: .whitespaces)
-        let p = Personaje(nombre: n.isEmpty ? "Personaje \(personajes.count + 1)" : n, clase: c)
+        var p = Personaje(nombre: n.isEmpty ? "Personaje \(personajes.count + 1)" : n, clase: c)
+        // Si aún no había ningún personaje, lo que hubieras guardado suelto pasa al primero.
+        if personajes.isEmpty {
+            if c == clase {
+                p.equipo = equipo
+                p.paragon = miParagon
+                p.dijes = misDijes
+                p.dijesGuardados = dijesGuardados
+                p.dano = dano
+                p.otrasClases = otrasClases
+            } else if !equipo.isEmpty || !misDijes.isEmpty || !miParagon.tableros.isEmpty {
+                p.otrasClases = otrasClases
+                p.otrasClases[clase] = DatosClase(equipo: equipo, paragon: miParagon, dijes: misDijes,
+                                                  dijesGuardados: dijesGuardados, dano: dano)
+            }
+        }
         personajes.append(p)
         cargandoPersonaje = true
-        equipo = [:]
-        miParagon = Paragon()
-        misDijes = []
-        dijesGuardados = []
-        dano = DatosDano()
-        otrasClases = [:]
+        equipo = p.equipo
+        miParagon = p.paragon
+        misDijes = p.dijes
+        dijesGuardados = p.dijesGuardados
+        dano = p.dano
+        otrasClases = p.otrasClases
         clase = c
         nombreYo = p.nombre
         personajeActivo = p.id
@@ -219,14 +249,27 @@ final class Datos: ObservableObject {
         cargandoPersonaje = false
     }
 
-    /// Borra un personaje. No deja vacío el perfil: si era el seleccionado se pasa a ver otro.
+    /// Borra un personaje (también el último). Si era el seleccionado se pasa a ver otro, si queda.
     func borrarPersonaje(_ id: UUID) {
-        guard perfilBuild == nil, personajes.count > 1,
+        guard perfilBuild == nil,
               let i = personajes.firstIndex(where: { $0.id == id }) else { return }
         let eraElActivo = personajeActivo == id
         personajes.remove(at: i)
-        guard eraElActivo, let otro = personajes.first else { return }
-        seleccionarPersonaje(otro.id)
+        guard eraElActivo else { return }
+        if let otro = personajes.first {
+            seleccionarPersonaje(otro.id)
+        } else {
+            cargandoPersonaje = true
+            personajeActivo = nil
+            equipo = [:]
+            miParagon = Paragon()
+            misDijes = []
+            dijesGuardados = []
+            dano = DatosDano()
+            otrasClases = [:]
+            nombreYo = "Yo"
+            cargandoPersonaje = false
+        }
     }
 
     var buildActiva: Build? { builds.first { $0.id == activa } ?? builds.first }

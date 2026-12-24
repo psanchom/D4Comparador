@@ -94,6 +94,13 @@ struct Baldosa: View {
         }
     }
 
+    /// El mismo icono con «d4/d4/texture» en vez de «d4/texture», o al revés.
+    private static func otraRuta(_ u: String) -> URL? {
+        if u.contains("/d4/d4/texture/") { return URL(string: u.replacingOccurrences(of: "/d4/d4/texture/", with: "/d4/texture/")) }
+        if u.contains("/d4/texture/") { return URL(string: u.replacingOccurrences(of: "/d4/texture/", with: "/d4/d4/texture/")) }
+        return nil
+    }
+
     /// Los huecos de gema o runa, abajo a la izquierda: el icono si se reconoce la gema, un rombo si no.
     @ViewBuilder private var engastes: some View {
         if !engarces.isEmpty {
@@ -122,6 +129,14 @@ struct Baldosa: View {
                 AsyncImage(url: u) { fase in
                     if let img = fase.image {
                         img.resizable().scaledToFit().padding(3)
+                    } else if fase.error != nil, let otra = Self.otraRuta(url) {
+                        AsyncImage(url: otra) { f in
+                            if let img = f.image {
+                                img.resizable().scaledToFit().padding(3)
+                            } else {
+                                relleno
+                            }
+                        }
                     } else {
                         relleno
                     }

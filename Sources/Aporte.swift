@@ -144,7 +144,7 @@ struct AporteVista: View {
                         } label: {
                             HStack {
                                 Baldosa(icono: f.ranura.icono, rareza: f.objeto.rareza, tam: 40,
-                                        url: datos.iconoConocido(f.objeto, ranura: f.ranura) ?? datos.iconoRanura(f.ranura),
+                                        url: datos.iconoConocido(f.objeto, ranura: f.ranura),
                                         silueta: f.ranura.silueta, engarces: f.objeto.engarces)
                                 VStack(alignment: .leading) {
                                     Text(f.ranura.rawValue).font(.subheadline.bold())

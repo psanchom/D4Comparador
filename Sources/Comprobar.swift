@@ -44,7 +44,9 @@ struct TablaObjetos: View {
 
     private func columna(_ o: Objeto?, _ nombre: String) -> some View {
         VStack(spacing: 4) {
-            Baldosa(icono: icono, rareza: o?.rareza, tam: 52)
+            Baldosa(icono: icono, rareza: o?.rareza, tam: 52,
+                     url: o.flatMap { x in Datos.ranuraDibujo(x).flatMap { Datos.dibujoCatalogo(x.nombre, ranura: $0) } },
+                     silueta: o.flatMap { Datos.ranuraDibujo($0)?.silueta })
             Text(nombre).font(.caption.bold()).foregroundStyle(Color.orange)
             Text(o?.nombre ?? "—").font(.caption2).lineLimit(2).multilineTextAlignment(.center)
         }
