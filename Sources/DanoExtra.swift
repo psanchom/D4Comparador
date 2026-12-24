@@ -80,7 +80,7 @@ extension Datos {
             guard let plano = planoActual(buildID: nil, indice: i) else { continue }
             let activos = marcas(mios: true, buildID: nil, indice: i)
             guard plano.nodos.contains(where: { $0.tipo == .legendario && activos.contains($0.id) }) else { continue }
-            total.unir(DanoExtra.efectoLegendario(tablero: plano.id, d: dano))
+            total.unir(DanoExtra.efectoLegendario(tablero: plano.id, d: danoParaEfectos))
         }
         return total
     }
@@ -115,7 +115,7 @@ extension Datos {
         return e
     }
 
-    private var usaTorbellino: Bool { Lector.normaliza(dano.habilidad.nombre).contains("torbellino") }
+    private var usaTorbellino: Bool { Lector.normaliza(habilidadParaCalculo.nombre).contains("torbellino") }
 
     /// Gemas con multiplicador y aspectos de canalización: se leen solos de las piezas puestas.
     func efectosGemas(equipo otro: [Ranura: Objeto]? = nil) -> EfectoGlifoDano {

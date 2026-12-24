@@ -13,10 +13,11 @@ extension Datos {
         let n = #"([0-9][0-9.,]*)\s*%"#
         var r: [(valor: Double, motivo: String)] = []
 
-        let habilidad = Lector.normaliza(dano.habilidad.nombre).trimmingCharacters(in: .whitespaces)
+        let nombreHabilidad = habilidadParaCalculo.nombre
+        let habilidad = Lector.normaliza(nombreHabilidad).trimmingCharacters(in: .whitespaces)
         if conHabilidad && !habilidad.isEmpty {
             let p = NSRegularExpression.escapedPattern(for: habilidad) + " inflige un " + n + " mas de dano"
-            for v in Lector.numeros(p, en: texto) { r.append((v, "solo \(dano.habilidad.nombre)")) }
+            for v in Lector.numeros(p, en: texto) { r.append((v, "solo \(nombreHabilidad)")) }
         }
         if !(dano.sinFuria ?? false) {
             for v in Lector.numeros("infligen un " + n + " mas de dano por cada punto de furia", en: texto) {

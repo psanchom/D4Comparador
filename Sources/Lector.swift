@@ -206,6 +206,7 @@ enum Lector {
             referencia > 0 && l.brillo > 0 && l.brillo < referencia * 0.78 && l.sat < 0.25 && !l.naranja
         }
         var dps: Double?
+        var velocidadArma: Double?
         var armadura: Double?
         var baseTxt: [String] = []
         for l in columna[(i + 1)...] {
@@ -213,6 +214,9 @@ enum Lector {
             if fin.contains(where: { n.contains($0) }) { break }
             if n.contains(" dps"), dps == nil {
                 dps = numeros(#"^\D{0,3}([0-9][0-9.,]*) dps"#, en: n).first
+            }
+            if n.contains("ataques por segundo"), velocidadArma == nil {
+                velocidadArma = numeros(#"([0-9][0-9.,]*)\s*ataques por segundo"#, en: n).first
             }
             if base.contains(where: { n.contains($0) }) {
                 if n.contains("calidad") {
@@ -238,6 +242,7 @@ enum Lector {
 
         o.rarezaFoto = cabLineas.first?.rar
         o.dps = dps
+        o.velocidadArma = velocidadArma
         o.armaduraBase = armadura
         o.base = baseTxt.isEmpty ? nil : baseTxt
 

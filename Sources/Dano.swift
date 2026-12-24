@@ -136,7 +136,9 @@ struct DatosDano: Codable {
     var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
     var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
+    var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     var usaFormulaGuia: Bool { formulaGuia ?? true }
+    var usaAutomaticos: Bool { automatico ?? true }
 }
 
 struct CambioDano {

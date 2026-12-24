@@ -226,15 +226,16 @@ extension Datos {
     func efectosGlifos(excepto: Int? = nil) -> EfectoGlifoDano {
         var total = EfectoGlifoDano()
         let armas = ArmasEnUso.de(self)
-        let cat = CatalogoHabilidades.buscar(dano.habilidad.nombre)?.categoria
+        let base = danoParaEfectos
+        let cat = CatalogoHabilidades.buscar(base.habilidad.nombre)?.categoria
         for g in glifosMios() where g.indice != excepto {
-            total.unir(GlifoDano.efecto(g.resultado, armas: armas, dano: dano, categoria: cat))
+            total.unir(GlifoDano.efecto(g.resultado, armas: armas, dano: base, categoria: cat))
         }
         return total
     }
 
-    func aplicar(_ e: EfectoGlifoDano, a otro: DatosDano? = nil) -> DatosDano {
-        var x = otro ?? dano
+    func aplicar(_ e: EfectoGlifoDano, a otro: DatosDano? = nil, conEquipo eq: [Ranura: Objeto]? = nil) -> DatosDano {
+        var x = completarDano(otro ?? dano, conEquipo: eq)
         x.valores[.todo, default: 0] += e.suma
         x.multiplicadores += e.mult
         if e.factorCritico != 1 { x.mCrit = (e.factorCritico - 1) * 100 }

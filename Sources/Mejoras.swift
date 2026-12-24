@@ -5,9 +5,11 @@ import SwiftUI
 extension Datos {
     /// Golpe y DPS si llevaras ese equipo. `ajuste` cambia los números de la hoja (lo que aportan los afijos).
     func calculo(con eq: [Ranura: Objeto], ajuste: (inout DatosDano) -> Void = { _ in }) -> (golpe: Double, dps: Double) {
-        var base = dano
+        // Primero se completan los datos que falten con el equipo puesto; luego se aplican
+        // las diferencias hacia el equipo propuesto para no perder los valores automáticos.
+        var base = completarDano(dano)
         ajuste(&base)
-        let x = aplicar(efectosTodos(equipo: eq), a: base)
+        let x = aplicar(efectosTodos(equipo: eq), a: base, conEquipo: eq)
         return (Dano.golpe(x), Dano.dps(x))
     }
 
@@ -35,8 +37,20 @@ extension Datos {
                     let dif = (nuevo?.stats[s] ?? 0) - (viejo?.stats[s] ?? 0)
                     if dif != 0 { d.valores[c, default: 0] += dif }
                 }
-                if self.afectaArma(r), let a = viejo?.dps, let b = nuevo?.dps, a > 0 {
-                    d.valores[d.habilidad.arma, default: 0] *= b / a
+                if self.afectaArma(r) {
+                    if let a = viejo?.dps, let b = nuevo?.dps, a > 0 {
+                        d.valores[d.habilidad.arma, default: 0] *= b / a
+                    }
+                    // La velocidad de la hoja es la del arma equipada: al proponer otra, se ajusta a la suya.
+                    let venia = (viejo?.dps ?? 0) > 0 || viejo?.velocidadArma != nil
+                    if let n = nuevo, venia, (n.dps ?? 0) > 0,
+                       let va = viejo.flatMap({ DanoAutomatico.velocidadDeArma($0) }), va > 0,
+                       let vb = DanoAutomatico.velocidadDeArma(n) {
+                        d.valores[.velArma] = (d.valores[.velArma] ?? va) * vb / va
+                    } else if let n = nuevo, (n.dps ?? 0) > 0,
+                              let vb = DanoAutomatico.velocidadDeArma(n), d.valores[.velArma] == nil {
+                        d.valores[.velArma] = vb
+                    }
                 }
             }
         }
@@ -82,48 +96,106 @@ extension Datos {
 
     // MARK: Avisos de datos mal leídos
 
-    func avisosDatos() -> [String] {
-        var r: [String] = []
-        let v = dano.valores
-        if let x = v[.velArma], !Dano.velocidadValida(x) { r.append("La velocidad de arma (\(formato(x))) no es posible.") }
-        if let x = v[.probCritico], x > 100 { r.append("La probabilidad de crítico (\(formato(x)) %) pasa de 100.") }
-        if (v[.fuerza] ?? 0) == 0 { r.append("Falta la Fuerza en la hoja.") }
-        if (v[dano.habilidad.arma] ?? 0) == 0 { r.append("Falta: \(dano.habilidad.arma.rawValue).") }
-        if dano.habilidad.porcentaje <= 0 {
-            r.append("«\(dano.habilidad.nombre)» no tiene % de daño: se está usando 100 %. Revisa que sea la habilidad con la que pegas.")
+    /// A dónde te lleva tocar un aviso.
+    enum DestinoAviso {
+        case campo(Campo)
+        case habilidad
+        case tablero(Int)
+        case equipo(Ranura)
+    }
+
+    struct AvisoDato: Identifiable {
+        let id = UUID()
+        let texto: String
+        let destino: DestinoAviso
+        let icono: String
+    }
+
+    /// Cada aviso por separado, con el sitio al que lleva tocarlo.
+    func avisosDetallados() -> [AvisoDato] {
+        var r: [AvisoDato] = []
+        let base = completarDano(dano)
+        let v = base.valores
+        if let x = dano.valores[.velArma], !Dano.velocidadValida(x) {
+            r.append(AvisoDato(texto: "La velocidad de arma (\(formato(x))) no es posible. Toca para corregirla.",
+                               destino: .campo(.velArma), icono: "gauge.with.dots.needle.67percent"))
         }
-        var sinNodos: [Int] = []
+        if let x = v[.probCritico], x > 100 {
+            r.append(AvisoDato(texto: "La probabilidad de crítico (\(formato(x)) %) pasa de 100. Toca para corregirla.",
+                               destino: .campo(.probCritico), icono: "sparkles"))
+        }
+        if (v[.fuerza] ?? 0) == 0 {
+            r.append(AvisoDato(texto: "Falta la Fuerza en la hoja. Toca para escribirla o revisar el equipo.",
+                               destino: .campo(.fuerza), icono: "figure.strengthtraining.traditional"))
+        }
+        if (v[base.habilidad.arma] ?? 0) == 0 {
+            r.append(AvisoDato(texto: "Falta: \(base.habilidad.arma.rawValue). Toca para corregirlo.",
+                               destino: .campo(base.habilidad.arma), icono: "hammer"))
+        }
+        if base.habilidad.porcentaje <= 0 {
+            r.append(AvisoDato(texto: "«\(base.habilidad.nombre)» no tiene % de daño: se está usando 100 %. Toca para revisar la habilidad.",
+                               destino: .habilidad, icono: "bolt"))
+        }
         for (i, t) in miParagon.tableros.enumerated() {
             if (t.activosLista ?? []).isEmpty {
-                sinNodos.append(i + 1)
+                r.append(AvisoDato(texto: "Tablero \(i + 1): sin nodos marcados (no cuenta). Toca para abrirlo.",
+                                   destino: .tablero(i), icono: "square.grid.3x3"))
             } else if !(t.glifoNombreFoto ?? "").isEmpty || !t.glifo.isEmpty, GlifoCalculo.glifo(de: t, clase: clase) == nil {
-                r.append("Tablero \(i + 1): no reconozco su glifo. Elígelo en la lista.")
+                r.append(AvisoDato(texto: "Tablero \(i + 1): no reconozco su glifo. Toca para elegirlo en la lista.",
+                                   destino: .tablero(i), icono: "diamond"))
             }
         }
-        if !sinNodos.isEmpty {
-            r.append("Tableros sin nodos marcados (no cuentan): \(sinNodos.map { String($0) }.joined(separator: ", ")).")
-        }
         if clase == .barbaro, dano.misHabilidades?["Torbellino"]?.usa == true,
-           !Lector.normaliza(dano.habilidad.nombre).contains("torbellino") {
-            r.append("Usas Torbellino, pero el daño se calcula con «\(dano.habilidad.nombre)».")
+           !Lector.normaliza(base.habilidad.nombre).contains("torbellino") {
+            r.append(AvisoDato(texto: "Usas Torbellino, pero el daño se calcula con «\(base.habilidad.nombre)». Toca para corregirlo.",
+                               destino: .habilidad, icono: "exclamationmark.triangle"))
         }
         for ran in Ranura.de(clase) where equipo[ran] != nil {
-            if equipo[ran]?.afijos.isEmpty == true { r.append("\(ran.rawValue): no tiene ningún afijo leído.") }
+            if equipo[ran]?.afijos.isEmpty == true {
+                r.append(AvisoDato(texto: "\(ran.rawValue): no tiene ningún afijo leído. Toca para revisarlo.",
+                                   destino: .equipo(ran), icono: "shield"))
+            }
         }
         return r
+    }
+
+    func avisosDatos() -> [String] {
+        avisosDetallados().map(\.texto)
     }
 }
 
 struct AvisosDatosSeccion: View {
     @EnvironmentObject var datos: Datos
     var body: some View {
-        let avisos = datos.avisosDatos()
+        let avisos = datos.avisosDetallados()
         if !avisos.isEmpty {
             Section {
                 DisclosureGroup("⚠️ Revisa \(avisos.count) dato(s)") {
-                    ForEach(avisos, id: \.self) { Text($0).font(.footnote) }
+                    ForEach(avisos) { a in
+                        NavigationLink {
+                            destino(a.destino)
+                        } label: {
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: a.icono).foregroundStyle(.orange).font(.footnote)
+                                Text(a.texto).font(.footnote).multilineTextAlignment(.leading)
+                            }
+                        }
+                    }
                 }
             }.listRowBackground(Color.clear)
+        }
+    }
+
+    @ViewBuilder private func destino(_ d: Datos.DestinoAviso) -> some View {
+        switch d {
+        case .campo(let c):
+            DanoVista(campoDestacado: c).environmentObject(datos)
+        case .habilidad:
+            DanoVista(enfasisHabilidad: true).environmentObject(datos)
+        case .tablero(let i):
+            EditarTablero(indice: i, referencia: Tablero()).environmentObject(datos)
+        case .equipo(let r):
+            EditarObjeto(ranura: r).environmentObject(datos)
         }
     }
 }

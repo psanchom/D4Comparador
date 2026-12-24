@@ -154,6 +154,7 @@ struct Objeto: Codable {
     var conjuntoPrincipal: String? // el conjunto al que pertenece la pieza (el de su bonus)
     var bonusConjunto = ""
     var dps: Double?              // DPS del arma, si la foto lo muestra
+    var velocidadArma: Double?    // ataques por segundo del arma, si la foto lo muestra
     var armaduraBase: Double?     // «3.506 de armadura» (la base de la pieza)
     var base: [String]?           // «Calidad 25», «196 a todas las resistencias»…
     var multPoder: Double?        // [x]% de daño de su aspecto/poder único, siempre activo (lo confirma el usuario)
