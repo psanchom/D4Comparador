@@ -56,7 +56,7 @@ enum Aporte {
         let dEf = datos.danoEfectivo
         for r in Ranura.allCases {
             guard let o = datos.equipo[r] else { continue }
-            guard let c = Dano.cambio(dEf, viejo: o, nuevo: vacio(o)) else { continue }
+            guard let c = datos.cambioReal(ranura: r, nuevo: vacio(o)) else { continue }
             var detalle: [(String, Double)] = []
             for s in Stat.allCases where (o.stats[s] ?? 0) != 0 {
                 if let d = Dano.cambio(dEf, viejo: soloAfijo(o, s), nuevo: vacio(o)), abs(d.golpe) > 0.0001 {
@@ -160,7 +160,7 @@ struct AporteVista: View {
                 } header: {
                     Text("Si te la quitas, pegas…")
                 } footer: {
-                    Text("Es el cambio de daño por golpe al quitar solo esa pieza con todo lo demás puesto. Los porcentajes no suman 100 % porque los multiplicadores se componen entre sí. Los aspectos y únicos cuentan si les has puesto su [x]%. No incluye engarces, Paragon ni glifos todavía.")
+                    Text("Es el cambio de daño por golpe al quitar solo esa pieza con todo lo demás puesto. Los porcentajes no suman 100 % porque los multiplicadores se componen entre sí. Los aspectos y únicos cuentan si les has puesto su [x]%. El total de cada pieza incluye sus gemas y lo que pierdes del conjunto; el desglose, solo sus afijos.")
                 }.listRowBackground(Color.clear)
             }
         }

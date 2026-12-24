@@ -78,14 +78,25 @@ enum DanoTotal {
         res.append(FuenteDano(nombre: "Aspectos y multiplicadores del equipo",
                               detalle: asp == nil ? "Pon el [x]% al editar tus piezas" : "[x]% de aspectos, únicos y afijos multiplicador",
                               porcentaje: asp, calculada: asp != nil))
+        let gm = pct(datos, datos.efectosGemas())
+        res.append(FuenteDano(nombre: "Gemas y canalización",
+                              detalle: gm == nil ? "Sin gemas de multiplicador en tus piezas" : "Gemas [x] y aspecto de canalizar, leídos de tus piezas",
+                              porcentaje: gm, calculada: gm != nil))
+        let mt = pct(datos, datos.efectosMejorasTorbellino())
+        if let mt {
+            res.append(FuenteDano(nombre: "Mejoras de Torbellino",
+                                  detalle: "Las que tienes elegidas en el árbol",
+                                  porcentaje: mt, calculada: true))
+        }
+        let cb = pct(datos, datos.efectosCombate())
+        res.append(FuenteDano(nombre: "En combate",
+                              detalle: "Vesania, conjuntos, gritos, definitiva y pericia seleccionada",
+                              porcentaje: cb, calculada: cb != nil))
         res.append(FuenteDano(nombre: "Dijes y sello",
-                              detalle: "Todavía no se traducen a daño: aparecen en Dijes",
-                              porcentaje: nil, calculada: false))
-        res.append(FuenteDano(nombre: "Pericia con armas",
-                              detalle: "Todavía no entra en el golpe: usa los números de tu hoja",
-                              porcentaje: nil, calculada: false))
+                              detalle: "Cuentan sus bonus de conjunto; sus atributos ya van en tu hoja",
+                              porcentaje: nil, calculada: true))
         res.append(FuenteDano(nombre: "Habilidades",
-                              detalle: "Solo cuenta el rango de la habilidad elegida en Daño; el resto no",
+                              detalle: "De la elegida cuentan el % y, en Torbellino, sus mejoras; las demás, si son gritos o Cólera",
                               porcentaje: nil, calculada: false))
         return res
     }

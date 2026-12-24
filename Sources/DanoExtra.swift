@@ -86,11 +86,11 @@ extension Datos {
     }
 
     /// [x] del equipo: aspecto o poder único (el [x]% que pusiste al editar la pieza) y afijos de multiplicador.
-    func efectosAspectos() -> EfectoGlifoDano {
+    func efectosAspectos(equipo otro: [Ranura: Objeto]? = nil) -> EfectoGlifoDano {
         var e = EfectoGlifoDano()
         let d = dano
         for r in Ranura.allCases {
-            guard let o = equipo[r] else { continue }
+            guard let o = (otro ?? equipo)[r] else { continue }
             let quien = "\(r.rawValue) · \(o.nombre)"
             if let m = o.multPoder, m != 0 {
                 e.mult.append(m)
@@ -115,11 +115,56 @@ extension Datos {
         return e
     }
 
-    /// Todo lo que se suma al cálculo además de la hoja: glifos, nodos legendarios y multiplicadores del equipo.
-    func efectosTodos(excepto: Int? = nil) -> EfectoGlifoDano {
+    private var usaTorbellino: Bool { Lector.normaliza(dano.habilidad.nombre).contains("torbellino") }
+
+    /// Gemas con multiplicador y aspectos de canalización: se leen solos de las piezas puestas.
+    func efectosGemas(equipo otro: [Ranura: Objeto]? = nil) -> EfectoGlifoDano {
+        var e = EfectoGlifoDano()
+        for r in Ranura.allCases {
+            guard let o = (otro ?? equipo)[r] else { continue }
+            let quien = "\(r.rawValue) · \(o.nombre)"
+            for g in o.engarces {
+                let t = Lector.normaliza(g)
+                for v in Lector.numeros(#"multiplicador de dano (?:de )?(?:fisico )?x ?([0-9][0-9.,]*)"#, en: t) {
+                    e.mult.append(v)
+                    e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(v))%[x] de gema", simbolo: "✓", motivo: "leído del engarce"))
+                }
+            }
+            // Si ya pusiste el [x]% a mano en la pieza, no se cuenta dos veces.
+            guard usaTorbellino, (o.multPoder ?? 0) == 0 else { continue }
+            let aspecto = Lector.normaliza(o.aspecto + " " + o.poderUnico).replacingOccurrences(of: "\n", with: " ")
+            for v in Lector.numeros(#"mientras canalizas[^.]*?todo el dano aumenta un ([0-9][0-9.,]*)\s*%"#, en: aspecto) {
+                e.mult.append(v)
+                e.lineas.append(LineaGlifoDano(glifo: quien, texto: "+\(formato(v))%[x] al canalizar", simbolo: "✓", motivo: "Torbellino se canaliza"))
+            }
+        }
+        return e
+    }
+
+    /// Mejoras de daño que tienes elegidas en el árbol para Torbellino (no afectan a las tolvaneras).
+    func efectosMejorasTorbellino() -> EfectoGlifoDano {
+        var e = EfectoGlifoDano()
+        guard clase == .barbaro, usaTorbellino, let h = dano.misHabilidades?["Torbellino"],
+              h.usa || h.puntos > 0 else { return e }
+        if h.modA == 1 {
+            e.mult.append(25)
+            e.lineas.append(LineaGlifoDano(glifo: "Torbellino · canalización", texto: "+25%[x]", simbolo: "✓", motivo: "con las 25 acumulaciones"))
+        }
+        if h.modB == 0 {
+            e.mult.append(40)
+            e.lineas.append(LineaGlifoDano(glifo: "Torbellino · daño de coste", texto: "+40%[x]", simbolo: "✓", motivo: "mejora elegida en el árbol"))
+        }
+        return e
+    }
+
+    /// Todo lo que se suma al cálculo además de la hoja: glifos, nodos legendarios, equipo, gemas y mejoras.
+    func efectosTodos(excepto: Int? = nil, conMejoras: Bool = true, equipo otro: [Ranura: Objeto]? = nil) -> EfectoGlifoDano {
         var t = efectosGlifos(excepto: excepto)
         t.unir(efectosLegendarios(excepto: excepto))
-        t.unir(efectosAspectos())
+        t.unir(efectosAspectos(equipo: otro))
+        t.unir(efectosGemas(equipo: otro))
+        t.unir(efectosCombate(equipo: otro))
+        if conMejoras { t.unir(efectosMejorasTorbellino()) }
         return t
     }
 }

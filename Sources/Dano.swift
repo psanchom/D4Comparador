@@ -134,6 +134,8 @@ struct DatosDano: Codable {
     var misHabilidades: [String: EstadoHabilidad]?   // puntos y uso de cada habilidad (Habilidades.swift)
     var mCrit: Double?                   // [x]% solo sobre el daño crítico (lo pone el cálculo de glifos)
     var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
+    var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
+    var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
     var usaFormulaGuia: Bool { formulaGuia ?? true }
 }
 
@@ -181,9 +183,14 @@ enum Dano {
         return arma * porc / 100 * fuerza * esperado * mult * vul * (d.factor ?? 1)
     }
 
+    /// Ataques por segundo que puede tener un arma.
+    static func velocidadValida(_ v: Double) -> Bool { v >= 0.1 && v <= 5 }
+
     static func dps(_ d: DatosDano) -> Double {
         let h = d.habilidad
-        let velArma = max(d.valores[.velArma] ?? 1, 0.1)
+        // Una velocidad imposible (p. ej. la Dureza leída en su casilla) no se usa.
+        let leida = d.valores[.velArma] ?? 1
+        let velArma = velocidadValida(leida) ? leida : 1
         let ataque = h.usaVelAtaque ? 1 + (d.valores[.velAtaque] ?? 0) / 100 : 1
         return golpe(d) * max(h.golpesPorAtaque, 0.0001) * velArma * ataque
     }
@@ -217,7 +224,7 @@ enum Dano {
             x.valores[x.habilidad.arma, default: 0] *= b / a
             notas.append("Arma: \(formato(a)) → \(formato(b)) de DPS")
         }
-        notas.append("Aspectos y únicos solo cuentan si les has puesto su [x]% al editar la pieza; engarces no.")
+        notas.append("Aspectos y únicos solo cuentan si les has puesto su [x]% al editar la pieza; las gemas de multiplicador se suman solas.")
         let g = golpe(x) * factor
         let p = dps(x) * factor
         return CambioDano(golpe: (g / base - 1) * 100, dps: (p / dps(d) - 1) * 100, notas: notas)
@@ -282,6 +289,7 @@ enum LectorPersonaje {
                 if res[c] == nil { res[c] = v }
             }
         }
+        if let v = res[.velArma], !Dano.velocidadValida(v) { res[.velArma] = nil }
         return res
     }
 }

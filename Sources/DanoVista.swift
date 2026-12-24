@@ -3,6 +3,7 @@ import WebKit
 
 /// Daño real y DPS estimados con los datos de la hoja de estadísticas del personaje.
 struct DanoVista: View {
+    @AppStorage("dano_detalles") private var detalles = false
     @EnvironmentObject var datos: Datos
     @State private var estado = ""
     @State private var candidatos: [Candidato] = []
@@ -26,7 +27,10 @@ struct DanoVista: View {
     var body: some View {
         
             List {
+                AvisosDatosSeccion()
                 resultado
+                TolvanerasSeccion()
+                CombateSeccion()
                 Section {
                     BotonesImagen { imgs in Task { await leerPersonaje(imgs) } }
                     if !estado.isEmpty { Text(estado).font(.footnote) }
@@ -36,7 +40,31 @@ struct DanoVista: View {
                     Text("Haz capturas de la hoja de personaje (Ofensiva, Utilidad…). Puedes elegir todas a la vez. La web no tiene estos datos: son de tu personaje.")
                 }.listRowBackground(Color.clear)
                 habilidad
-                glifosEnCalculo
+                Section {
+                    Toggle("Ver detalles y ajustes", isOn: $detalles)
+                } footer: {
+                    Text("Valores leídos de la hoja, qué bonus cuentan, glifos, gemas y ajustes de la fórmula.")
+                }.listRowBackground(Color.clear)
+                if detalles {
+                    seccionValores
+                    seccionBonus
+                    glifosEnCalculo
+                    seccionMultiplicadores
+                    seccionAjustes
+                }
+                Section {
+                    NavigationLink("Traducciones de nombres") { TraduccionesVista() }
+                    Button("Borrar todos los datos de daño", role: .destructive) { datos.dano = DatosDano() }
+                }.listRowBackground(Color.clear)
+            }
+            .fondoD4()
+            .navigationTitle("Daño")
+        
+    }
+
+    // MARK: Detalles (plegados)
+
+    @ViewBuilder private var seccionValores: some View {
                 Section {
                     ForEach(Campo.allCases) { c in
                         LabeledContent(c.rawValue) {
@@ -45,16 +73,22 @@ struct DanoVista: View {
                         }
                     }
                 } header: {
-                    Text("3 · Valores leídos (corrígelos si hace falta)")
+                    Text("Valores leídos")
                 } footer: {
                     Text("Los números son los de la hoja del personaje. Para daño crítico, vulnerable y sobrepoder la guía recomienda el valor inferior del recuadro que sale al pasar el ratón; si difiere, escríbelo aquí.")
                 }.listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder private var seccionBonus: some View {
                 Section {
                     ForEach(Campo.aditivos) { c in Toggle(c.rawValue, isOn: aplica(c)) }
                     Toggle("El enemigo está vulnerable", isOn: $datos.dano.vulnerable)
                 } header: {
-                    Text("4 · Qué bonus cuentan en tu situación")
+                    Text("En tu situación")
                 }.listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder private var seccionMultiplicadores: some View {
                 Section {
                     ForEach(datos.dano.multiplicadores.indices, id: \.self) { i in
                         LabeledContent("Multiplicador x \(i + 1) (%)") {
@@ -65,11 +99,14 @@ struct DanoVista: View {
                     .onDelete { datos.dano.multiplicadores.remove(atOffsets: $0) }
                     Button("Añadir multiplicador [x]%") { datos.dano.multiplicadores.append(0) }
                 } header: {
-                    Text("5 · Multiplicadores que no salen en la hoja")
+                    Text("Fuera de la hoja")
                 } footer: {
                     Text("Los [x]% de aspectos, nodos legendarios del Paragon y glifos ya se suman solos. Aquí solo pon otros multiplicadores que no estén en tus piezas ni en tus tableros, para no contarlos dos veces.")
                 }.listRowBackground(Color.clear)
-                Section("6 · Ajustes del modelo") {
+    }
+
+    @ViewBuilder private var seccionAjustes: some View {
+                Section("Modelo") {
                     Toggle("Fórmula de la guía InfinityBuilds", isOn: Binding(
                         get: { datos.dano.usaFormulaGuia },
                         set: { datos.dano.formulaGuia = $0 }))
@@ -96,14 +133,6 @@ struct DanoVista: View {
                     Text("Las fórmulas vienen de guías de las temporadas 4 a 2026 y pueden haber cambiado. Por eso hay calibración abajo.")
                         .font(.footnote)
                 }.listRowBackground(Color.clear)
-                Section {
-                    NavigationLink("Traducciones de nombres") { TraduccionesVista() }
-                    Button("Borrar todos los datos de daño", role: .destructive) { datos.dano = DatosDano() }
-                }.listRowBackground(Color.clear)
-            }
-            .fondoD4()
-            .navigationTitle("Daño")
-        
     }
 
     // MARK: Resultado
@@ -111,6 +140,11 @@ struct DanoVista: View {
     @ViewBuilder private var resultado: some View {
         let g = Dano.golpe(datos.danoEfectivo)
         Section {
+            if let v = datos.dano.valores[.velArma], !Dano.velocidadValida(v) {
+                Text("La velocidad de arma guardada (\(formato(v))) no es posible: para el DPS se usa 1. Corrígela en «Valores leídos».")
+                    .font(.footnote).foregroundStyle(.red)
+                Button("Quitar esa velocidad") { datos.dano.valores[.velArma] = nil }
+            }
             if g == 0 {
                 Text(faltan).foregroundStyle(.secondary)
             } else {
@@ -123,6 +157,7 @@ struct DanoVista: View {
             if g > 0 {
                 NavigationLink("Daño total (todo junto)") { DanoTotalVista() }
                 NavigationLink("Qué aporta cada pieza") { AporteVista() }
+                NavigationLink("Qué te conviene mejorar") { MejorasVista() }
             }
             LabeledContent("Golpe que ves en el juego") {
                 TextField("—", value: $datos.dano.golpeReal, format: .number)
@@ -220,7 +255,7 @@ struct DanoVista: View {
             if e.suma != 0 { LabeledContent("Suma a «Todo el daño»", value: "+" + formato(e.suma) + " %") }
             if !e.mult.isEmpty { LabeledContent("Multiplicadores [x] (glifos, legendarios, equipo)", value: e.mult.map { formato($0) + " %" }.joined(separator: " · ")) }
         } header: {
-            Text("2b · Glifos, nodos legendarios y aspectos en el cálculo")
+            Text("En el cálculo")
         } footer: {
             Text("✓ entra en el daño · ✗ no se cumple la condición · ≡ ya va en tu hoja o no se calcula. El arma sale de lo que tienes puesto en «Mi equipo» según el tipo de arma de la habilidad. No se calculan los bonos de daño en el tiempo ni por cargas.")
         }.listRowBackground(Color.clear)
@@ -235,6 +270,8 @@ struct DanoVista: View {
             guard let lineas = try? await Lector.leer(img) else { continue }
             let r = LectorPersonaje.leer(lineas)
             for (c, v) in r { datos.dano.valores[c] = v }
+            // Si había guardada una velocidad imposible, se quita.
+            if let v = datos.dano.valores[.velArma], !Dano.velocidadValida(v) { datos.dano.valores[.velArma] = nil }
             total += r.count
         }
         estado = total == 0

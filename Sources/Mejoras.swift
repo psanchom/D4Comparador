@@ -1,0 +1,277 @@
+import SwiftUI
+
+// MARK: - Cambio de daño «real»: con gemas, conjuntos, aspectos y todo lo de combate
+
+extension Datos {
+    /// Golpe y DPS si llevaras ese equipo. `ajuste` cambia los números de la hoja (lo que aportan los afijos).
+    func calculo(con eq: [Ranura: Objeto], ajuste: (inout DatosDano) -> Void = { _ in }) -> (golpe: Double, dps: Double) {
+        var base = dano
+        ajuste(&base)
+        let x = aplicar(efectosTodos(equipo: eq), a: base)
+        return (Dano.golpe(x), Dano.dps(x))
+    }
+
+    private func afectaArma(_ r: Ranura) -> Bool {
+        switch dano.habilidad.arma {
+        case .armaCortante: return r == .cortante2M
+        case .armaContundente: return r == .contundente2M
+        case .armaDoble: return r == .manoDerecha || r == .manoIzquierda
+        default: return false
+        }
+    }
+
+    /// Cuánto cambia el daño al poner `nuevo` en la ranura `r` (nil si faltan datos de daño).
+    func cambioReal(ranura r: Ranura, nuevo: Objeto) -> CambioDano? {
+        let antes = calculo(con: equipo)
+        guard antes.golpe > 0 else { return nil }
+        let viejo = equipo[r]
+        var eq = equipo
+        eq[r] = nuevo
+        var notas: [String] = []
+        let ajuste: (inout DatosDano) -> Void = { d in
+            // Solo los números de la hoja; los multiplicadores [x] se calculan desde el propio equipo.
+            let pares: [(Stat, Campo)] = [
+                (.fuerza, .fuerza), (.todasEstadisticas, .fuerza), (.danoTodo, .todo), (.danoVulnerable, .vulnerable),
+                (.probCritico, .probCritico), (.danoCritico, .danoCritico), (.velAtaque, .velAtaque),
+            ]
+            for (s, c) in pares {
+                let dif = (nuevo.stats[s] ?? 0) - (viejo?.stats[s] ?? 0)
+                if dif != 0 { d.valores[c, default: 0] += dif }
+            }
+            if self.afectaArma(r), let a = viejo?.dps, let b = nuevo.dps, a > 0 {
+                d.valores[d.habilidad.arma, default: 0] *= b / a
+            }
+        }
+        let despues = calculo(con: eq, ajuste: ajuste)
+
+        let conjuntos = [("Berserker's Crucible", "Crisol de vesania"), ("Sescheron's Fury", "Furia de Sescheron")]
+        for (en, es) in conjuntos {
+            let a = piezasConjunto(en, equipo: equipo), b = piezasConjunto(en, equipo: eq)
+            if a != b { notas.append("\(es): pasas de \(a) a \(b) piezas.") }
+        }
+        // El objeto nuevo suele venir sin engarzar: se calcula también con tus gemas puestas.
+        if nuevo.engarces.isEmpty, let v = viejo, !v.engarces.isEmpty {
+            var conGemas = nuevo
+            conGemas.engarces = v.engarces
+            var eq2 = equipo
+            eq2[r] = conGemas
+            let g = calculo(con: eq2, ajuste: ajuste)
+            notas.append("Si le pones las gemas que llevas ahora: golpe \(Dano.porcentaje((g.golpe / antes.golpe - 1) * 100)).")
+        }
+        if !(nuevo.aspecto + nuevo.poderUnico).isEmpty && (nuevo.multPoder ?? 0) == 0 {
+            notas.append("Su aspecto o poder puede no estar contado: si da daño, pon su [x]% al editar la pieza.")
+        }
+        return CambioDano(golpe: (despues.golpe / antes.golpe - 1) * 100,
+                          dps: antes.dps > 0 ? (despues.dps / antes.dps - 1) * 100 : 0, notas: notas)
+    }
+
+    // MARK: Avisos de datos mal leídos
+
+    func avisosDatos() -> [String] {
+        var r: [String] = []
+        let v = dano.valores
+        if let x = v[.velArma], !Dano.velocidadValida(x) { r.append("La velocidad de arma (\(formato(x))) no es posible.") }
+        if let x = v[.probCritico], x > 100 { r.append("La probabilidad de crítico (\(formato(x)) %) pasa de 100.") }
+        if (v[.fuerza] ?? 0) == 0 { r.append("Falta la Fuerza en la hoja.") }
+        if (v[dano.habilidad.arma] ?? 0) == 0 { r.append("Falta: \(dano.habilidad.arma.rawValue).") }
+        if dano.habilidad.porcentaje <= 0 {
+            r.append("«\(dano.habilidad.nombre)» no tiene % de daño: se está usando 100 %. Revisa que sea la habilidad con la que pegas.")
+        }
+        var sinNodos: [Int] = []
+        for (i, t) in miParagon.tableros.enumerated() {
+            if (t.activosLista ?? []).isEmpty {
+                sinNodos.append(i + 1)
+            } else if !(t.glifoNombreFoto ?? "").isEmpty || !t.glifo.isEmpty, GlifoCalculo.glifo(de: t, clase: clase) == nil {
+                r.append("Tablero \(i + 1): no reconozco su glifo. Elígelo en la lista.")
+            }
+        }
+        if !sinNodos.isEmpty {
+            r.append("Tableros sin nodos marcados (no cuentan): \(sinNodos.map { String($0) }.joined(separator: ", ")).")
+        }
+        if clase == .barbaro, dano.misHabilidades?["Torbellino"]?.usa == true,
+           !Lector.normaliza(dano.habilidad.nombre).contains("torbellino") {
+            r.append("Usas Torbellino, pero el daño se calcula con «\(dano.habilidad.nombre)».")
+        }
+        for ran in Ranura.de(clase) where equipo[ran] != nil {
+            if equipo[ran]?.afijos.isEmpty == true { r.append("\(ran.rawValue): no tiene ningún afijo leído.") }
+        }
+        return r
+    }
+}
+
+struct AvisosDatosSeccion: View {
+    @EnvironmentObject var datos: Datos
+    var body: some View {
+        let avisos = datos.avisosDatos()
+        if !avisos.isEmpty {
+            Section {
+                DisclosureGroup("⚠️ Revisa \(avisos.count) dato(s)") {
+                    ForEach(avisos, id: \.self) { Text($0).font(.footnote) }
+                }
+            }.listRowBackground(Color.clear)
+        }
+    }
+}
+
+// MARK: - Qué te conviene mejorar
+
+struct Idea: Identifiable {
+    let id = UUID()
+    let titulo: String
+    let detalle: String
+    let golpe: Double
+}
+
+enum Mejoras {
+    private static func gema(_ texto: String) -> Double? {
+        Lector.numeros(#"multiplicador de dano (?:de )?(?:fisico )?x ?([0-9][0-9.,]*)"#, en: Lector.normaliza(texto)).first
+    }
+
+    private static func pct(_ nuevo: Double, _ antes: Double) -> Double { (nuevo / antes - 1) * 100 }
+
+    /// Gemas de arma más flojas que la mejor que ya llevas.
+    static func gemas(_ datos: Datos) -> [Idea] {
+        let antes = datos.calculo(con: datos.equipo).golpe
+        let mejor = datos.equipo.values.flatMap { $0.engarces.compactMap { gema($0) } }.max() ?? 0
+        guard antes > 0, mejor > 0 else { return [] }
+        var res: [Idea] = []
+        for r in Ranura.allCases {
+            guard let o = datos.equipo[r] else { continue }
+            for (i, g) in o.engarces.enumerated() {
+                guard let v = gema(g), v < mejor else { continue }
+                var eq = datos.equipo
+                eq[r]?.engarces[i] = "Multiplicador de daño de físico x\(formato(mejor))%"
+                res.append(Idea(titulo: "Gema de \(r.rawValue)", detalle: "De x\(formato(v)) % a x\(formato(mejor)) %",
+                                golpe: pct(datos.calculo(con: eq).golpe, antes)))
+            }
+        }
+        return res.sorted { $0.golpe > $1.golpe }
+    }
+
+    /// Mejoras de daño de Torbellino que no tienes elegidas en el árbol.
+    static func habilidad(_ datos: Datos) -> [Idea] {
+        guard datos.clase == .barbaro, let h = datos.dano.misHabilidades?["Torbellino"], h.usa || h.puntos > 0 else { return [] }
+        let completo = datos.aplicar(datos.efectosTodos())
+        let base = Dano.golpe(completo)
+        guard base > 0 else { return [] }
+        var res: [Idea] = []
+        func idea(_ detalle: String, _ v: Double) {
+            var x = completo
+            x.multiplicadores.append(v)
+            res.append(Idea(titulo: "Mejora de Torbellino", detalle: detalle, golpe: pct(Dano.golpe(x), base)))
+        }
+        if h.modA != 1 { idea("La de canalización (+25 % [x])", 25) }
+        if h.modB != 0 { idea("La primera del segundo grupo (+40 % [x])", 40) }
+        return res
+    }
+
+    /// Cuánto sube un afijo más del tamaño del mejor que ya tienes en alguna pieza.
+    static func afijos(_ datos: Datos) -> [Idea] {
+        let antes = datos.calculo(con: datos.equipo).golpe
+        guard antes > 0 else { return [] }
+        func mejor(_ s: Stat) -> Double { datos.equipo.values.compactMap { $0.stats[s] }.max() ?? 0 }
+        var res: [Idea] = []
+        let sumas: [(Stat, Campo)] = [(.fuerza, .fuerza), (.probCritico, .probCritico), (.danoCritico, .danoCritico),
+                                      (.danoVulnerable, .vulnerable), (.danoTodo, .todo)]
+        for (s, c) in sumas {
+            let v = mejor(s)
+            guard v > 0 else { continue }
+            let g = datos.calculo(con: datos.equipo) { $0.valores[c, default: 0] += v }.golpe
+            res.append(Idea(titulo: s.rawValue, detalle: "+\(formato(v)) más", golpe: pct(g, antes)))
+        }
+        // Multiplicadores [x]: se aplican sobre el cálculo ya completo.
+        let completo = datos.aplicar(datos.efectosTodos())
+        let base = Dano.golpe(completo)
+        for s in [Stat.multCritico, .multTodo, .multFisico, .multVulnerable] {
+            let v = mejor(s)
+            guard v > 0, base > 0 else { continue }
+            var x = completo
+            if s == .multCritico { x.mCrit = ((1 + (x.mCrit ?? 0) / 100) * (1 + v / 100) - 1) * 100 }
+            else { x.multiplicadores.append(v) }
+            res.append(Idea(titulo: s.rawValue, detalle: "x\(formato(v)) % más", golpe: pct(Dano.golpe(x), base)))
+        }
+        return res.sorted { $0.golpe > $1.golpe }
+    }
+}
+
+struct MejorasVista: View {
+    @EnvironmentObject var datos: Datos
+
+    private func filas(_ ideas: [Idea]) -> some View {
+        ForEach(ideas) { i in
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(i.titulo).font(.subheadline.bold())
+                    Text(i.detalle).font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(Dano.porcentaje(i.golpe)).bold()
+            }
+        }
+    }
+
+    private var piezas: [Idea] {
+        Ranura.allCases.compactMap { r -> Idea? in
+            guard let o = datos.equipo[r] else { return nil }
+            let antes = datos.calculo(con: datos.equipo).golpe
+            let vacio = Objeto(nombre: "—", tipo: o.tipo, poder: 0, stats: [:], texto: "")
+            guard antes > 0, let c = datos.cambioReal(ranura: r, nuevo: vacio) else { return nil }
+            let sinContar = !(o.aspecto + o.poderUnico).isEmpty && (o.multPoder ?? 0) == 0
+            return Idea(titulo: r.rawValue, detalle: o.nombre + (sinContar ? " · aspecto sin [x]% puesto" : ""), golpe: -c.golpe)
+        }.sorted { $0.golpe < $1.golpe }
+    }
+
+    var body: some View {
+        let gemas = Mejoras.gemas(datos)
+        let afijos = Mejoras.afijos(datos)
+        let tableros = Aporte.tableros(datos)
+        let mejorasHabilidad = Mejoras.habilidad(datos)
+        List {
+            AvisosDatosSeccion()
+            if datos.calculo(con: datos.equipo).golpe <= 0 {
+                Section {
+                    Text("Faltan datos en Daño (hoja y habilidad).").foregroundStyle(.secondary)
+                }.listRowBackground(Color.clear)
+            } else {
+                Section {
+                    if afijos.isEmpty { Text("No hay afijos de daño que probar.").font(.footnote) }
+                    filas(afijos)
+                } header: {
+                    Text("Qué afijo te sube más")
+                } footer: {
+                    Text("Cuánto subiría el golpe con un afijo más, del tamaño del mejor que ya llevas. Úsalo para elegir al templar o cambiar piezas.")
+                }.listRowBackground(Color.clear)
+                if !mejorasHabilidad.isEmpty {
+                    Section {
+                        filas(mejorasHabilidad)
+                    } header: {
+                        Text("En el árbol de habilidades")
+                    }.listRowBackground(Color.clear)
+                }
+                Section {
+                    if gemas.isEmpty { Text("Tus gemas de daño ya son como la mejor que llevas.").font(.footnote) }
+                    filas(gemas)
+                } header: {
+                    Text("Gemas que puedes mejorar")
+                }.listRowBackground(Color.clear)
+                Section {
+                    filas(piezas)
+                } header: {
+                    Text("Piezas: la que menos daño te da, primero")
+                } footer: {
+                    Text("Es lo que pegas de más gracias a cada pieza. Las primeras son candidatas a cambiar, pero mira también su defensa y su utilidad, que aquí no cuentan.")
+                }.listRowBackground(Color.clear)
+                Section {
+                    if tableros.isEmpty { Text("Marca nodos en tus tableros.").font(.footnote) }
+                    ForEach(tableros) { t in
+                        LabeledContent(t.nombre, value: Dano.porcentaje(-t.golpe))
+                    }
+                } header: {
+                    Text("Lo que te da cada tablero")
+                }.listRowBackground(Color.clear)
+            }
+        }
+        .fondoD4()
+        .navigationTitle("Qué mejorar")
+    }
+}

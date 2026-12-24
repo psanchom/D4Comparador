@@ -123,6 +123,12 @@ struct CompararVista: View {
         }
     }
 
+    /// Frente a lo puesto (con gemas y conjuntos) o frente al objeto elegido en el paso 1.
+    private func cambioDano(_ o: Objeto) -> CambioDano? {
+        base == nil ? datos.cambioReal(ranura: ranura, nuevo: o)
+                    : Dano.cambio(datos.danoEfectivo, viejo: referencia(ranura), nuevo: o)
+    }
+
     @ViewBuilder private func resultado(_ o: Objeto) -> some View {
         Section("Leído (comprueba los números)") {
             HStack(spacing: 12) {
@@ -164,7 +170,7 @@ struct CompararVista: View {
                 }
             }
         }
-        if let c = Dano.cambio(datos.danoEfectivo, viejo: referencia(ranura), nuevo: o) {
+        if let c = cambioDano(o) {
             Section("Daño estimado al ponértelo") {
                 LabeledContent("Golpe", value: Dano.porcentaje(c.golpe))
                     .foregroundStyle(c.golpe >= 0 ? Color.green : Color.red)
@@ -441,6 +447,7 @@ struct FilasPerfil: View {
         Section("Daño") {
             NavigationLink { DanoVista().environmentObject(datos) } label: { Label("Hoja de personaje y daño", systemImage: "flame") }
             NavigationLink { AporteVista().environmentObject(datos) } label: { Label("Qué aporta cada pieza", systemImage: "chart.bar") }
+            NavigationLink { MejorasVista().environmentObject(datos) } label: { Label("Qué te conviene mejorar", systemImage: "arrow.up.circle") }
         }.listRowBackground(Color.clear)
     }
 }

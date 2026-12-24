@@ -233,8 +233,8 @@ extension Datos {
         return total
     }
 
-    func aplicar(_ e: EfectoGlifoDano) -> DatosDano {
-        var x = dano
+    func aplicar(_ e: EfectoGlifoDano, a otro: DatosDano? = nil) -> DatosDano {
+        var x = otro ?? dano
         x.valores[.todo, default: 0] += e.suma
         x.multiplicadores += e.mult
         if e.factorCritico != 1 { x.mCrit = (e.factorCritico - 1) * 100 }
