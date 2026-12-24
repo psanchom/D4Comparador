@@ -163,6 +163,7 @@ extension Datos {
         t.unir(efectosLegendarios(excepto: excepto))
         t.unir(efectosAspectos(equipo: otro))
         t.unir(efectosGemas(equipo: otro))
+        t.unir(efectosTextoAspectos(equipo: otro, conHabilidad: conMejoras))
         t.unir(efectosCombate(equipo: otro))
         if conMejoras { t.unir(efectosMejorasTorbellino()) }
         return t

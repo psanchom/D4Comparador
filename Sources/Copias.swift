@@ -24,7 +24,9 @@ struct CopiaTotal: Codable {
             + miParagon.tableros.filter { !$0.activos.isEmpty }.count
         let guardados = dijesGuardados?.count ?? 0
         let extra = guardados == 0 ? "" : " (+\(guardados) guardados)"
-        return "\(equipo.count) objetos · \(builds.count) builds · \(miParagon.tableros.count) tableros (\(marcas) con nodos marcados) · \(misDijes.count) dijes\(extra) · \(traducciones.count) traducciones"
+        let quienes = (personajes ?? []).map { $0.nombreVisto }
+        let lista = quienes.isEmpty ? "" : "\(quienes.count) personajes (\(quienes.joined(separator: ", "))) · "
+        return lista + "\(equipo.count) objetos · \(builds.count) builds · \(miParagon.tableros.count) tableros (\(marcas) con nodos marcados) · \(misDijes.count) dijes\(extra) · \(traducciones.count) traducciones"
     }
 }
 
@@ -125,24 +127,48 @@ extension Datos {
             }
             return "Restaurado: " + c.resumen
         }
+        // Personajes de la copia que aquí no están (o están vacíos).
+        var recuperados = 0
+        for p in c.personajes ?? [] {
+            if let i = personajes.firstIndex(where: { $0.id == p.id }) {
+                guard personajes[i].estaVacio && !p.estaVacio else { continue }
+                if p.id == personajeActivo {
+                    equipo = p.equipo
+                    miParagon = p.paragon
+                    misDijes = Self.asignarHuecos(p.dijes)
+                    dijesGuardados = p.dijesGuardados
+                    dano = p.dano
+                    otrasClases = p.otrasClases
+                    clase = p.clase
+                    nombreYo = p.nombre
+                } else {
+                    personajes[i] = p
+                }
+            } else {
+                personajes.append(p)
+            }
+            recuperados += 1
+        }
         var nuevos: [String] = []
-        for (r, o) in c.equipo where equipo[r] == nil { equipo[r] = o; nuevos.append(r.rawValue) }
+        // Lo suelto de la copia es del personaje que estaba activo en ella: solo se mezcla si es el mismo.
+        let mismo = c.personajes?.isEmpty != false || c.personajeActivo == personajeActivo
+        for (r, o) in c.equipo where mismo && equipo[r] == nil { equipo[r] = o; nuevos.append(r.rawValue) }
         let ids = Set(builds.map { $0.id })
         let nuevasBuilds = c.builds.filter { !ids.contains($0.id) }
         builds.append(contentsOf: nuevasBuilds)
-        if miParagon.tableros.isEmpty && !c.miParagon.tableros.isEmpty { miParagon = c.miParagon }
+        if mismo && miParagon.tableros.isEmpty && !c.miParagon.tableros.isEmpty { miParagon = c.miParagon }
         let claves = Set(misDijes.map { Comparador.clave($0.nombre) })
-        let dijesNuevos = c.misDijes.filter { !claves.contains(Comparador.clave($0.nombre)) }
+        let dijesNuevos = c.misDijes.filter { mismo && !claves.contains(Comparador.clave($0.nombre)) }
         misDijes.append(contentsOf: dijesNuevos)
         let enReserva = Set(dijesGuardados.map { Comparador.clave($0.nombre) })
-        dijesGuardados.append(contentsOf: (c.dijesGuardados ?? []).filter {
+        dijesGuardados.append(contentsOf: (mismo ? c.dijesGuardados ?? [] : []).filter {
             !enReserva.contains(Comparador.clave($0.nombre)) && !claves.contains(Comparador.clave($0.nombre))
         })
-        if dano.valores.isEmpty && !c.dano.valores.isEmpty { dano = c.dano }
+        if mismo && dano.valores.isEmpty && !c.dano.valores.isEmpty { dano = c.dano }
         var t = Traductor.tabla
         for (k, v) in c.traducciones where t[k] == nil { t[k] = v }
         Traductor.tabla = t
-        return "Añadido: \(nuevos.count) objetos, \(nuevasBuilds.count) builds, \(dijesNuevos.count) dijes."
+        return "Añadido: \(recuperados) personajes, \(nuevos.count) objetos, \(nuevasBuilds.count) builds, \(dijesNuevos.count) dijes."
     }
 
     func restaurar(desde datos: Data, reemplazar: Bool) -> String {

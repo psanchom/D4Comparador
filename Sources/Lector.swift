@@ -375,6 +375,15 @@ enum Lector {
         }
     }
 
+    /// Para lo que puede ir en dos sitios (cuando `ranura(de:)` no decide).
+    static func ranurasPosibles(de o: Objeto) -> [Ranura] {
+        let t = normaliza(o.tipo)
+        if t.hasPrefix("anillo") { return [.anillo1, .anillo2] }
+        let armas = ["espada", "maza", "hacha", "daga", "varita", "mangual", "cetro", "guja"]
+        if armas.contains(where: { t.hasPrefix($0) }) && !t.contains("dos manos") { return [.manoDerecha, .manoIzquierda] }
+        return []
+    }
+
     static func ranura(de o: Objeto) -> Ranura? {
         let t = normaliza(o.tipo)
         let dos = t.contains("dos manos")

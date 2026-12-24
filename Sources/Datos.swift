@@ -14,6 +14,11 @@ struct Personaje: Codable, Identifiable {
     var dano: DatosDano = DatosDano()
     var otrasClases: [Clase: DatosClase] = [:]
 
+    var estaVacio: Bool {
+        equipo.isEmpty && paragon.tableros.isEmpty && dijes.isEmpty && dijesGuardados.isEmpty
+            && dano.valores.isEmpty && otrasClases.isEmpty
+    }
+
     /// Nombre para enseñar en la lista (vacío = «Yo», como en el resto de la app).
     var nombreVisto: String {
         let n = nombre.trimmingCharacters(in: .whitespaces)
@@ -91,7 +96,8 @@ final class Datos: ObservableObject {
         personajeActivo = Self.cargar("personajeActivo")
         // Instalación nueva con una copia automática en Documentos: se recupera sola.
         let vacio = UserDefaults.standard.data(forKey: "builds") == nil && UserDefaults.standard.data(forKey: "equipo2") == nil
-        if vacio, let c = Copias.leer(Copias.principal), !c.builds.isEmpty || !c.equipo.isEmpty {
+        if vacio, let c = Copias.leer(Copias.principal),
+           !c.builds.isEmpty || !c.equipo.isEmpty || (c.personajes ?? []).contains(where: { !$0.estaVacio }) {
             _ = restaurar(c, reemplazar: true)
         }
         // Primera vez con esta versión: lo que había (un solo personaje sin clase fija) pasa a ser

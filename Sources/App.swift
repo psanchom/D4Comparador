@@ -101,8 +101,7 @@ struct CompararVista: View {
                 Section {
                     FotosDeUnObjeto { o in
                         objeto = o
-                        if let r = Lector.ranura(de: o) { ranura = r.adaptada(a: datos.clase) }
-                        estado = Lector.ranura(de: o) == nil ? "Elige la ranura abajo." : ""
+                        estado = colocar(o)
                     }
                 } header: {
                     Text("Varias fotos de un mismo objeto")
@@ -123,10 +122,35 @@ struct CompararVista: View {
         }
     }
 
-    /// Frente a lo puesto (con gemas y conjuntos) o frente al objeto elegido en el paso 1.
+    /// Pone en `ranura` la que corresponde al objeto leído y devuelve el aviso para mostrar.
+    private func colocar(_ o: Objeto) -> String {
+        if let r = Lector.ranura(de: o) {
+            ranura = r.adaptada(a: datos.clase)
+            return ""
+        }
+        // Anillos y armas de una mano caben en dos sitios: primero el del objeto elegido, luego el que tenga pieza.
+        let posibles = Lector.ranurasPosibles(de: o)
+        guard !posibles.isEmpty else { return "Elige la ranura abajo." }
+        if let b = baseRanura, posibles.contains(b) {
+            ranura = b
+        } else {
+            ranura = posibles.first { datos.equipo[$0] != nil } ?? posibles[0]
+        }
+        return "Comparando en \(ranura.rawValue). Puedes cambiar la ranura abajo."
+    }
+
+    /// Con un objeto elegido se compara en su ranura, para no contarlo dos veces.
+    private var ranuraComparada: Ranura { base == nil ? ranura : (baseRanura ?? ranura) }
+
+    /// Frente a lo puesto o frente al objeto elegido en el paso 1, con gemas y conjuntos.
     private func cambioDano(_ o: Objeto) -> CambioDano? {
-        base == nil ? datos.cambioReal(ranura: ranura, nuevo: o)
-                    : Dano.cambio(datos.danoEfectivo, viejo: referencia(ranura), nuevo: o)
+        datos.cambioReal(ranura: ranuraComparada, nuevo: o, frente: base)
+    }
+
+    private func equipoCon(_ o: Objeto) -> [Ranura: Objeto] {
+        var eq = datos.equipo
+        eq[ranuraComparada] = o
+        return eq
     }
 
     @ViewBuilder private func resultado(_ o: Objeto) -> some View {
@@ -179,6 +203,9 @@ struct CompararVista: View {
                 ForEach(c.notas, id: \.self) { Text($0).font(.footnote) }
             }.listRowBackground(Color.clear)
         }
+        if referencia(ranura) != nil {
+            DefensaSeccion(antes: equipoConReferencia(ranuraComparada), despues: equipoCon(o))
+        }
         Section {
             Button("Usar este como objeto con el que comparar", systemImage: "arrow.uturn.left") {
                 base = o; baseRanura = ranura
@@ -220,8 +247,7 @@ struct CompararVista: View {
                 return
             }
             objeto = o
-            if let r = Lector.ranura(de: o) { ranura = r.adaptada(a: datos.clase) }
-            estado = Lector.ranura(de: o) == nil ? "Elige la ranura abajo." : ""
+            estado = colocar(o)
         } catch {
             estado = "Error al leer: \(error.localizedDescription)"
         }
@@ -448,6 +474,8 @@ struct FilasPerfil: View {
             NavigationLink { DanoVista().environmentObject(datos) } label: { Label("Hoja de personaje y daño", systemImage: "flame") }
             NavigationLink { AporteVista().environmentObject(datos) } label: { Label("Qué aporta cada pieza", systemImage: "chart.bar") }
             NavigationLink { MejorasVista().environmentObject(datos) } label: { Label("Qué te conviene mejorar", systemImage: "arrow.up.circle") }
+            NavigationLink { SiguienteNodoVista().environmentObject(datos) } label: { Label("Siguiente nodo del Paragon", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+            NavigationLink { EquiposVista().environmentObject(datos) } label: { Label("Comparar equipos", systemImage: "arrow.left.arrow.right") }
         }.listRowBackground(Color.clear)
     }
 }

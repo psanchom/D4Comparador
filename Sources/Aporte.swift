@@ -137,7 +137,7 @@ struct AporteVista: View {
                             ForEach(f.porAfijo.indices, id: \.self) { i in
                                 LabeledContent(f.porAfijo[i].0, value: Dano.porcentaje(f.porAfijo[i].1))
                             }
-                            if (!f.objeto.aspecto.isEmpty || !f.objeto.poderUnico.isEmpty) && (f.objeto.multPoder ?? 0) == 0 {
+                            if datos.aspectoSinContar(f.objeto) {
                                 Text("Su aspecto o poder único no está contado: edita la pieza y pon su [x]%.")
                                     .font(.footnote).foregroundStyle(.secondary)
                             }
@@ -160,7 +160,7 @@ struct AporteVista: View {
                 } header: {
                     Text("Si te la quitas, pegas…")
                 } footer: {
-                    Text("Es el cambio de daño por golpe al quitar solo esa pieza con todo lo demás puesto. Los porcentajes no suman 100 % porque los multiplicadores se componen entre sí. Los aspectos y únicos cuentan si les has puesto su [x]%. El total de cada pieza incluye sus gemas y lo que pierdes del conjunto; el desglose, solo sus afijos.")
+                    Text("Es el cambio de daño por golpe al quitar solo esa pieza con todo lo demás puesto. Los porcentajes no suman 100 % porque los multiplicadores se componen entre sí. Los aspectos y únicos cuentan si se reconocen en su texto o les pones su [x]%. El total de cada pieza incluye sus gemas y lo que pierdes del conjunto; el desglose, solo sus afijos.")
                 }.listRowBackground(Color.clear)
             }
         }

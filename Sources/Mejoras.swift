@@ -20,49 +20,64 @@ extension Datos {
         }
     }
 
-    /// Cuánto cambia el daño al poner `nuevo` en la ranura `r` (nil si faltan datos de daño).
-    func cambioReal(ranura r: Ranura, nuevo: Objeto) -> CambioDano? {
-        let antes = calculo(con: equipo)
-        guard antes.golpe > 0 else { return nil }
-        let viejo = equipo[r]
-        var eq = equipo
-        eq[r] = nuevo
-        var notas: [String] = []
-        let ajuste: (inout DatosDano) -> Void = { d in
-            // Solo los números de la hoja; los multiplicadores [x] se calculan desde el propio equipo.
+    /// Los números de la hoja que tendrías con `eq` en vez de lo que llevas puesto.
+    private func ajusteHoja(_ eq: [Ranura: Objeto]) -> (inout DatosDano) -> Void {
+        return { d in
+            // Solo lo que suma en la hoja; los multiplicadores [x] se calculan desde el propio equipo.
             let pares: [(Stat, Campo)] = [
                 (.fuerza, .fuerza), (.todasEstadisticas, .fuerza), (.danoTodo, .todo), (.danoVulnerable, .vulnerable),
                 (.probCritico, .probCritico), (.danoCritico, .danoCritico), (.velAtaque, .velAtaque),
             ]
-            for (s, c) in pares {
-                let dif = (nuevo.stats[s] ?? 0) - (viejo?.stats[s] ?? 0)
-                if dif != 0 { d.valores[c, default: 0] += dif }
-            }
-            if self.afectaArma(r), let a = viejo?.dps, let b = nuevo.dps, a > 0 {
-                d.valores[d.habilidad.arma, default: 0] *= b / a
+            for r in Ranura.allCases {
+                let viejo = self.equipo[r]
+                let nuevo = eq[r]
+                for (s, c) in pares {
+                    let dif = (nuevo?.stats[s] ?? 0) - (viejo?.stats[s] ?? 0)
+                    if dif != 0 { d.valores[c, default: 0] += dif }
+                }
+                if self.afectaArma(r), let a = viejo?.dps, let b = nuevo?.dps, a > 0 {
+                    d.valores[d.habilidad.arma, default: 0] *= b / a
+                }
             }
         }
-        let despues = calculo(con: eq, ajuste: ajuste)
+    }
 
+    /// Cambio de daño al pasar del equipo `a` al `b` (nil si faltan datos de daño).
+    func cambioEquipo(de a: [Ranura: Objeto], a b: [Ranura: Objeto]) -> CambioDano? {
+        let antes = calculo(con: a, ajuste: ajusteHoja(a))
+        guard antes.golpe > 0 else { return nil }
+        let despues = calculo(con: b, ajuste: ajusteHoja(b))
+        var notas: [String] = []
         let conjuntos = [("Berserker's Crucible", "Crisol de vesania"), ("Sescheron's Fury", "Furia de Sescheron")]
         for (en, es) in conjuntos {
-            let a = piezasConjunto(en, equipo: equipo), b = piezasConjunto(en, equipo: eq)
-            if a != b { notas.append("\(es): pasas de \(a) a \(b) piezas.") }
-        }
-        // El objeto nuevo suele venir sin engarzar: se calcula también con tus gemas puestas.
-        if nuevo.engarces.isEmpty, let v = viejo, !v.engarces.isEmpty {
-            var conGemas = nuevo
-            conGemas.engarces = v.engarces
-            var eq2 = equipo
-            eq2[r] = conGemas
-            let g = calculo(con: eq2, ajuste: ajuste)
-            notas.append("Si le pones las gemas que llevas ahora: golpe \(Dano.porcentaje((g.golpe / antes.golpe - 1) * 100)).")
-        }
-        if !(nuevo.aspecto + nuevo.poderUnico).isEmpty && (nuevo.multPoder ?? 0) == 0 {
-            notas.append("Su aspecto o poder puede no estar contado: si da daño, pon su [x]% al editar la pieza.")
+            let x = piezasConjunto(en, equipo: a), y = piezasConjunto(en, equipo: b)
+            if x != y { notas.append("\(es): pasas de \(x) a \(y) piezas.") }
         }
         return CambioDano(golpe: (despues.golpe / antes.golpe - 1) * 100,
                           dps: antes.dps > 0 ? (despues.dps / antes.dps - 1) * 100 : 0, notas: notas)
+    }
+
+    /// Cuánto cambia el daño al poner `nuevo` en la ranura `r`, frente a lo puesto o a `frente`.
+    func cambioReal(ranura r: Ranura, nuevo: Objeto, frente: Objeto? = nil) -> CambioDano? {
+        var a = equipo
+        if let f = frente { a[r] = f }
+        var b = equipo
+        b[r] = nuevo
+        guard var c = cambioEquipo(de: a, a: b) else { return nil }
+        // El objeto nuevo suele venir sin engarzar: se calcula también con tus gemas puestas.
+        if nuevo.engarces.isEmpty, let v = a[r], !v.engarces.isEmpty {
+            var conGemas = nuevo
+            conGemas.engarces = v.engarces
+            var b2 = equipo
+            b2[r] = conGemas
+            if let g = cambioEquipo(de: a, a: b2) {
+                c.notas.append("Si le pones las gemas que llevas ahora: golpe \(Dano.porcentaje(g.golpe)).")
+            }
+        }
+        if aspectoSinContar(nuevo) {
+            c.notas.append("Su aspecto o poder no está contado: si da daño, pon su [x]% al editar la pieza.")
+        }
+        return c
     }
 
     // MARK: Avisos de datos mal leídos
@@ -216,7 +231,7 @@ struct MejorasVista: View {
             let antes = datos.calculo(con: datos.equipo).golpe
             let vacio = Objeto(nombre: "—", tipo: o.tipo, poder: 0, stats: [:], texto: "")
             guard antes > 0, let c = datos.cambioReal(ranura: r, nuevo: vacio) else { return nil }
-            let sinContar = !(o.aspecto + o.poderUnico).isEmpty && (o.multPoder ?? 0) == 0
+            let sinContar = datos.aspectoSinContar(o)
             return Idea(titulo: r.rawValue, detalle: o.nombre + (sinContar ? " · aspecto sin [x]% puesto" : ""), golpe: -c.golpe)
         }.sorted { $0.golpe < $1.golpe }
     }

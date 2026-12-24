@@ -144,6 +144,7 @@ struct ComprobarDos: View {
     @EnvironmentObject var datos: Datos
     @State private var a: Objeto?
     @State private var b: Objeto?
+    @State private var aGuardado = false   // `a` es una pieza guardada, no una foto
     @State private var ranura: Ranura = .yelmo
     @State private var estado = ""
 
@@ -161,7 +162,11 @@ struct ComprobarDos: View {
                 Menu {
                     ForEach(Ranura.allCases) { r in
                         if let o = datos.equipo[r] {
-                            Button("\(r.rawValue): \(o.nombre)") { a = o; ranura = r }
+                            Button("\(r.rawValue): \(o.nombre)") {
+                                // Si ya habías hecho la foto, esa pasa a ser el objeto nuevo.
+                                if b == nil, let foto = a, !aGuardado { b = foto }
+                                a = o; aGuardado = true; ranura = r
+                            }
                         }
                     }
                 } label: {
@@ -171,6 +176,14 @@ struct ComprobarDos: View {
                 if !estado.isEmpty { Text(estado).font(.footnote).foregroundStyle(.orange) }
                 if let n = b {
                     TablaObjetos(a: a, b: n, nombreA: "Puesto", nombreB: "Nuevo", icono: icono)
+                    if let o = a, let c = datos.cambioReal(ranura: ranuraDe(o), nuevo: n, frente: o) {
+                        Tarjeta {
+                            Text("Daño con el nuevo").font(.headline)
+                            Text("Golpe \(Dano.porcentaje(c.golpe)) · DPS \(Dano.porcentaje(c.dps))")
+                                .foregroundStyle(c.golpe >= 0 ? Color.green : Color.red)
+                            ForEach(c.notas, id: \.self) { Text($0).font(.footnote) }
+                        }
+                    }
                 } else if let o = a {
                     Tarjeta {
                         Text("Falta el objeto a comprobar").font(.headline)
@@ -178,13 +191,21 @@ struct ComprobarDos: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                Button("Empezar de nuevo") { a = nil; b = nil; estado = "" }
+                Button("Empezar de nuevo") { a = nil; b = nil; aGuardado = false; estado = "" }
                     .font(.subheadline)
             }
             .padding(16)
         }
         .fondoD4()
         .navigationTitle("Comprobar dos objetos")
+    }
+
+    /// La ranura donde se prueba el cambio de daño.
+    private func ranuraDe(_ puesto: Objeto) -> Ranura {
+        if aGuardado { return ranura }
+        if let r = Lector.ranura(de: puesto) { return r.adaptada(a: datos.clase) }
+        let posibles = Lector.ranurasPosibles(de: puesto)
+        return posibles.first { datos.equipo[$0] != nil } ?? posibles.first ?? ranura
     }
 
     /// Dos imágenes de golpe: la primera es el puesto y la segunda el nuevo. Una sola rellena el siguiente hueco.
@@ -200,7 +221,7 @@ struct ComprobarDos: View {
         }
         estado = objetos.count < imgs.count ? "Alguna imagen no se pudo leer." : ""
         if objetos.count >= 2 {
-            a = objetos[0]; b = objetos[1]
+            a = objetos[0]; b = objetos[1]; aGuardado = false
         } else if a == nil {
             a = objetos[0]
         } else {
