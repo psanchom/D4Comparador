@@ -388,6 +388,96 @@
                      ],
         "nombre":  "Encantamientos",
         "intro":  "Coloca 2 habilidades como encantamientos para obtener bonificaciones pasivas",
+        "efectos":  [
+                         {
+                             "habilidad":  "Arco eléctrico",
+                             "texto":  "Cuando usas un tiempo de reutilización, los enemigos que te rodean quedan aturdidos durante 1.0 s."
+                         },
+                         {
+                             "habilidad":  "Armadura de hielo",
+                             "texto":  "Las pociones de curación se pueden usar con la vida al máximo, aplican Armadura de hielo y tienen un 25% de probabilidad de reembolsarse ellas mismas."
+                         },
+                         {
+                             "habilidad":  "Bola de fuego",
+                             "texto":  "Tus efectos de daño en el tiempo hacen que los enemigos exploten y provoquen una Bola de fuego que inflige un 40% de su daño."
+                         },
+                         {
+                             "habilidad":  "Bola de rayos",
+                             "texto":  "Golpe de suerte: Los golpes críticos de las habilidades lanzadas tienen hasta un 25% de probabilidad de generar una Bola de rayos estática."
+                         },
+                         {
+                             "habilidad":  "Cadena de rayos",
+                             "texto":  "Se forma automáticamente una Cadena de rayos tras gastar 100 de maná."
+                         },
+                         {
+                             "habilidad":  "Chispa",
+                             "texto":  "Matar a un enemigo tiene un 20% de probabilidad de formar una energía crepitante."
+                         },
+                         {
+                             "habilidad":  "Descarga de energía",
+                             "texto":  "Cuando aturdes a un enemigo, hay un 40% de probabilidad de liberar: 3 Descarga de energía."
+                         },
+                         {
+                             "habilidad":  "Descarga de escarcha",
+                             "texto":  "El daño directo de las habilidades aplica hasta un 18% de helada."
+                         },
+                         {
+                             "habilidad":  "Descarga de fuego",
+                             "texto":  "Infligir daño en el tiempo tiene un 10% de probabilidad de curarte un 4% de tu vida máxima y lanzar una Descarga de fuego a un enemigo cercano."
+                         },
+                         {
+                             "habilidad":  "Escudo de llamas",
+                             "texto":  "Perder un 30% de tu vida máxima en 2 s activa Escudo de llamas de forma automática. Solo puede ocurrir una vez cada 30 s."
+                         },
+                         {
+                             "habilidad":  "Esquirlas de hielo",
+                             "texto":  "Se generan automáticamente Esquirlas de hielo que vuelan hacia los enemigos incapacitados."
+                         },
+                         {
+                             "habilidad":  "Familiar",
+                             "texto":  "Cada vez que invocas una evocación que no sea un familiar, tienes un 25% de probabilidad de invocar un familiar del mismo elemento."
+                         },
+                         {
+                             "habilidad":  "Hidra",
+                             "texto":  "Tras gastar 200 de maná, aparece una hidra de 5 cabezas durante 10 s."
+                         },
+                         {
+                             "habilidad":  "Hojas de hielo",
+                             "texto":  "Por cada 40 s que pasas en tiempo de reutilización, se genera unas Hojas de hielo sobre un enemigo aleatorio."
+                         },
+                         {
+                             "habilidad":  "Incinerar",
+                             "texto":  "Infligir daño de quemadura 50 veces genera una sierpe que incinera a los enemigos durante 5 s.\nSolo puedes tener 1 sierpe activa a la vez."
+                         },
+                         {
+                             "habilidad":  "Lanza de rayos",
+                             "texto":  "Absorber energía crepitante tiene un 10% de probabilidad de crear una Lanza de rayos."
+                         },
+                         {
+                             "habilidad":  "Meteorito",
+                             "texto":  "Golpe de suerte: Infligir daño de habilidad tiene hasta un 20% de lanzar un Meteorito sobre los enemigos."
+                         },
+                         {
+                             "habilidad":  "Muro de fuego",
+                             "texto":  "Golpe de suerte: Hasta un 15% de probabilidad de que aparezcan 2 Muros de fuego durante 3 s."
+                         },
+                         {
+                             "habilidad":  "Nova de escarcha",
+                             "texto":  "Golpe de suerte: Hasta un 10% de probabilidad de liberar una Nova de escarcha al golpear a un enemigo."
+                         },
+                         {
+                             "habilidad":  "Orbe congelado",
+                             "texto":  "Lanzar una habilidad tiene un 30% de probabilidad de lanzar un Orbe congelado a un enemigo cercano."
+                         },
+                         {
+                             "habilidad":  "Teletransporte",
+                             "texto":  "Evadir se convierte en un Teletransporte con un tiempo de reutilización de 5 s que no se puede reducir."
+                         },
+                         {
+                             "habilidad":  "Ventisca",
+                             "texto":  "Se forma una ventisca sobre ti que te sigue cada 15 s, hasta una cadencia cada 1.5 s en función del porcentaje de vida máxima que tienes como barrera."
+                         }
+                     ],
         "clase":  "Sorcerer",
         "grupos":  [
 

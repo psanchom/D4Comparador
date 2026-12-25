@@ -23,12 +23,19 @@ enum MecanicasES {
         let opciones: [Opcion]
         var id: String { nombre }
     }
+    /// Efecto pasivo de un encantamiento del Hechicero (habilidad + texto oficial en español).
+    struct Efecto: Decodable, Identifiable {
+        let habilidad: String
+        let texto: String
+        var id: String { habilidad }
+    }
     struct Mecanica: Decodable {
         let clase: String
         let nombre: String
         let intro: String
         let grupos: [Grupo]
         let opciones: [Opcion]
+        let efectos: [Efecto]?
     }
 
     private static let lista: [Mecanica] = {
@@ -78,7 +85,7 @@ struct MecanicaVista: View {
                 switch datos.clase {
                 case .druida: druida(m)
                 case .nigromante: nigromante(m)
-                case .hechicero: hechicero
+                case .hechicero: hechicero(m)
                 case .brujo: brujo
                 case .espiritista: espiritista(m)
                 default: unaSola(m)
@@ -160,19 +167,22 @@ struct MecanicaVista: View {
         CatalogoHabilidades.todas(de: .hechicero).filter { $0.categoria != "Definitiva" }.map { $0.nombre }
     }
 
-    private var hechicero: some View {
+    @ViewBuilder private func hechicero(_ m: MecanicasES.Mecanica) -> some View {
         Section {
             ForEach(["enc1", "enc2"], id: \.self) { hueco in
-                Picker(hueco == "enc1" ? "Encantamiento 1" : "Encantamiento 2 (nivel 30)",
-                       selection: Binding(get: { valor(hueco) }, set: { fijar(hueco, $0) })) {
-                    Text("Sin elegir").tag("")
-                    ForEach(encantables.filter { $0 != valor(hueco == "enc1" ? "enc2" : "enc1") }, id: \.self) {
-                        Text($0).tag($0)
+                VStack(alignment: .leading, spacing: 6) {
+                    Picker(hueco == "enc1" ? "Encantamiento 1" : "Encantamiento 2 (nivel 30)",
+                           selection: Binding(get: { valor(hueco) }, set: { fijar(hueco, $0) })) {
+                        Text("Sin elegir").tag("")
+                        ForEach(encantables.filter { $0 != valor(hueco == "enc1" ? "enc2" : "enc1") }, id: \.self) {
+                            Text($0).tag($0)
+                        }
+                    }
+                    if let e = m.efectos?.first(where: { $0.habilidad == valor(hueco) }) {
+                        Text(e.texto).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
-        } footer: {
-            Text("Aún no están en la app los textos del efecto de cada encantamiento.")
         }.listRowBackground(Color.clear)
     }
 
@@ -185,7 +195,7 @@ struct MecanicaVista: View {
                 }
                 ForEach(e.fragmentos) { f in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Fragmento \(f.nombre)").font(.subheadline.bold())
+                        Text(f.nombre).font(.subheadline.bold())
                         Text(f.texto).font(.footnote).foregroundStyle(.secondary)
                         boton("Elegir fragmento", hueco: e.nombre, v: f.nombre)
                     }

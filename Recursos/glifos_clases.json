@@ -1766,5 +1766,18 @@
   ],
   "adicional": "Las habilidades que asesten golpes críticos generan 3 de vigor.",
   "legendario": "Aumenta un 14,2%[x] el daño de golpe crítico."
+ },
+ {
+  "id": "Rare_133_Intelligence_Side",
+  "nombre": "Superioridad",
+  "attr": "Int",
+  "umbral": 25,
+  "base": [
+   "nodos",
+   "m",
+   327
+  ],
+  "adicional": "Obtienes un 10% de reducción de daño, y tu regeneración de dominio aumenta el equivalente a un 2,0% del dominio más reciente que hayas usado.",
+  "legendario": "Aumenta un 10,4%[x] el daño."
  }
 ]

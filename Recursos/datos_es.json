@@ -270,7 +270,11 @@
   "bizarria": "Tiempo de reutilización: 30 s\nCuando vas a sufrir una cantidad de daño equivalente a al menos un 15% de tu vida actual de una vez, Raheir acude en tu ayuda para bloquear el daño, derribar a los enemigos cercanos durante 2 s y volverte imparable durante 0.5 s.",
   "desmembramiento": "Los enemigos afectados por Quebrantasuelos de Varyana quedan expuestos, por lo que el siguiente golpe que les asestes en los siguientes 3 s inflige un 20%[x] más de daño. Esto solo puede le puede ocurrir al mismo objetivo una vez cada 5 s.",
   "violenciairacunda": "Los aliados obtienen un 15%[+] de probabilidad de golpe crítico contra enemigos afectados por Andanada de llamas.",
-  "fuegodecobertura": "Tiempo de reutilización: 20 s\nSubo carga una salva incontable de flechas y la lanza sobre tu posición para infligir 140% de daño físico y ralentizar un 50% a los enemigos durante 4 s."
+  "fuegodecobertura": "Tiempo de reutilización: 20 s\nSubo carga una salva incontable de flechas y la lanza sobre tu posición para infligir 140% de daño físico y ralentizar un 50% a los enemigos durante 4 s.",
+  "invocaravalloch": "Coste de Dominio: 5\nInvocas a Valloch, el Caído.",
+  "invocaralaalish": "Coste de Dominio: 10\nInvocas a Laalish, el demonio abisal.",
+  "invocaraabodian": "Coste de Dominio: 10\nInvocas a Abodian, el can infernal.",
+  "invocaraaegrom": "Coste de Dominio: 10\nInvocas a Ae'grom, el Demonio de las Legiones."
  },
  "nodos": {
   "aluvionestatico": "Golpear enemigos al menos 8 veces en un segundo con habilidades de electrocución otorga 30 de regeneración de maná y aumenta un 50%[x] tu daño durante 2 s.",
@@ -803,7 +807,10 @@
   "sigiloprotector": "+3.0% de armadura total\n+3.0% de resistencia a todos los elementos\nBonus: Otro +3.0% de armadura total si se cumplen los requisitos:\n190 de inteligencia",
   "manipulacion": "+3.0% de armadura total\n+3.0% de resistencia a todos los elementos\nBonus: Otro +3.0% de armadura total si se cumplen los requisitos:\n700 de voluntad, 190 de fuerza",
   "colapsodeentropia": "+2.5% de probabilidad de golpe de suerte\n+15% de daño de golpe crítico\nBonus: Otro +2.5% de probabilidad de golpe de suerte si se cumplen los requisitos:\n190 de fuerza, 185 de inteligencia",
-  "genericmagicdamageinshadowform": "+10.0% de daño en forma de sombra"
+  "genericmagicdamageinshadowform": "+10.0% de daño en forma de sombra",
+  "artropodo": "+10.0% de daño de Ciempiés\n+10 de destreza\nBonus: Otro +10.0% de daño de Ciempiés si se cumplen los requisitos:\n260 de fuerza",
+  "aviario": "+10.0% de daño de Águila\n+10 de destreza\nBonus: Otro +10.0% de daño de Águila si se cumplen los requisitos:\n285 de inteligencia",
+  "enjambredetormentas": "Las habilidades que lanzan enjambres pestilentes y Tormentas de espíritus infligen un 100%[x] más de daño. Tus plumas de tormenta infligen un 200%[x] más de daño."
  },
  "nombresNodos": {
   "genericmagicarmor": "Armadura",
@@ -5568,6 +5575,34 @@
   "warlock|sigilodesestabilizador|slow": {
    "n": "Ralentización",
    "d": "Los rastros de Sigilo desestabilizador ralentizan a los enemigos un 75%."
+  },
+  "warlock|centinelaprofano|lesserdemonvulnerable": {
+   "n": "Vulnerabilidad de demonio inferior",
+   "d": "Lanzar Centinela profano induce a tus habilidades de demonio inferior a volver a los enemigos vulnerables durante 5 s."
+  },
+  "warlock|centinelaprofano|singletargetdamage": {
+   "n": "Daño de objetivo unitario",
+   "d": "Centinela profano inflige un 30%[x] más de daño cuando solo golpea a un objetivo unitario."
+  },
+  "warlock|centinelaprofano|widebeam": {
+   "n": "Haz amplio",
+   "d": "La zona del haz de Centinela profano es un 200% más grande."
+  },
+  "warlock|centinelaprofano|narrowblast": {
+   "n": "Explosión reducida",
+   "d": "Centinela profano inflige un 25%[x] más de daño, pero su zona de explosión se reduce un 50%."
+  },
+  "warlock|centinelaprofano|focusedglare": {
+   "n": "Fulgor concentrado",
+   "d": "Cuanto más tiempo esté fijado Centinela profano en el mismo enemigo, más poderoso se volverá, e infligirá un 25% más de daño cada segundo."
+  },
+  "warlock|centinelaprofano|demonicsight": {
+   "n": "Visión demoníaca",
+   "d": "Centinela profano se convierte en un ataque explosivo infernal que activa tu Forma demoníaca, lo que inflige 414% de daño y debilita a los enemigos."
+  },
+  "warlock|centinelaprofano|sentry": {
+   "n": "Centinela",
+   "d": "Ahora puedes invocar varios Centinelas profanos, pero ya no puedes redirigir su mirada. Los Centinelas profanos infligen 126% de daño y disparan ráfagas adicionales a los enemigos cercanos en sigilo."
   }
  }
 }

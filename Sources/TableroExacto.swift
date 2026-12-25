@@ -432,13 +432,13 @@ struct TableroExacto: View {
                 Text(i.es).font(.footnote.bold())
                 Text("Base: " + i.base).font(.footnote)
                 Text("Bono adicional: " + i.extra).font(.footnote)
-            } else if let d = DatosES.nodoDescripcion(n.nombre) {
+            } else if let d = DatosES.nodoDescripcion(p.nombreEs(n)) {
                 // fuera del Bárbaro no hay guía: el texto lo trae Wowhead en español.
                 Text(d).font(.footnote).foregroundStyle(.secondary)
             }
         case .legendario:
             FichaLegendario(tablero: p.id)
-            if GuiaNodos.legendario(p.id) == nil, let d = DatosES.nodoDescripcion(n.nombre) {
+            if GuiaNodos.legendario(p.id) == nil, let d = DatosES.nodoDescripcion(p.nombreEs(n)) {
                 Text(d).font(.footnote).foregroundStyle(.secondary)
             }
         case .magico:
