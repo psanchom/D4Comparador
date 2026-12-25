@@ -7,11 +7,6 @@ struct DanoVista: View {
     @EnvironmentObject var datos: Datos
     @State private var estado = ""
     @State private var candidatos: [Candidato] = []
-    @State private var yaDesplazado = false
-    /// Campo que se quiere corregir al llegar desde un aviso (se abre «Ver detalles» y se resalta).
-    var campoDestacado: Campo? = nil
-    /// Si se llega desde un aviso de la habilidad, se abre y se resalta su sección.
-    var enfasisHabilidad: Bool = false
 
     private func valor(_ c: Campo) -> Binding<Double> {
         Binding(get: { datos.dano.valores[c] ?? 0 }, set: { datos.dano.valores[c] = $0 })
@@ -29,13 +24,8 @@ struct DanoVista: View {
             set: { if datos.dano.multiplicadores.indices.contains(i) { datos.dano.multiplicadores[i] = $0 } })
     }
 
-    private var destinoAviso: String? {
-        if let c = campoDestacado { return "campo-\(c.rawValue)" }
-        return enfasisHabilidad ? "seccionHabilidad" : nil
-    }
-
     var body: some View {
-        ScrollViewReader { proxy in
+        
             List {
                 AvisosDatosSeccion()
                 resultado
@@ -56,7 +46,6 @@ struct DanoVista: View {
                     Text("Valores leídos de la hoja, qué bonus cuentan, glifos, gemas y ajustes de la fórmula.")
                 }.listRowBackground(Color.clear)
                 if detalles {
-                    seccionAutomaticos
                     seccionValores
                     seccionBonus
                     glifosEnCalculo
@@ -70,52 +59,11 @@ struct DanoVista: View {
             }
             .fondoD4()
             .navigationTitle("Daño")
-            .onAppear {
-                if campoDestacado != nil || enfasisHabilidad { detalles = true }
-                if !yaDesplazado, let destino = destinoAviso {
-                    yaDesplazado = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        withAnimation { proxy.scrollTo(destino, anchor: .center) }
-                    }
-                }
-            }
-        }
+            .onAppear { datos.autoAjustar() }
+        
     }
 
     // MARK: Detalles (plegados)
-
-    @ViewBuilder private var seccionAutomaticos: some View {
-        let auto = datos.valoresAutomaticosUsados()
-        let h = datos.habilidadParaCalculo
-        let cambioHabilidad = Lector.normaliza(h.nombre) != Lector.normaliza(datos.dano.habilidad.nombre)
-            || abs(h.porcentaje - datos.dano.habilidad.porcentaje) > 0.001
-        Section {
-            Toggle("Completar solos los datos que falten", isOn: Binding(
-                get: { datos.dano.usaAutomaticos },
-                set: { datos.dano.automatico = $0 }))
-            if !auto.isEmpty {
-                ForEach(Campo.allCases.filter { auto[$0] != nil }) { c in
-                    LabeledContent(c.rawValue, value: "+" + formato(auto[c] ?? 0))
-                        .font(.footnote)
-                }
-            }
-            if cambioHabilidad {
-                Text("Habilidad usada para el cálculo: «\(h.nombre)» · \(formato(h.porcentaje)) %")
-                    .font(.footnote).foregroundStyle(.orange)
-            }
-            if !datos.dano.usaAutomaticos {
-                Text("Datos automáticos desactivados: se usa solo lo que hay escrito en la hoja.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            } else if auto.isEmpty && !cambioHabilidad {
-                Text("No falta ningún dato: se usa lo que tienes en la hoja.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("Datos automáticos")
-        } footer: {
-            Text("Rellena lo que falte con los afijos de tu equipo, los nodos activos del Paragon, el arma que llevas puesta y el % de daño del árbol de habilidades. Lo que escribas a mano en la hoja siempre manda.")
-        }.listRowBackground(Color.clear)
-    }
 
     @ViewBuilder private var seccionValores: some View {
                 Section {
@@ -124,8 +72,6 @@ struct DanoVista: View {
                             TextField("0", value: valor(c), format: .number)
                                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                         }
-                        .id("campo-\(c.rawValue)")
-                        .listRowBackground(campoDestacado == c ? Color.orange.opacity(0.22) : Color.clear)
                     }
                 } header: {
                     Text("Valores leídos")
@@ -196,12 +142,17 @@ struct DanoVista: View {
         let g = Dano.golpe(datos.danoEfectivo)
         Section {
             if let v = datos.dano.valores[.velArma], !Dano.velocidadValida(v) {
-                Text("La velocidad de arma guardada (\(formato(v))) no es posible: se ignora y se usa la del arma equipada o 1. Corrígela en «Valores leídos».")
+                Text("La velocidad de arma guardada (\(formato(v))) no es posible: para el DPS se usa 1. Corrígela en «Valores leídos».")
                     .font(.footnote).foregroundStyle(.red)
                 Button("Quitar esa velocidad") { datos.dano.valores[.velArma] = nil }
             }
             if g == 0 {
-                Text(faltan).foregroundStyle(.secondary)
+                NavigationLink {
+                    DestinoAvisoVista(destino: (datos.dano.valores[datos.dano.habilidad.arma] ?? 0) == 0
+                                      ? .valor(datos.dano.habilidad.arma) : .habilidad)
+                } label: {
+                    Text(faltan).foregroundStyle(.secondary)
+                }
             } else {
                 LabeledContent("Golpe estimado", value: formato(g.rounded()))
                 LabeledContent("DPS estimado", value: formato(Dano.dps(datos.danoEfectivo).rounded()))
@@ -238,33 +189,18 @@ struct DanoVista: View {
 
     private var faltan: String {
         var f: [String] = []
-        let d = datos.completarDano(datos.dano)
-        if (d.valores[d.habilidad.arma] ?? 0) == 0 {
-            f.append("el daño base del arma (\(d.habilidad.arma.rawValue))")
+        if (datos.dano.valores[datos.dano.habilidad.arma] ?? 0) == 0 {
+            f.append("el daño base del arma (\(datos.dano.habilidad.arma.rawValue))")
         }
-        if d.habilidad.porcentaje == 0 { f.append("el % de daño de la habilidad (sin él se usa 100 %)") }
+        if datos.dano.habilidad.porcentaje == 0 { f.append("el % de daño de la habilidad (sin él se usa 100 %)") }
         return f.isEmpty ? "Añade los datos." : "Falta: " + f.joined(separator: ", ") + "."
     }
 
     // MARK: Habilidad
 
     @ViewBuilder private var habilidad: some View {
-        let h = datos.habilidadParaCalculo
-        let cambiada = Lector.normaliza(h.nombre) != Lector.normaliza(datos.dano.habilidad.nombre)
-            || abs(h.porcentaje - datos.dano.habilidad.porcentaje) > 0.001
         Section {
-            if enfasisHabilidad || cambiada {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Corrige aquí la habilidad")
-                        .font(.footnote.bold()).foregroundStyle(.orange)
-                    if cambiada {
-                        Text("El cálculo usa «\(h.nombre)» (\(formato(h.porcentaje)) %) porque la habilidad de arriba no tiene % de daño o está vacía.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-            }
             TextField("Nombre de la habilidad", text: $datos.dano.habilidad.nombre)
-                .id("seccionHabilidad")
             Picker("Tipo de arma que usa", selection: $datos.dano.habilidad.arma) {
                 ForEach(Campo.allCases.filter(\.esArma)) { Text($0.rawValue).tag($0) }
             }
@@ -320,6 +256,15 @@ struct DanoVista: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(l.simbolo) \(l.glifo): \(l.texto)").font(.footnote.bold())
                     Text(l.motivo).font(.caption2).foregroundStyle(.secondary)
+                    if let m = l.marca {
+                        Toggle("Se cumple", isOn: Binding(
+                            get: { Elecciones.leer(datos, m) == "si" },
+                            set: {
+                                Elecciones.guardar(datos, m, $0 ? "si" : "")
+                                datos.objectWillChange.send()
+                            }))
+                            .font(.footnote)
+                    }
                 }
             }
             if e.suma != 0 { LabeledContent("Suma a «Todo el daño»", value: "+" + formato(e.suma) + " %") }
@@ -335,18 +280,7 @@ struct DanoVista: View {
 
     @MainActor private func leerPersonaje(_ imgs: [UIImage]) async {
         estado = "Leyendo \(imgs.count) imagen(es)…"
-        var total = 0
-        for img in imgs {
-            guard let lineas = try? await Lector.leer(img) else { continue }
-            let r = LectorPersonaje.leer(lineas)
-            for (c, v) in r { datos.dano.valores[c] = v }
-            // Si había guardada una velocidad imposible, se quita.
-            if let v = datos.dano.valores[.velArma], !Dano.velocidadValida(v) { datos.dano.valores[.velArma] = nil }
-            total += r.count
-        }
-        estado = total == 0
-            ? "No he reconocido ningún dato. Haz la captura más cercana, con las etiquetas legibles."
-            : "Leídos \(total) valores. Revisa la lista de abajo."
+        estado = await datos.leerHoja(imgs)
     }
 
     @MainActor private func leerHabilidad(_ imgs: [UIImage]) async {

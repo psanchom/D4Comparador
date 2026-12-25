@@ -47,6 +47,21 @@ enum Campo: String, Codable, CaseIterable, Identifiable {
     case vidaMaxima = "Vida máxima"
     case pociones = "Capacidad de pociones"
     case curacionRecibida = "Curación recibida (%)"
+    case bonusFortificacion = "Bonus de fortificación (%)"
+    case bonusBarrera = "Bonus de barrera (%)"
+    case esquivar = "Prob. de esquivar (%)"
+    case furiaMaxima = "Máximo de Furia"
+    case reduccionCosteFuria = "Reducción de coste de Furia (%)"
+    case regeneracionFuria = "Regeneración de furia"
+    case generacionFuria = "Generación de furia (%)"
+    case furiaAsesinato = "Furia por asesinato"
+    case velMovimiento = "Velocidad de movimiento (%)"
+    case reduccionReutilizacion = "Reducción de tiempo de reutilización (%)"
+    case golpeSuerte = "Bonus de probabilidad de golpe de suerte (%)"
+    case perdidaControl = "Reducción de pérdida de control (%)"
+    case experiencia = "Bonus de experiencia (%)"
+    case tamanoTolvanera = "Tamaño del efecto de Tolvanera (%)"
+    case reduccionDanoJcJ = "Reducción de daño JcJ (%)"
     var id: String { rawValue }
 
     /// Etiqueta tal y como sale en el juego, en minúsculas y sin tildes.
@@ -95,6 +110,21 @@ enum Campo: String, Codable, CaseIterable, Identifiable {
         case .vidaMaxima: return #"^vida maxima"#
         case .pociones: return #"^capacidad de pociones"#
         case .curacionRecibida: return #"^curacion recibida"#
+        case .bonusFortificacion: return #"^bonus de fortificacion"#
+        case .bonusBarrera: return #"^bonus de barrera"#
+        case .esquivar: return #"^probabilidad de esquivar"#
+        case .furiaMaxima: return #"^maximo de furia"#
+        case .reduccionCosteFuria: return #"^reduccion de coste de furia"#
+        case .regeneracionFuria: return #"^regeneracion de furia"#
+        case .generacionFuria: return #"^generacion de furia"#
+        case .furiaAsesinato: return #"^furia por asesinato"#
+        case .velMovimiento: return #"^velocidad de movimiento"#
+        case .reduccionReutilizacion: return #"^reduccion de tiempo de reutilizacion"#
+        case .golpeSuerte: return #"^bonus de probabilidad de golpe de suerte"#
+        case .perdidaControl: return #"^reduccion de perdida de control"#
+        case .experiencia: return #"^bonus de experiencia"#
+        case .tamanoTolvanera: return #"^tamano del efecto de tolvanera"#
+        case .reduccionDanoJcJ: return #"^reduccion de dano"#
         }
     }
 
@@ -136,9 +166,7 @@ struct DatosDano: Codable {
     var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
     var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
-    var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     var usaFormulaGuia: Bool { formulaGuia ?? true }
-    var usaAutomaticos: Bool { automatico ?? true }
 }
 
 struct CambioDano {
@@ -270,16 +298,24 @@ enum LectorPersonaje {
     /// Lee la hoja por filas: el número va a la derecha y la etiqueta (que puede partirse en dos líneas) a su izquierda y a su altura.
     static func leer(_ lineas: [Linea]) -> [Campo: Double] {
         var res: [Campo: Double] = [:]
-        for v in lineas {
+        let numeros = lineas.filter { soloNumero(Lector.normaliza($0.texto).trimmingCharacters(in: .whitespaces)) != nil }
+        func mismaFila(_ a: Linea, _ b: Linea) -> Bool {
+            abs(a.caja.midY - b.caja.midY) < max(a.caja.height, b.caja.height) * 1.3
+        }
+        // De izquierda a derecha: si una etiqueta ya tiene número, no la pisa otro panel de la foto.
+        for v in numeros.sorted(by: { $0.caja.minX < $1.caja.minX }) {
             let nv = Lector.normaliza(v.texto).trimmingCharacters(in: .whitespaces)
             guard let valor = soloNumero(nv) else { continue }
             let etiquetas = lineas.filter { o in
-                o.caja.maxX <= v.caja.minX + 0.01 && soloNumero(Lector.normaliza(o.texto)) == nil
-                    && abs(o.caja.midY - v.caja.midY) < max(o.caja.height, v.caja.height) * 1.3
+                o.caja.maxX <= v.caja.minX + 0.01 && soloNumero(Lector.normaliza(o.texto)) == nil && mismaFila(o, v)
+                    // Si entre la etiqueta y este número hay otro número, este es de otra columna (el panel de la derecha).
+                    && !numeros.contains { n in
+                        n.caja.minX >= o.caja.maxX - 0.01 && n.caja.maxX <= v.caja.minX + 0.01 && mismaFila(o, n)
+                    }
             }.sorted { $0.caja.midY > $1.caja.midY }
             guard !etiquetas.isEmpty else { continue }
             let texto = Lector.normaliza(etiquetas.map(\.texto).joined(separator: " ")).trimmingCharacters(in: .whitespaces)
-            if let c = Campo.allCases.first(where: { coincide($0.etiqueta, texto) }) { res[c] = valor }
+            if let c = Campo.allCases.first(where: { coincide($0.etiqueta, texto) }), res[c] == nil { res[c] = valor }
         }
         // Respaldo: etiqueta y número en la misma línea de texto.
         for l in lineas {

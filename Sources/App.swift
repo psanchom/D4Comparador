@@ -22,6 +22,7 @@ struct D4App: App {
                 PerfilesVista().tabItem { Label("Perfiles", systemImage: "person.2") }
                 ComparaVista().tabItem { Label("Comparar", systemImage: "rectangle.split.3x1") }
                 CompararVista().tabItem { Label("Objeto", systemImage: "camera") }
+                HojaVista().tabItem { Label("Personaje", systemImage: "figure.stand") }
                 NavigationStack { DatosVista() }.tabItem { Label("Mis datos", systemImage: "externaldrive") }
             }
             }
@@ -37,29 +38,37 @@ func formato(_ v: Double) -> String { v.formatted(.number.locale(Locale(identifi
 struct CompararVista: View {
     @EnvironmentObject var datos: Datos
     @State private var cola: [UIImage] = []  // imágenes elegidas que faltan por leer
-    @State private var objeto: Objeto?
+    @State private var objeto: Objeto? = nil
     @State private var ranura: Ranura = .yelmo
     @State private var estado = ""
     /// Objeto elegido como referencia («puesto»). Si es nil se usa lo guardado en la ranura del objeto nuevo.
-    @State private var base: Objeto?
-    @State private var baseRanura: Ranura?
+    @State private var base: Objeto? = nil
+    @State private var baseRanura: Ranura? = nil
+    @State private var eligiendo = false
 
     /// Con lo que se compara el objeto nuevo.
     private func referencia(_ r: Ranura) -> Objeto? { base ?? datos.equipo[r] }
+
+    /// Ranura que viene ya elegida (al pulsar «Comparar» desde la pantalla de Equipo).
+    private let inicial: Ranura?
+    init(inicial: Ranura? = nil) { self.inicial = inicial }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink {
-                        ElegirObjetoEquipado { r, o in
+                    Button { eligiendo = true } label: {
+                        EnlaceGrande(simbolo: "shield.lefthalf.filled",
+                                     titulo: base == nil ? "1. Elegir mi objeto" : "Objeto elegido: \(base!.nombre)",
+                                     detalle: base == nil ? "Uno de los que llevas guardados" : "Toca para cambiarlo")
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $eligiendo) {
+                        ElegirPuesto { r, o in
                             base = o; baseRanura = r; ranura = r
                             estado = "Ahora haz o elige la foto del objeto que quieres comprobar."
                         }
-                    } label: {
-                        EnlaceGrande(simbolo: "shield.lefthalf.filled",
-                                     titulo: base == nil ? "1. Elegir mi objeto equipado" : "Objeto elegido: \(base!.nombre)",
-                                     detalle: base == nil ? "Uno de los que llevas guardados" : "Toca para cambiarlo")
+                        .environmentObject(datos)
                     }
                     if datos.equipo.isEmpty && base == nil {
                         Text("Aún no tienes objetos guardados. Lee uno con foto, y luego pulsa «Usar este como objeto con el que comparar», o usa «Comprobar dos objetos».")
@@ -75,7 +84,7 @@ struct CompararVista: View {
                     Text("Con qué comparar")
                 } footer: {
                     Text(base == nil
-                         ? "Toca «Elegir mi objeto equipado» y selecciona una pieza de tu equipo; luego haz la foto del otro objeto."
+                         ? "Elige primero tu objeto y luego haz la foto del otro. Si no eliges ninguno, se compara con lo que tengas guardado en la misma ranura."
                          : "Haz la foto del objeto nuevo y se compara con el elegido.")
                 }.listRowBackground(Color.clear)
                 Section {
@@ -115,6 +124,13 @@ struct CompararVista: View {
             }
             .fondoD4()
             .navigationTitle("Objeto")
+            .onAppear {
+                datos.autoAjustar()
+                if base == nil, let r = inicial, let o = datos.equipo[r] {
+                    base = o; baseRanura = r; ranura = r
+                    estado = "Ahora haz o elige la foto del objeto que quieres comprobar."
+                }
+            }
         }
     }
 
@@ -248,62 +264,6 @@ struct CompararVista: View {
         } catch {
             estado = "Error al leer: \(error.localizedDescription)"
         }
-    }
-}
-
-/// Lista de los objetos equipados del personaje para elegir uno con el que comparar.
-struct ElegirObjetoEquipado: View {
-    @EnvironmentObject var datos: Datos
-    @Environment(\.dismiss) private var cerrar
-    let alElegir: (Ranura, Objeto) -> Void
-
-    private var ranuras: [Ranura] {
-        Ranura.allCases.filter { datos.equipo[$0] != nil }
-    }
-
-    var body: some View {
-        List {
-            if ranuras.isEmpty {
-                Section {
-                    Text("No tienes objetos equipados guardados. Ve a «Mis datos → Equipo», añade una pieza con foto o a mano y vuelve aquí.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }.listRowBackground(Color.clear)
-            } else {
-                Section {
-                    ForEach(ranuras, id: \.self) { r in
-                        if let o = datos.equipo[r] {
-                            Button {
-                                alElegir(r, o)
-                                cerrar()
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Baldosa(icono: r.icono, rareza: o.rareza,
-                                            url: datos.iconoConocido(o, ranura: r),
-                                            silueta: r.silueta, engarces: o.engarces)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(o.nombre).font(.subheadline.bold())
-                                            .foregroundStyle(o.rareza.color).lineLimit(2)
-                                        Text("\(r.rawValue) · \(o.poder) de poder").font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.caption.bold())
-                                        .foregroundStyle(Color.oroD4)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                } header: {
-                    Text("Toca el objeto equipado que quieres usar como referencia")
-                } footer: {
-                    Text("Después harás la foto del objeto nuevo y se comparará contra el que elijas aquí.")
-                }.listRowBackground(Color.clear)
-            }
-        }
-        .fondoD4()
-        .navigationTitle("Elegir objeto equipado")
     }
 }
 
