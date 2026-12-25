@@ -241,7 +241,7 @@ extension Datos {
         x.multiplicadores += e.mult
         if e.factorCritico != 1 { x.mCrit = (e.factorCritico - 1) * 100 }
         if let h = CatalogoHabilidades.buscar(x.habilidad.nombre) {
-            let r = rangoTotal(h)
+            let r = rangoTotal(h, equipo: eq)
             if r > 0 { x.habilidad.rango = r }
         }
         return x

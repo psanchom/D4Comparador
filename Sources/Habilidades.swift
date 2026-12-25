@@ -325,7 +325,13 @@ enum RangosEquipo {
     }
 
     static func de(_ o: Objeto, _ h: HabilidadInfo) -> Int {
-        let t = Lector.normaliza(o.texto)
+        var n = de(texto: o.texto, h)
+        if n == 0, h.nombre == "Torbellino" { n = Int(o.stats[.torbellino] ?? 0) }
+        return n
+    }
+
+    static func de(texto: String, _ h: HabilidadInfo) -> Int {
+        let t = Lector.normaliza(texto)
         var n = 0
         let nombre = NSRegularExpression.escapedPattern(for: Lector.normaliza(h.nombre))
         let propia = #"([0-9]+)\s*(?:rangos?\s*)?(?:de|a|en)\s+(?:la\s+habilidad\s+)?"# + nombre + #"(?![a-z])"#
@@ -336,7 +342,11 @@ enum RangosEquipo {
             let concreta = raices.values.contains { resto.contains($0) }
             if !concreta || resto.contains(raices[h.categoria] ?? "§") { n += Int(g[0]) ?? 0 }
         }
-        if n == 0, h.nombre == "Torbellino" { n = Int(o.stats[.torbellino] ?? 0) }
+        // «+2 a las habilidades principales» (sin la palabra «todas»).
+        if let raiz = raices[h.categoria] {
+            let grupo = #"\+\s*([0-9]+)\s*(?:rangos?\s*)?(?:de|a)\s+(?:las\s+)?habilidades\s+(?:de\s+)?"# + raiz
+            for g in coincidencias(grupo, en: t) { n += Int(g[0]) ?? 0 }
+        }
         return n
     }
 }
@@ -346,11 +356,13 @@ extension Datos {
         dano.misHabilidades?[h.nombre] ?? EstadoHabilidad()
     }
 
-    func rangosEquipo(_ h: HabilidadInfo) -> Int {
-        equipo.values.reduce(0) { $0 + RangosEquipo.de($1, h) }
+    func rangosEquipo(_ h: HabilidadInfo, equipo otro: [Ranura: Objeto]? = nil) -> Int {
+        fuentesRango(h, equipo: otro).reduce(0) { $0 + $1.rangos }
     }
 
-    func rangoTotal(_ h: HabilidadInfo) -> Int { estadoHabilidad(h).puntos + rangosEquipo(h) }
+    func rangoTotal(_ h: HabilidadInfo, equipo otro: [Ranura: Objeto]? = nil) -> Int {
+        estadoHabilidad(h).puntos + rangosEquipo(h, equipo: otro)
+    }
 
     /// Cambia lo guardado de una habilidad (puntos, uso o elección del árbol) y lo persiste.
     func modificarHabilidad(_ h: HabilidadInfo, _ cambio: (inout EstadoHabilidad) -> Void) {
@@ -430,7 +442,7 @@ struct HabilidadesVista: View {
                 TextField("0", value: e.puntos, format: .number)
                     .keyboardType(.numberPad).multilineTextAlignment(.trailing)
             }
-            LabeledContent("Del equipo", value: "+\(eq)")
+            LabeledContent("Equipo y dijes", value: "+\(eq)")
             LabeledContent("Total", value: "\(e.wrappedValue.puntos + eq)")
             if e.wrappedValue.usa {
                 Button("Calcular el daño con esta") {

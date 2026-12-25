@@ -144,7 +144,10 @@ extension Datos {
     func completarDano(_ original: DatosDano, conEquipo eq: [Ranura: Objeto]? = nil) -> DatosDano {
         guard original.usaAutomaticos else { return original }
         var d = original
+        // % escrito a mano para esta misma habilidad (0 si se ha deducido).
+        let escrito = d.habilidad.porcentaje
         d.habilidad = DanoAutomatico.habilidadEfectiva(d, clase: clase)
+        aplicarRango(&d.habilidad, escrito: escrito, conEquipo: eq)
         let auto = valoresDeducidos(equipo: eq, habilidad: d.habilidad)
         for (c, valor) in auto where valor != 0 {
             let actual = d.valores[c] ?? 0

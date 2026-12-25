@@ -105,6 +105,15 @@ struct DanoVista: View {
                         .font(.footnote)
                 }
             }
+            if let info = CatalogoHabilidades.buscar(h.nombre), datos.rangoTotal(info) > 0 {
+                let usada = datos.completarDano(datos.dano).habilidad
+                LabeledContent("Rango de \(h.nombre)", value: "\(datos.rangoTotal(info)) · \(formato(usada.porcentaje)) %")
+                    .font(.footnote)
+                Text("Puntos: \(datos.estadoHabilidad(info).puntos)").font(.footnote).foregroundStyle(.secondary)
+                ForEach(Array(datos.fuentesRango(info).enumerated()), id: \.offset) { _, f in
+                    Text("\(f.nombre): +\(f.rangos)").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
             if cambioHabilidad {
                 Text("Habilidad usada para el cálculo: «\(h.nombre)» · \(formato(h.porcentaje)) %")
                     .font(.footnote).foregroundStyle(.orange)

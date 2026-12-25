@@ -323,7 +323,7 @@ private struct EtiquetaRangoArbol: View {
 
     var body: some View {
         let maximo = rango >= 15
-        Text("\(rango)/15")
+        Text(rango > 15 ? "\(rango)" : "\(rango)/15")
             .font(.system(size: activo ? 15 : 13, weight: activo ? .bold : .semibold, design: .serif))
             .tracking(0.45)
             .foregroundStyle(activo ? (maximo ? Color(arbolHex: 0xffd77a) : Color(arbolHex: 0xf1d391))
@@ -1035,10 +1035,10 @@ private struct FichaArbolVista: View {
                     .accessibilityLabel("Poner un punto")
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Del equipo +\(eq)")
+                    Text("Equipo y dijes +\(eq)")
                         .font(.system(size: 11.5))
                         .foregroundStyle(Color(arbolHex: 0xb6a688))
-                    Text("Total \(rango)/15")
+                    Text("Total \(estado.puntos + eq)")
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(activo ? Color(arbolHex: 0xffe2a6) : Color(arbolHex: 0xa3937b))
                 }
@@ -1474,7 +1474,7 @@ struct ArbolHabilidadesVista: View {
             let e = datos.estadoHabilidad(cl.info)
             let total = e.puntos + datos.rangosEquipo(cl.info)
             return EstadoPintado(activo: total > 0,
-                                 rango: min(15, max(0, total)),
+                                 rango: max(0, total),
                                  variante: min(max(e.variante, 0), max(cl.nVariantes - 1, 0)),
                                  modA: min(max(e.modA, 0), max(cl.nA - 1, 0)),
                                  modB: min(max(e.modB, 0), max(cl.nB - 1, 0)),

@@ -252,6 +252,15 @@ enum Dano {
         }
         let pa = viejo?.multPoder ?? 0, pb = nuevo.multPoder ?? 0
         if pa != pb { factor *= (1 + pb / 100) / (1 + pa / 100) }
+        // Rangos que se ganan o se pierden al cambiar la pieza.
+        if d.habilidad.rango > 0, let h = CatalogoHabilidades.buscar(d.habilidad.nombre) {
+            let r = d.habilidad.rango
+            let nuevoRango = max(1, r - (viejo.map { RangosEquipo.de($0, h) } ?? 0) + RangosEquipo.de(nuevo, h))
+            if nuevoRango != r {
+                factor *= EscaladoRango.multiplicador(nuevoRango) / EscaladoRango.multiplicador(r)
+                notas.append("\(h.nombre): rango \(r) → \(nuevoRango)")
+            }
+        }
         if let a = viejo?.dps, let b = nuevo.dps, a > 0 {
             x.valores[x.habilidad.arma, default: 0] *= b / a
             notas.append("Arma: \(formato(a)) → \(formato(b)) de DPS")
