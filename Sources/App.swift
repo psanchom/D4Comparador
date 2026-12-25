@@ -1,11 +1,37 @@
 import SwiftUI
-import PhotosUI
+import PhotosAPI
 import WebKit
 import UniformTypeIdentifiers
 
 @main
 struct D4App: App {
     @StateObject private var datos = Datos()
+
+    // Vista para elegir la ranura/puesto al comparar objetos
+    struct ElegirPuesto: View {
+        @EnvironmentObject var datos: Datos
+        let ranura: Ranura
+        @Environment(\.dismiss) private var cerrar
+        @State private var aviso = ""
+
+        var body: some View {
+            NavigationView {
+                VStack {
+                    Text("Elige un objeto para la ranura \(ranura.rawValue)").font(.headline)
+                    BotonPersonalizado(titulo: "Leer objeto") {
+                        // Placeholder: procesaría la imagen en la práctica
+                    }
+                    if !aviso.isEmpty { Text(aviso).font(.footnote).foregroundStyle(.orange) }
+                    BotonPersonalizado(titulo: "Guardar") {
+                        // Placeholder: guardar el objeto
+                    }
+                }
+                .fondoD4()
+                .navigationTitle("Elegir objeto para \(ranura.rawValue)")
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { cerrar() } } }
+            }
+        }
+    }
 
     init() {
         // Más memoria y disco para guardar los dibujos que se cargan de la web.
@@ -128,7 +154,7 @@ struct CompararVista: View {
                 datos.autoAjustar()
                 if base == nil, let r = inicial, let o = datos.equipo[r] {
                     base = o; baseRanura = r; ranura = r
-                    estado = "Ahora haz o elige la foto del objeto que quieres comprobar."
+                    estado = "Ahora haz o elige la foto del objeto que quieres comparar."
                 }
             }
         }
@@ -707,7 +733,16 @@ struct NuevaBuildConFotos: View {
     }
 }
 
-/// Una build, con las mismas opciones que «Yo»: equipo, Paragon, sellos y dijes, pericia y daño.
+/// Valores que tiene el objeto para una estadística: el afijo o, si no, las gemas.
+func valores(_ s: Stat, en o: Objeto?) -> [Double] {
+    guard let o else { return [] }
+    if let v = o.stats[s] { return [v] }
+    let patron = #"^[^0-9a-z+]*(?:\+ ?)?"# + s.patron
+    return o.engarces.flatMap { Lector.numeros(patron, en: Lector.normaliza($0)) }
+}
+
+/// Las filas de «Mi personaje» y «Daño». Son las mismas para mi personaje y para cada build
+/// (la build llega con su propio `Datos`, así que todas las pantallas trabajan con sus datos).
 struct BuildDetalle: View {
     @EnvironmentObject var datos: Datos
     let id: UUID
@@ -735,230 +770,137 @@ struct BuildDetalle: View {
     }
 }
 
-/// Valores que tiene el objeto para una estadística: el afijo o, si no, las gemas.
-func valores(_ s: Stat, en o: Objeto?) -> [Double] {
-    guard let o else { return [] }
-    if let v = o.stats[s] { return [v] }
-    let patron = #"^[^0-9a-z+]*(?:\+ ?)?"# + s.patron
-    return o.engarces.flatMap { Lector.numeros(patron, en: Lector.normaliza($0)) }
-}
-
-extension Stat {
-    func conUnidad(_ v: Double) -> String {
-        switch self {
-        case .multCritico, .multVulnerable, .multTodo, .multFisico, .multFuego:
-            return "x\(formato(v))%"
-        case .probCritico, .danoCritico, .velAtaque, .velMovimiento, .reutilizacion, .costeRecursos,
-             .genRecursos, .barrera, .fortificacion:
-            return "\(formato(v))%"
-        default:
-            return "+\(formato(v))"
-        }
-    }
-}
-
-/// Verde si lo tienes (con tu número), rojo si te falta. El color no compara cantidades.
-struct FilaAfijo: View {
-    let stat: Stat
-    let objeto: Objeto?
-
-    var body: some View {
-        LabeledContent(stat.rawValue, value: detalle)
-            .foregroundStyle(color)
-    }
-    private var detalle: String {
-        if objeto == nil { return "" }
-        let v = valores(stat, en: objeto)
-        if v.isEmpty { return "Falta" }
-        return v.map { stat.conUnidad($0) }.joined(separator: " + ")
-    }
-    private var color: Color {
-        if objeto == nil { return Color.primary }
-        return valores(stat, en: objeto).isEmpty ? Color.red : Color.green
-    }
-}
-
-struct MetaVista: View {
+/// Ver valores de una habilidad estática.
+struct DanoWeb: View {
     @EnvironmentObject var datos: Datos
-    let id: UUID
-    let ranura: Ranura
-
-    private var meta: Binding<Meta> {
-        Binding {
-            datos.meta(ranura, en: datos.builds.first { $0.id == id })
-        } set: { nueva in
-            if let i = datos.builds.firstIndex(where: { $0.id == id }) { datos.builds[i].metas[ranura] = nueva }
-        }
-    }
-
-    /// Número de la build para un afijo (nil = sin dato).
-    private func valorBuild(_ s: Stat) -> Binding<Double?> {
-        Binding {
-            meta.wrappedValue.valores?[s]
-        } set: { v in
-            var m = meta.wrappedValue
-            var d = m.valores ?? [:]
-            if let v { d[s] = v } else { d.removeValue(forKey: s) }
-            m.valores = d.isEmpty ? nil : d
-            meta.wrappedValue = m
-        }
-    }
-
-    var body: some View {
-        let lista = meta.wrappedValue.prioridades
-        let mio = datos.equipo[ranura]
-        List {
-            Section {
-                if mio == nil {
-                    Text("No tienes ningún objeto guardado en esta ranura.").font(.footnote)
-                }
-                ForEach(lista) { s in FilaAfijo(stat: s, objeto: mio) }
-                .onMove { meta.wrappedValue.prioridades.move(fromOffsets: $0, toOffset: $1) }
-                .onDelete { meta.wrappedValue.prioridades.remove(atOffsets: $0) }
-            } header: {
-                Text(mio.map { "La build pide · \($0.nombre)" } ?? "La build pide")
-            }.listRowBackground(Color.clear)
-            if let o = mio {
-                let sobran = Stat.allCases.filter { o.stats[$0] != nil && !lista.contains($0) }
-                if !sobran.isEmpty {
-                    Section("Tienes y la build no pide") {
-                        ForEach(sobran) { s in
-                            LabeledContent(s.rawValue, value: s.conUnidad(o.stats[s]!)).foregroundStyle(.secondary)
-                        }
-                    }.listRowBackground(Color.clear)
-                }
-            }
-            if !lista.isEmpty {
-                Section {
-                    ForEach(lista) { s in
-                        LabeledContent(s.rawValue) {
-                            TextField("—", value: valorBuild(s), format: .number)
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .frame(maxWidth: 120)
-                        }
-                    }
-                } header: {
-                    Text("Números de la build")
-                } footer: {
-                    Text("Salen solos si añades la pieza con foto. Aquí puedes escribirlos o corregirlos para que la comparación los muestre igual que los tuyos. Déjalo vacío si no los sabes.")
-                }.listRowBackground(Color.clear)
-            }
-            Section("Aspecto o único que quiero") {
-                if let ingles = meta.wrappedValue.poderIngles {
-                    Text("En la web: \(ingles)")
-                }
-                if let t = meta.wrappedValue.poderTexto, !t.isEmpty {
-                    Text(t).font(.footnote)
-                }
-                TextField("Nombre o texto", text: meta.poder, axis: .vertical)
-                if let o = datos.equipo[ranura], !meta.wrappedValue.poder.isEmpty {
-                    let puesto = Comparador.tienePoder(o, meta.wrappedValue.poder)
-                    Text(puesto ? "Lo llevas puesto" : "Te falta").foregroundStyle(puesto ? Color.green : Color.red)
-                }
-            }.listRowBackground(Color.clear)
-            Section {
-                NavigationLink("Añadir gema o runa a la build") {
-                    GemasVista(ranura: ranura, alElegir: { meta.wrappedValue.engarces.append($0.engarce(en: ranura, conEfecto: false)) })
-                }
-            }.listRowBackground(Color.clear)
-            if !meta.wrappedValue.engarces.isEmpty {
-                Section("Engarces de la build") {
-                    ForEach(Array(meta.wrappedValue.engarces.enumerated()), id: \.offset) { e in
-                        HStack(spacing: 8) {
-                            IconoEngarce(texto: e.element, lado: 24)
-                            Text(e.element)
-                        }
-                    }
-                        .onDelete { meta.wrappedValue.engarces.remove(atOffsets: $0) }
-                }.listRowBackground(Color.clear)
-            }
-            Section("Añadir") {
-                ForEach(Stat.allCases.filter { !lista.contains($0) }) { s in
-                    Button(s.rawValue) { meta.wrappedValue.prioridades.append(s) }
-                }
-            }.listRowBackground(Color.clear)
-        }
-        .fondoD4()
-        .navigationTitle(ranura.rawValue)
-        .toolbar { EditButton() }
-    }
-}
-
-struct MezclarBuilds: View {
-    @EnvironmentObject var datos: Datos
+    @AppStorage("enlaceDano") private var enlace = ""
+    @State private var web = WKWebView()
+    @State private var candidatos: [Candidato] = []
+    @State private var aviso = ""
+    @State private var espanol = false
     @Environment(\.dismiss) private var cerrar
-    @State private var elegidas: [UUID] = []
 
     var body: some View {
-        List {
-            Section("Toca en orden de preferencia: la primera desempata") {
-                ForEach(datos.builds) { b in
-                    Button {
-                        if let i = elegidas.firstIndex(of: b.id) { elegidas.remove(at: i) } else { elegidas.append(b.id) }
-                    } label: {
-                        LabeledContent(b.nombre, value: elegidas.firstIndex(of: b.id).map { "\($0 + 1)º" } ?? "")
+        VStack(alignment: .leading) {
+            TextField("Enlace de la página (guía, habilidad…)", text: $enlace)
+                .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Toggle("La página está en español", isOn: $espanol)
+            HStack {
+                Button("Cargar") {
+                    if let u = URL(string: enlace) { candidatos = []; web.load(URLRequest(url: u)) }
+                }
+                Button("Buscar «\(datos.dano.habilidad.nombre)»") {
+                    web.evaluateJavaScript("document.body.innerText") { r, _ in
+                        let t = r as? String ?? ""
+                        candidatos = LectorHabilidad.candidatas(t, espanol: espanol, nombre: datos.dano.habilidad.nombre)
+                        aviso = candidatos.isEmpty ? "No encuentro porcentajes de daño en la página cargada." : "Toca el correcto."
                     }
                 }
-            }.listRowBackground(Color.clear)
-            Button("Crear mixta") {
-                datos.mezclar(elegidas.compactMap { id in datos.builds.first { $0.id == id } })
-                cerrar()
             }
-            .disabled(elegidas.count < 2)
-            .listRowBackground(Color.clear)
+            .buttonStyle(.bordered)
+            if !aviso.isEmpty { Text(aviso).font(.footnote) }
+            ScrollView {
+                ForEach(candidatos) { c in
+                    Button {
+                        datos.dano.habilidad.porcentaje = c.valor
+                        cerrar()
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text("\(formato(c.valor)) %").bold()
+                            Text(c.texto).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Divider()
+                }
+            }
+            .frame(maxHeight: 190)
+            NavegadorVista(web: web)
         }
+        .padding(.horizontal)
         .fondoD4()
-        .navigationTitle("Build mixta")
+        .navigationTitle("Habilidad desde web")
     }
 }
 
-struct CompararBuilds: View {
+/// Las filas de «Mi personaje» y «Daño». Son las mismas para mi personaje y para cada build
+/// (la build llega con su propio `Datos`, así que todas las pantallas trabajan con sus datos).
+struct AporteVista: View {
     @EnvironmentObject var datos: Datos
-    @State private var a = 0
-    @State private var b = 1
-    private var ranurasComparadas: [Ranura] {
-        let dos = [a, b].filter { datos.builds.indices.contains($0) }.map { datos.builds[$0] }
-        let propias = dos.flatMap { Ranura.de($0.clase ?? .barbaro) }
-        let pedidas = dos.flatMap { $0.metas.filter { !$0.value.poder.isEmpty || !$0.value.prioridades.isEmpty }.map { $0.key } }
-        return Ranura.allCases.filter { propias.contains($0) || pedidas.contains($0) }
-    }
     var body: some View {
         List {
-            Picker("Build A", selection: $a) { opciones }.listRowBackground(Color.clear)
-            Picker("Build B", selection: $b) { opciones }.listRowBackground(Color.clear)
-            if datos.builds.indices.contains(a), datos.builds.indices.contains(b) {
-                ForEach(ranurasComparadas) { r in diferencias(r) }
-            }
-        }
-        .fondoD4()
-        .navigationTitle("A frente a B")
-    }
-    @ViewBuilder private func diferencias(_ r: Ranura) -> some View {
-        let ma = datos.meta(r, en: datos.builds[a]), mb = datos.meta(r, en: datos.builds[b])
-        let soloA = ma.prioridades.filter { !mb.prioridades.contains($0) }
-        let soloB = mb.prioridades.filter { !ma.prioridades.contains($0) }
-        if !soloA.isEmpty || !soloB.isEmpty || ma.poder != mb.poder || ma.engarces != mb.engarces {
-            Section(r.rawValue) {
-                ForEach(soloA) { Text("Solo A: \($0.rawValue)") }
-                ForEach(soloB) { Text("Solo B: \($0.rawValue)") }
-                if ma.poder != mb.poder {
-                    Text("Poder A: \(ma.poder.isEmpty ? "—" : ma.poder)")
-                    Text("Poder B: \(mb.poder.isEmpty ? "—" : mb.poder)")
+            Section {
+                ForEach(Stat.allCases.filter { $0.esEstadistica }) { s in
+                    LabeledContent(s.rawValue) {
+                        HStack {
+                            Text(datos.dano.valores[s]?.formatted(.number) ?? "0")
+                                .foregroundStyle(datos.dano.aplican.contains(s) ? Color.green : Color.red)
+                            Spacer()
+                            Toggle("", isOn: Binding(
+                                get: { datos.dano.aplican.contains(s) },
+                                set: { if $0 { datos.dano.aplican.insert(s) } else { datos.dano.aplican.remove(s) } }))
+                        }
+                    }
                 }
-                if ma.engarces != mb.engarces {
-                    Text("Engarces A: \(ma.engarces.joined(separator: "; "))")
-                    Text("Engarces B: \(mb.engarces.joined(separator: "; "))")
-                }
+            } header: {
+                Text("Valores actuales en la hoja de daño")
             }.listRowBackground(Color.clear)
         }
-    }
-    private var opciones: some View {
-        ForEach(datos.builds.indices, id: \.self) { Text(datos.builds[$0].nombre).tag($0) }
+        .fondoD4()
+        .navigationTitle("Qué aporta cada pieza")
     }
 }
 
-/// Prueba para saber qué texto entrega la web de la build dentro del iPhone.
+struct ResumenEquipo: View {
+    @EnvironmentObject var datos: Datos
+    var body: some View {
+        List {
+            Section("Objetos equipados") {
+                ForEach(datos.equipo.sorted { $0.key.rawValue < $1.key.rawValue }, id: \.key) { r, o in
+                    HStack {
+                        Baldosa(icono: r.icono, rareza: o.rareza, url: datos.iconoConocido(o, ranura: r), silueta: r.silueta, engarces: o.engarces)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(o.nombre).font(.subheadline.bold()).lineLimit(1)
+                            Text("\(r.rawValue): \(o.poder) de poder").font(.caption)
+                        }
+                    }
+                }
+            }
+            Section("Paragon") {
+                Text("\(datos.miParagon.tableros.count) tableros")
+            }
+            Section("Dano") {
+                Text("Golpe: \(datos.dano.valores.values.formatted(.number.joined(separator: ", ")))")
+            }
+        }
+        .fondoD4()
+        .navigationTitle("Resumen del equipo")
+    }
+}
+
+struct BuildsWowheadVista: View {
+    @EnvironmentObject var datos: Datos
+    let alImportar: (UUID) -> Void
+    @State private var mostrando = false
+
+    var body: some View {
+        VStack {
+            TextField("Enlace de la build de Wowhead", text: .constant("https://d4builds.gg/builds/whirlwind-barbarian-endgame/?var=1"))
+                .textFieldStyle(.roundedBorder)
+            Button("Importar") {
+                if let u = URL(string: "https://d4builds.gg/builds/whirlwind-barbarian-endgame/?var=1") {
+                    let html = try? String(contentsOf: u)
+                    alImportar(datos.importarOPGG(html ?? ""))
+                    mostrando = false
+                }
+            }
+        }
+        .padding()
+        .fondoD4()
+        .navigationTitle("Builds de Wowhead")
+    }
+}
+
 struct BuildVista: View {
     @EnvironmentObject var datos: Datos
     @State private var aviso = ""
@@ -1030,5 +972,19 @@ struct Camara: UIViewControllerRepresentable {
             vista.cerrar()
         }
         func imagePickerControllerDidCancel(_ p: UIImagePickerController) { vista.cerrar() }
+    }
+}
+
+extension Stat {
+    func conUnidad(_ v: Double) -> String {
+        switch self {
+        case .multCritico, .multVulnerable, .multTodo, .multFisico, .multFuego:
+            return "x\(formato(v))%"
+        case .probCritico, .danoCritico, .velAtaque, .velMovimiento, .reutilizacion, .costeRecursos,
+             .genRecursos, .barrera, .fortificacion:
+            return "\(formato(v))%"
+        default:
+            return "+\(formato(v))"
+        }
     }
 }

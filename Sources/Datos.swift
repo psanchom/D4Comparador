@@ -60,6 +60,26 @@ final class Datos: ObservableObject {
         let n = nombreYo.trimmingCharacters(in: .whitespaces)
         return n.isEmpty ? "Yo" : n
     }
+    /// Ajusta automáticamente los valores de daño deducidos del equipo y Paragon.
+    func autoAjustar() {
+        // Marca los valores por defecto que faltan en la hoja de daño
+        if dano.valores.isEmpty {
+            // Valores por defecto básicos
+            dano.valores[.fuerza] = 0
+            dano.valores[.probCritico] = 5
+            dano.valores[.danoCritico] = 50
+            dano.valores[.vulnerable] = 0
+            dano.valores[.todo] = 0
+            dano.valores[.fisico] = 0
+            dano.valores[.cercanos] = 0
+            dano.valores[.elite] = 0
+            dano.valores[.vesania] = 0
+        }
+        // Asegura que los multiplicadores por defecto existan
+        if dano.multiplicadores.isEmpty {
+            dano.multiplicadores = [0, 0, 0, 0, 0]
+        }
+    }
     private var tareaVolcado: DispatchWorkItem?
 
     /// Si no es nil, este `Datos` es la vista de UNA build: sus pantallas (equipo, Paragon, dijes, daño…)

@@ -167,6 +167,11 @@ struct DatosDano: Codable {
     var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
     var usaFormulaGuia: Bool { formulaGuia ?? true }
+    /// Indica si el cálculo usa valores automáticos deducidos del equipo/Paragon.
+    var usaAutomaticos: Bool {
+        // Usa automáticos si hay valores deducidos configurados o si la fórmula de la guía está activada
+        return formulaGuia != false || !valores.isEmpty
+    }
 }
 
 struct CambioDano {
