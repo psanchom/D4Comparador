@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct BotonPersonalizado: View {
-    let titulo: String
-    accion: () -> Void
+    var titulo: String
+    var accion: () -> Void
 
     var body: some View {
         Button(titulo, action: accion)
