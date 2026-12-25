@@ -47,11 +47,6 @@ struct EstadisticasVista: View {
         return s.campos + Self.ocasionales.filter { (datos.dano.valores[$0] ?? 0) != 0 }
     }
 
-    /// Vacío mientras no haya dato, para no confundirlo con un cero real.
-    private func valor(_ c: Campo) -> Binding<Double?> {
-        Binding(get: { datos.dano.valores[c] }, set: { datos.dano.valores[c] = $0 })
-    }
-
     private func nombre(_ c: Campo) -> String { c.rawValue.replacingOccurrences(of: " (%)", with: "") }
 
     private func esPorcentaje(_ c: Campo) -> Bool { c.rawValue.hasSuffix("(%)") }
@@ -69,24 +64,26 @@ struct EstadisticasVista: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    BotonesImagen { imgs in
-                        Task {
-                            estado = "Leyendo \(imgs.count) imagen(es)…"
-                            estado = await datos.leerHoja(imgs)
-                        }
-                    }
-                    if !estado.isEmpty { Text(estado).font(.footnote) }
-                } footer: {
-                    Text("Elige todas las capturas de la hoja a la vez. Puedes corregir cualquier número tocándolo.")
-                }.listRowBackground(Color.clear)
+                if datos.dano.valores.isEmpty {
+                    Section {
+                        Text("No hay datos de la hoja guardados.")
+                            .foregroundStyle(.secondary)
+                    } footer: {
+                        Text("Los datos se añaden con las fotos o a mano desde sus pantallas de carga.")
+                    }.listRowBackground(Color.clear)
+                }
                 ForEach(Self.secciones) { s in
                     Section(s.titulo) {
                         ForEach(campos(s)) { c in
                             LabeledContent(nombre(c)) {
                                 HStack(spacing: 4) {
-                                    TextField("—", value: valor(c), format: estilo(c))
-                                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    if let v = datos.dano.valores[c] {
+                                        Text(estilo(c).format(v))
+                                            .monospacedDigit()
+                                            .foregroundStyle(.primary)
+                                    } else {
+                                        Text("—").foregroundStyle(.secondary)
+                                    }
                                     if esPorcentaje(c) { Text("%").foregroundStyle(.secondary) }
                                 }
                             }

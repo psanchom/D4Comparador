@@ -19,7 +19,8 @@ struct D4App: App {
             ZStack {
             FondoD4()
             TabView {
-                PerfilesVista().tabItem { Label("Perfiles", systemImage: "person.2") }
+                PerfilesVista().tabItem { Label("Personajes", systemImage: "person.2") }
+                BuildsTabVista().tabItem { Label("Builds", systemImage: "list.bullet.rectangle") }
                 ComparaVista().tabItem { Label("Comparar", systemImage: "rectangle.split.3x1") }
                 CompararVista().tabItem { Label("Objeto", systemImage: "camera") }
                 ObjetosVista().tabItem { Label("Objetos", systemImage: "shield") }
@@ -34,6 +35,97 @@ struct D4App: App {
 }
 
 func formato(_ v: Double) -> String { v.formatted(.number.locale(Locale(identifier: "es_ES"))) }
+
+/// Pestaña general de builds: las guardadas por separado de las fuentes disponibles.
+struct BuildsTabVista: View {
+    @EnvironmentObject var datos: Datos
+    @State private var pagina = 0
+    @State private var destino: UUID?
+    @State private var nuevaConFotos = false
+    @State private var desdeEnlace = false
+    @State private var wowhead = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("Página", selection: $pagina) {
+                    Text("Mis builds").tag(0)
+                    Text("Wowhead").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal).padding(.vertical, 8)
+
+                if pagina == 0 {
+                    misBuilds
+                } else {
+                    BuildsWowheadVista { id in
+                        wowhead = false
+                        destino = id
+                    }
+                    .environmentObject(datos)
+                }
+            }
+            .fondoD4()
+            .navigationTitle("Builds")
+            .navigationDestination(item: $destino) { id in
+                BuildDetalle(id: id).environmentObject(datos)
+            }
+            .navigationDestination(isPresented: $nuevaConFotos) {
+                NuevaBuildConFotos { id in
+                    nuevaConFotos = false
+                    destino = id
+                }.environmentObject(datos)
+            }
+            .navigationDestination(isPresented: $desdeEnlace) {
+                BuildVista().environmentObject(datos)
+            }
+        }
+    }
+
+    private var misBuilds: some View {
+        List {
+            Section {
+                Button {
+                    destino = datos.crearBuildVacia()
+                } label: {
+                    Label("Crear build vacía", systemImage: "plus.circle")
+                }
+                Button { nuevaConFotos = true } label: {
+                    Label("Crear build con fotos", systemImage: "camera")
+                }
+                Button { desdeEnlace = true } label: {
+                    Label("Crear desde un enlace", systemImage: "link")
+                }
+            }.listRowBackground(Color.clear)
+
+            Section("Guardadas") {
+                if datos.builds.isEmpty {
+                    Text("No hay builds guardadas.").foregroundStyle(.secondary)
+                }
+                ForEach(datos.builds) { b in
+                    Button {
+                        destino = b.id
+                    } label: {
+                        Label(b.nombre, systemImage: "list.bullet.rectangle")
+                    }
+                }
+                .onDelete { datos.builds.remove(atOffsets: $0) }
+            }.listRowBackground(Color.clear)
+
+            if datos.builds.count >= 2 {
+                Section("Herramientas") {
+                    NavigationLink("Comparar dos builds") { CompararBuilds().environmentObject(datos) }
+                    NavigationLink("Crear build mixta") { MezclarBuilds().environmentObject(datos) }
+                }.listRowBackground(Color.clear)
+            }
+
+            Section("Datos") {
+                NavigationLink("Mis datos") { DatosVista().environmentObject(datos) }
+            }.listRowBackground(Color.clear)
+        }
+        .scrollContentBackground(.hidden)
+    }
+}
 
 struct CompararVista: View {
     @EnvironmentObject var datos: Datos
@@ -590,13 +682,10 @@ struct PerfilesVista: View {
     @EnvironmentObject var datos: Datos
     /// A dónde se navega desde esta pantalla: una build, un personaje o el formulario de personaje nuevo.
     private enum Destino: Hashable {
-        case build(UUID)
         case personaje
         case nuevoPersonaje
     }
     @State private var destino: Destino?
-    @State private var nuevaConFotos = false
-    @State private var verWowhead = false
     @State private var abiertas: Set<Clase> = []
 
     var body: some View {
@@ -648,29 +737,7 @@ struct PerfilesVista: View {
                     } header: { RotuloD4(texto: "Tus personajes") } footer: {
                         Text("Desliza un nombre hacia la izquierda para borrarlo. La app no crea personajes por su cuenta.")
                     }.listRowBackground(Color.clear)
-                Section {
-                    ForEach(datos.builds) { b in
-                        NavigationLink { BuildDetalle(id: b.id) } label: { Label(b.nombre, systemImage: "list.bullet.rectangle").centradoD4() }
-                            .listRowBackground(Color.clear)
-                    }
-                    .onDelete { datos.builds.remove(atOffsets: $0) }
-                } header: { RotuloD4(texto: "Builds") }.listRowBackground(Color.clear)
-                Section {
-                    // Vacía de verdad y abierta al crearla, para ver que no trae nada de lo que llevas puesto.
-                    Button { destino = .build(datos.crearBuildVacia()) } label: { Label("Crear perfil nuevo vacío", systemImage: "plus.circle").centradoD4() }
-                        .listRowBackground(Color.clear)
-                    Button { nuevaConFotos = true } label: { Label("Crear build con fotos", systemImage: "camera").centradoD4() }
-                        .listRowBackground(Color.clear)
-                    if datos.builds.count >= 2 {
-                        NavigationLink { CompararBuilds() } label: { Text("Comparar dos builds").centradoD4() }
-                            .listRowBackground(Color.clear)
-                        NavigationLink { MezclarBuilds() } label: { Text("Crear build mixta").centradoD4() }
-                            .listRowBackground(Color.clear)
-                    }
-                    Button { verWowhead = true } label: { Label("Builds de Wowhead", systemImage: "books.vertical").centradoD4() }
-                        .listRowBackground(Color.clear)
-                    NavigationLink { BuildVista() } label: { Text("Crear desde un enlace").centradoD4() }
-                        .listRowBackground(Color.clear)
+                Section("Herramientas") {
                     NavigationLink { GemasVista() } label: { Text("Gemas").centradoD4() }
                         .listRowBackground(Color.clear)
                     NavigationLink { RunasVista() } label: { Text("Runas").centradoD4() }
@@ -688,21 +755,8 @@ struct PerfilesVista: View {
             }
             .navigationDestination(item: $destino) { d in
                 switch d {
-                case .build(let id): BuildDetalle(id: id)
                 case .personaje: PerfilYo()
                 case .nuevoPersonaje: NuevoPersonaje()
-                }
-            }
-            .navigationDestination(isPresented: $verWowhead) {
-                BuildsWowheadVista { id in
-                    verWowhead = false
-                    DispatchQueue.main.async { destino = .build(id) }
-                }
-            }
-            .navigationDestination(isPresented: $nuevaConFotos) {
-                NuevaBuildConFotos { id in
-                    nuevaConFotos = false
-                    DispatchQueue.main.async { destino = .build(id) }
                 }
             }
         }
