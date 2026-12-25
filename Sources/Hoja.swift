@@ -164,7 +164,22 @@ struct PiezasVista: View {
     private func hueco(_ r: Ranura) -> some View {
         let o = datos.equipo[r]
         return Button { hoja = o == nil ? .anadir(r) : .editar(r) } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 3) {
+                if let o, !o.nombre.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text(o.nombre)
+                        .font(.caption2.bold())
+                        .foregroundStyle(o.rareza.color)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 76, height: 30, alignment: .bottom)
+                } else {
+                    Text(r.rawValue)
+                        .font(.caption2.bold())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 76, height: 30, alignment: .bottom)
+                }
                 Baldosa(icono: r.icono, rareza: o?.rareza, tam: 62,
                         url: o.flatMap { datos.iconoConocido($0, ranura: r) }, silueta: r.silueta,
                         engarces: o?.engarces ?? [])

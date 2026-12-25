@@ -23,8 +23,6 @@ struct D4App: App {
                 BuildsTabVista().tabItem { Label("Builds", systemImage: "list.bullet.rectangle") }
                 ComparaVista().tabItem { Label("Comparar", systemImage: "rectangle.split.3x1") }
                 CompararVista().tabItem { Label("Objeto", systemImage: "camera") }
-                ObjetosVista().tabItem { Label("Objetos", systemImage: "shield") }
-                EstadisticasVista().tabItem { Label("Estadísticas", systemImage: "chart.bar.xaxis") }
             }
             }
             .environmentObject(datos)
@@ -43,7 +41,6 @@ struct BuildsTabVista: View {
     @State private var destino: UUID?
     @State private var nuevaConFotos = false
     @State private var desdeEnlace = false
-    @State private var wowhead = false
 
     var body: some View {
         NavigationStack {
@@ -51,18 +48,26 @@ struct BuildsTabVista: View {
                 Picker("Página", selection: $pagina) {
                     Text("Mis builds").tag(0)
                     Text("Wowhead").tag(1)
+                    Text("D4Builds").tag(2)
+                    Text("Maxroll").tag(3)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal).padding(.vertical, 8)
 
-                if pagina == 0 {
+                switch pagina {
+                case 0:
                     misBuilds
-                } else {
+                case 1:
                     BuildsWowheadVista { id in
-                        wowhead = false
                         destino = id
                     }
                     .environmentObject(datos)
+                case 2:
+                    CatalogoWebVista(fuente: "D4Builds.gg")
+                        .environmentObject(datos)
+                default:
+                    CatalogoWebVista(fuente: "Maxroll.gg")
+                        .environmentObject(datos)
                 }
             }
             .fondoD4()
@@ -125,6 +130,110 @@ struct BuildsTabVista: View {
         }
         .scrollContentBackground(.hidden)
     }
+}
+
+/// Catálogo de builds externas por fuente: al tocar una abre su página/importador.
+struct CatalogoWebVista: View {
+    @EnvironmentObject var datos: Datos
+    let fuente: String
+    @State private var buscando = ""
+
+    private var lista: [(nombre: String, url: String)] {
+        let elementos = Self.catalogo.filter { $0.fuente == fuente }
+        let q = buscando.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        return elementos.filter {
+            q.isEmpty || $0.nombre.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(q)
+        }.map { ($0.nombre, $0.url) }
+    }
+
+    private struct Entrada: Identifiable {
+        let id: String
+        let fuente: String
+        let nombre: String
+        let url: String
+    }
+
+    private static let catalogo: [Entrada] = {
+        guard let u = Bundle.main.url(forResource: "builds_catalogo", withExtension: "json"),
+              let d = try? Data(contentsOf: u),
+              let doc = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let builds = doc["builds"] as? [[String: Any]] else { return [] }
+        return builds.compactMap { b in
+            guard let f = b["fuente"] as? String,
+                  let n = b["nombre"] as? String,
+                  let u = b["url"] as? String else { return nil }
+            return Entrada(id: u, fuente: f, nombre: n, url: u)
+        }
+    }()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if lista.isEmpty {
+                    Section {
+                        Text("No hay builds cargadas de esta fuente.").foregroundStyle(.secondary)
+                    }.listRowBackground(Color.clear)
+                } else {
+                    Section {
+                        ForEach(lista, id: \.url) { e in
+                            NavigationLink {
+                                BuildDesdeWeb(urlInicial: e.url).environmentObject(datos)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(e.nombre).lineLimit(2)
+                                    Text(e.url).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                            }
+                        }
+                    }.listRowBackground(Color.clear)
+                }
+            }
+            .searchable(text: $buscando, prompt: "Buscar build")
+            .fondoD4()
+            .navigationTitle(fuente)
+        }
+    }
+}
+
+/// Vista reutilizable para abrir una página externa concreta dentro de la app.
+struct BuildDesdeWeb: View {
+    @EnvironmentObject var datos: Datos
+    let urlInicial: String
+    @State private var aviso = ""
+    @State private var texto = ""
+    @State private var web: WKWebView
+
+    init(urlInicial: String) {
+        self.urlInicial = urlInicial
+        _web = State(initialValue: WKWebView())
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Button("Recargar") { if let u = URL(string: urlInicial) { web.load(URLRequest(url: u)) } }
+                Button("Crear build") {
+                    web.evaluateJavaScript("document.body.innerText") { r, _ in
+                        aviso = datos.importar(r as? String ?? "")
+                    }
+                }
+                if !texto.isEmpty { ShareLink("Compartir", item: texto) }
+            }
+            .buttonStyle(.bordered)
+            if !aviso.isEmpty { Text(aviso).font(.footnote).foregroundStyle(.secondary) }
+            NavegadorVista(web: web)
+        }
+        .padding(.horizontal)
+        .fondoD4()
+        .navigationTitle("Desde \(CatalogoWebVistaNombre(url: urlInicial))")
+        .onAppear { if let u = URL(string: urlInicial) { web.load(URLRequest(url: u)) } }
+    }
+}
+
+private func CatalogoWebVistaNombre(url: String) -> String {
+    if url.contains("d4builds.gg") { return "D4Builds" }
+    if url.contains("maxroll.gg") { return "Maxroll" }
+    return "web"
 }
 
 struct CompararVista: View {
@@ -637,7 +746,9 @@ struct FilasPerfil: View {
             }
         }.listRowBackground(Color.clear)
         Section(datos.perfilBuild == nil ? "Mi personaje" : "Personaje de la build") {
-            NavigationLink { EquipoVista().environmentObject(datos) } label: { Label("Equipo", systemImage: "shield") }
+            NavigationLink { ObjetosVista().environmentObject(datos) } label: { Label("Objetos", systemImage: "shield") }
+            NavigationLink { EstadisticasVista().environmentObject(datos) } label: { Label("Estadísticas", systemImage: "chart.bar.xaxis") }
+            NavigationLink { EquipoVista().environmentObject(datos) } label: { Label("Equipo (lista)", systemImage: "list.bullet") }
             NavigationLink { ParagonVista().environmentObject(datos) } label: { Label("Paragon", systemImage: "square.grid.3x3") }
             NavigationLink { DijesVista().environmentObject(datos) } label: { Label("Sellos y dijes", systemImage: "seal") }
             if datos.clase == .barbaro {
