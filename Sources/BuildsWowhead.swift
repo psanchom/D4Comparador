@@ -20,7 +20,7 @@ struct BuildWowhead: Decodable, Identifiable {
     }()
 
     /// Nombre con el que se guarda (la temporada evita confundir dos versiones de la misma build).
-    var titulo: String { nombre.contains("Season \(temporada)") ? nombre : "\(nombre) (T\(temporada))" }
+    var titulo: String { nombre.contains("Temporada \(temporada)") ? nombre : "\(nombre) (T\(temporada))" }
 
     func crear() -> Build {
         var m: [Ranura: Meta] = [:]
@@ -40,8 +40,12 @@ struct BuildsWowheadVista: View {
     @State private var buscar = ""
 
     private var lista: [BuildWowhead] {
-        BuildWowhead.todas.filter {
-            $0.clase == clase.rawValue && (buscar.isEmpty || $0.nombre.localizedCaseInsensitiveContains(buscar))
+        let q = buscar.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        return BuildWowhead.todas.filter {
+            guard $0.clase == clase.rawValue else { return false }
+            if q.isEmpty { return true }
+            let n = $0.nombre.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            return n.contains(q)
         }
     }
 
@@ -55,7 +59,7 @@ struct BuildsWowheadVista: View {
                     }
                 }
             } footer: {
-                Text("Al tocar una se guarda en tus builds. Los nombres de las builds vienen en inglés.")
+                Text("Al tocar una se guarda en tus builds.")
             }.listRowBackground(Color.clear)
             Section {
                 ForEach(lista) { w in
@@ -68,7 +72,7 @@ struct BuildsWowheadVista: View {
                 }
             }.listRowBackground(Color.clear)
         }
-        .searchable(text: $buscar, prompt: "Torbellino se escribe Whirlwind")
+        .searchable(text: $buscar, prompt: "Buscar por habilidad o nombre")
         .fondoD4()
         .navigationTitle("Builds de Wowhead")
     }
