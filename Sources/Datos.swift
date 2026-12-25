@@ -366,17 +366,46 @@ final class Datos: ObservableObject {
     }
 
     /// Importa el texto de una página de D4Builds (equipo y/o paragon) y lo guarda en la build del mismo nombre.
+    /// Para otras fuentes usa un importador específico si reconoce la estructura; nunca inventa datos.
     func importar(_ texto: String) -> String {
-        let equipo = Importador.crear(texto)
+        if let jsonD4 = Importador.crearD4BuildsNormalizado(texto) {
+            let nombre = jsonD4.nombre
+            let i = builds.firstIndex { $0.nombre == nombre }
+            var b = i.map { builds[$0] } ?? jsonD4
+            if let i { builds[i] = b } else { builds.append(b) }
+            activa = b.id
+            _ = traducirTodo()
+            return "\(i == nil ? "Creada" : "Actualizada"): \(nombre), con \(b.metas.count) piezas. Está en Builds."
+        }
+
+        let equipo = Importador.crear(texto) ?? Importador.crearMaxroll(texto)
         let paragon = Importador.paragon(texto)
         guard equipo != nil || paragon != nil else {
             return "No veo ni equipo ni paragon. Espera a que cargue del todo y repite."
         }
-        let nombre = equipo?.nombre ?? Importador.titulo(texto) ?? "Build de D4Builds"
+        let nombre: String
+        if let n = equipo?.nombre, !n.isEmpty, n != "Build de D4Builds", n != "Build de Maxroll" {
+            nombre = n
+        } else if texto.localizedCaseInsensitiveContains("Maxroll") {
+            nombre = Importador.titulo(texto) ?? "Build de Maxroll"
+        } else {
+            nombre = equipo?.nombre ?? Importador.titulo(texto) ?? "Build de D4Builds"
+        }
         let i = builds.firstIndex { $0.nombre == nombre }
         var b = i.map { builds[$0] } ?? Build(nombre: nombre)
         var partes: [String] = []
-        if let e = equipo { b.metas = e.metas; b.avisos = e.avisos; partes.append("equipo") }
+        if let e = equipo {
+            b.metas = e.metas
+            var avisos = e.avisos ?? []
+            let extras = Importador.extrasMaxroll(texto)
+            for clave in ["objetos", "afijos", "habilidades", "modificadores", "paragon", "glifos", "runas", "talismanes"] {
+                if let valores = extras[clave], !valores.isEmpty {
+                    avisos.append("\(clave.capitalized): " + valores.joined(separator: " · "))
+                }
+            }
+            b.avisos = avisos.isEmpty ? nil : avisos
+            partes.append("equipo")
+        }
         if let p = paragon { b.paragon = p; partes.append("paragon (\(p.tableros.count) tableros)") }
         if let i { builds[i] = b } else { builds.append(b) }
         activa = b.id

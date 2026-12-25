@@ -38,11 +38,25 @@ struct BuildsWowheadVista: View {
     let alElegir: (UUID) -> Void
     @State private var clase: Clase = .barbaro
     @State private var buscar = ""
+    @State private var soloFavoritas = false
+    @AppStorage("build_favoritas") private var favoritasJSON = "[]"
+
+    private var favoritas: Set<Int> {
+        let n = (try? JSONDecoder().decode([Int].self, from: Data(favoritasJSON.utf8))) ?? []
+        return Set(n)
+    }
+
+    private func cambiarFavorita(_ id: Int) {
+        var ids = favoritas
+        if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
+        favoritasJSON = String(data: (try? JSONEncoder().encode(ids.sorted())) ?? Data("[]".utf8), encoding: .utf8) ?? "[]"
+    }
 
     private var lista: [BuildWowhead] {
         let q = buscar.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         return BuildWowhead.todas.filter {
             guard $0.clase == clase.rawValue else { return false }
+            if soloFavoritas && !favoritas.contains($0.id) { return false }
             if q.isEmpty { return true }
             let n = $0.nombre.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
             return n.contains(q)
@@ -58,16 +72,29 @@ struct BuildsWowheadVista: View {
                         Text($0.nombre).tag($0)
                     }
                 }
+                Toggle("Solo favoritas", isOn: $soloFavoritas)
             } footer: {
                 Text("Al tocar una se guarda en tus builds.")
             }.listRowBackground(Color.clear)
             Section {
                 ForEach(lista) { w in
-                    Button { elegir(w) } label: {
-                        VStack(alignment: .leading) {
-                            Text(w.nombre)
-                            Text("Temporada \(w.temporada)").font(.caption).foregroundStyle(.secondary)
+                    HStack {
+                        Button { elegir(w) } label: {
+                            VStack(alignment: .leading) {
+                                Text(w.nombre)
+                                Text("Temporada \(w.temporada)").font(.caption).foregroundStyle(.secondary)
+                            }
                         }
+                        .buttonStyle(.plain)
+                        Spacer()
+                        Button {
+                            cambiarFavorita(w.id)
+                        } label: {
+                            Image(systemName: favoritas.contains(w.id) ? "star.fill" : "star")
+                                .foregroundStyle(.yellow)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(favoritas.contains(w.id) ? "Quitar de favoritas" : "Añadir a favoritas")
                     }
                 }
             }.listRowBackground(Color.clear)

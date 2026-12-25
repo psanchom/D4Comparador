@@ -137,9 +137,35 @@ struct CatalogoWebVista: View {
     @EnvironmentObject var datos: Datos
     let fuente: String
     @State private var buscando = ""
+    @State private var clase: Clase?
+    @State private var soloRob2628 = false
+    @State private var soloFavoritas = false
+    @AppStorage("builds_web_favoritas") private var favoritasJSON = "[]"
+
+    private var favoritas: Set<String> {
+        let v = (try? JSONDecoder().decode([String].self, from: Data(favoritasJSON.utf8))) ?? []
+        return Set(v)
+    }
+
+    private func cambiarFavorita(_ url: String) {
+        var ids = favoritas
+        if ids.contains(url) { ids.remove(url) } else { ids.insert(url) }
+        favoritasJSON = String(data: (try? JSONEncoder().encode(ids.sorted())) ?? Data("[]".utf8), encoding: .utf8) ?? "[]"
+    }
 
     private var lista: [(nombre: String, url: String)] {
-        let elementos = Self.catalogo.filter { $0.fuente == fuente }
+        let elementos = Self.catalogo.filter { entrada in
+            guard entrada.fuente == fuente else { return false }
+            if soloFavoritas && !favoritas.contains(entrada.url) { return false }
+            if soloRob2628 && entrada.autor != "Rob2628" { return false }
+            if let clase {
+                let nombre = entrada.nombre.lowercased()
+                let esNombre = nombre.contains(clase.rawValue.lowercased())
+                let esTraduccion = nombre.contains(clase.nombre.folding(options: .diacriticInsensitive, locale: .current).lowercased())
+                if !esNombre && !esTraduccion { return false }
+            }
+            return true
+        }
         let q = buscando.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         return elementos.filter {
             q.isEmpty || $0.nombre.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(q)
@@ -151,6 +177,7 @@ struct CatalogoWebVista: View {
         let fuente: String
         let nombre: String
         let url: String
+        let autor: String?
     }
 
     private static let catalogo: [Entrada] = {
@@ -162,13 +189,27 @@ struct CatalogoWebVista: View {
             guard let f = b["fuente"] as? String,
                   let n = b["nombre"] as? String,
                   let u = b["url"] as? String else { return nil }
-            return Entrada(id: u, fuente: f, nombre: n, url: u)
+            let autor = b["autor"] as? String
+            return Entrada(id: u, fuente: f, nombre: n, url: u, autor: autor)
         }
     }()
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Picker("Clase", selection: $clase) {
+                        Text("Todas").tag(Optional<Clase>.none)
+                        ForEach(Clase.allCases) { c in
+                            Text(c.nombre).tag(Optional(c))
+                        }
+                    }
+                    Toggle("Solo favoritas", isOn: $soloFavoritas)
+                    if fuente == "D4Builds.gg" {
+                        Toggle("Solo Rob2628", isOn: $soloRob2628)
+                    }
+                }.listRowBackground(Color.clear)
+
                 if lista.isEmpty {
                     Section {
                         Text("No hay builds cargadas de esta fuente.").foregroundStyle(.secondary)
@@ -176,13 +217,27 @@ struct CatalogoWebVista: View {
                 } else {
                     Section {
                         ForEach(lista, id: \.url) { e in
-                            NavigationLink {
-                                BuildDesdeWeb(urlInicial: e.url).environmentObject(datos)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(e.nombre).lineLimit(2)
-                                    Text(e.url).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            HStack(spacing: 8) {
+                                NavigationLink {
+                                    BuildDesdeWeb(urlInicial: e.url).environmentObject(datos)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(e.nombre).lineLimit(2)
+                                        if e.url.contains("rob2628") || (fuente == "D4Builds.gg" && soloRob2628) {
+                                            Text("Rob2628").font(.caption2).foregroundStyle(.yellow)
+                                        }
+                                        Text(e.url).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                                    }
                                 }
+                                Spacer()
+                                Button {
+                                    cambiarFavorita(e.url)
+                                } label: {
+                                    Image(systemName: favoritas.contains(e.url) ? "star.fill" : "star")
+                                        .foregroundStyle(.yellow)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(favoritas.contains(e.url) ? "Quitar de favoritas" : "Añadir a favoritas")
                             }
                         }
                     }.listRowBackground(Color.clear)
@@ -213,8 +268,19 @@ struct BuildDesdeWeb: View {
             HStack {
                 Button("Recargar") { if let u = URL(string: urlInicial) { web.load(URLRequest(url: u)) } }
                 Button("Crear build") {
-                    web.evaluateJavaScript("document.body.innerText") { r, _ in
-                        aviso = datos.importar(r as? String ?? "")
+                    web.evaluateJavaScript("document.documentElement.outerHTML") { h, _ in
+                        let html = h as? String ?? ""
+                        if ImportadorOPGG.esDeOPGG(html) {
+                            aviso = datos.importarOPGG(html)
+                            return
+                        }
+                        web.evaluateJavaScript("document.body.innerText") { r, _ in
+                            let texto = r as? String ?? ""
+                            let resultado = datos.importar(texto)
+                            aviso = texto.isEmpty
+                                ? "No se pudo leer el contenido de la página. Espera a que cargue del todo."
+                                : resultado
+                        }
                     }
                 }
                 if !texto.isEmpty { ShareLink("Compartir", item: texto) }
