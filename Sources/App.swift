@@ -1,5 +1,5 @@
 import SwiftUI
-import PhotosAPI
+import Photos
 import WebKit
 import UniformTypeIdentifiers
 
