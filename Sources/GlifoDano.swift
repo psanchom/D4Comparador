@@ -47,6 +47,7 @@ struct LineaGlifoDano: Identifiable {
     let texto: String
     let simbolo: String     // ✓ cuenta · ✗ no cuenta · ≡ ya va en tu hoja o no se calcula
     let motivo: String
+    var marca: String? = nil  // clave de Elecciones para la casilla «Se cumple» (si la línea la admite)
 }
 
 /// Lo que los glifos añaden al daño y NO sale en la hoja de estadísticas del juego.

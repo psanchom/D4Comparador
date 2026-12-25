@@ -156,6 +156,17 @@ extension Datos {
         return d
     }
 
+    /// Ajusta la hoja de daño guardada al abrir las pantallas de daño: quita una velocidad de arma imposible
+    /// (la sustituyen la del arma equipada o 1) y los ceros escritos, que cuentan como dato vacío para que
+    /// los puedan completar los datos automáticos. No rellena valores: de eso se encarga `completarDano` al calcular.
+    func autoAjustar() {
+        var v = dano.valores
+        if let x = v[.velArma], !Dano.velocidadValida(x) { v[.velArma] = nil }
+        let limpio = v.filter { $0.value != 0 }
+        guard limpio != dano.valores else { return }
+        dano.valores = limpio
+    }
+
     /// Valores que está usando el cálculo ahora mismo y que no están escritos en la hoja.
     func valoresAutomaticosUsados() -> [Campo: Double] {
         guard dano.usaAutomaticos else { return [:] }

@@ -72,18 +72,18 @@ enum Sprites {
         if let f = fallidos[nombre], Date().timeIntervalSince(f) < 300 { return }
         enCurso.insert(nombre)
         Task {
-            var imagen: UIImage?
-            var datos: Data?
+            let bajada: (imagen: UIImage, datos: Data)?
             if let (d, r) = try? await URLSession.shared.data(from: url),
                (r as? HTTPURLResponse)?.statusCode == 200, let i = UIImage(data: d) {
-                imagen = i
-                datos = d
+                bajada = (i, d)
+            } else {
+                bajada = nil
             }
             await MainActor.run {
                 enCurso.remove(nombre)
-                if let i = imagen, let d = datos {
-                    cache[nombre] = i
-                    if let u = carpetaCache?.appendingPathComponent(nombre + ".img") { try? d.write(to: u) }
+                if let x = bajada {
+                    cache[nombre] = x.imagen
+                    if let u = carpetaCache?.appendingPathComponent(nombre + ".img") { try? x.datos.write(to: u) }
                     estado.version += 1
                 } else {
                     fallidos[nombre] = Date()

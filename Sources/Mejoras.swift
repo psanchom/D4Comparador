@@ -173,7 +173,7 @@ struct AvisosDatosSeccion: View {
                 DisclosureGroup("⚠️ Revisa \(avisos.count) dato(s)") {
                     ForEach(avisos) { a in
                         NavigationLink {
-                            destino(a.destino)
+                            DestinoAvisoVista(destino: a.destino).environmentObject(datos)
                         } label: {
                             HStack(alignment: .top, spacing: 8) {
                                 Image(systemName: a.icono).foregroundStyle(.orange).font(.footnote)
@@ -185,9 +185,16 @@ struct AvisosDatosSeccion: View {
             }.listRowBackground(Color.clear)
         }
     }
+}
 
-    @ViewBuilder private func destino(_ d: Datos.DestinoAviso) -> some View {
-        switch d {
+/// Lleva al sitio donde se corrige un aviso: la hoja de daño (con el campo o la habilidad resaltados),
+/// el editor de un tablero o el de una pieza del equipo.
+struct DestinoAvisoVista: View {
+    @EnvironmentObject var datos: Datos
+    let destino: Datos.DestinoAviso
+
+    var body: some View {
+        switch destino {
         case .campo(let c):
             DanoVista(campoDestacado: c).environmentObject(datos)
         case .habilidad:
