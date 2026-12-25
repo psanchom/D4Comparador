@@ -22,8 +22,8 @@ struct D4App: App {
                 PerfilesVista().tabItem { Label("Perfiles", systemImage: "person.2") }
                 ComparaVista().tabItem { Label("Comparar", systemImage: "rectangle.split.3x1") }
                 CompararVista().tabItem { Label("Objeto", systemImage: "camera") }
-                HojaVista().tabItem { Label("Personaje", systemImage: "figure.stand") }
-                NavigationStack { DatosVista() }.tabItem { Label("Mis datos", systemImage: "externaldrive") }
+                ObjetosVista().tabItem { Label("Objetos", systemImage: "shield") }
+                EstadisticasVista().tabItem { Label("Estadísticas", systemImage: "chart.bar.xaxis") }
             }
             }
             .environmentObject(datos)
@@ -37,6 +37,7 @@ func formato(_ v: Double) -> String { v.formatted(.number.locale(Locale(identifi
 
 struct CompararVista: View {
     @EnvironmentObject var datos: Datos
+    @Environment(\.dismiss) private var cerrar
     @State private var cola: [UIImage] = []  // imágenes elegidas que faltan por leer
     @State private var objeto: Objeto? = nil
     @State private var ranura: Ranura = .yelmo
@@ -51,7 +52,12 @@ struct CompararVista: View {
 
     /// Ranura que viene ya elegida (al pulsar «Comparar» desde la pantalla de Equipo).
     private let inicial: Ranura?
-    init(inicial: Ranura? = nil) { self.inicial = inicial }
+    /// Si se abre como hoja desde la pantalla de Objetos, lleva botón para cerrarla.
+    private let comoHoja: Bool
+    init(inicial: Ranura? = nil, comoHoja: Bool = false) {
+        self.inicial = inicial
+        self.comoHoja = comoHoja
+    }
 
     var body: some View {
         NavigationStack {
@@ -124,6 +130,13 @@ struct CompararVista: View {
             }
             .fondoD4()
             .navigationTitle("Objeto")
+            .toolbar {
+                if comoHoja {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cerrar") { cerrar() }
+                    }
+                }
+            }
             .onAppear {
                 datos.autoAjustar()
                 if base == nil, let r = inicial, let o = datos.equipo[r] {
@@ -668,6 +681,11 @@ struct PerfilesVista: View {
             }
             .fondoD4()
             .navigationTitle("Perfiles")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { DatosVista() } label: { Label("Mis datos", systemImage: "externaldrive") }
+                }
+            }
             .navigationDestination(item: $destino) { d in
                 switch d {
                 case .build(let id): BuildDetalle(id: id)

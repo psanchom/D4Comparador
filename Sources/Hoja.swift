@@ -16,11 +16,10 @@ extension Datos {
     }
 }
 
-/// La hoja de estadísticas, con los mismos apartados y el mismo orden que en el juego.
-struct HojaVista: View {
+/// La hoja de estadísticas, con los mismos apartados, nombres y formato que en el juego.
+struct EstadisticasVista: View {
     @EnvironmentObject var datos: Datos
     @State private var estado = ""
-    @AppStorage("hoja_apartado") private var apartado = 0   // 0 = equipo, 1 = estadísticas
 
     private struct Apartado: Identifiable {
         let titulo: String
@@ -34,7 +33,7 @@ struct HojaVista: View {
         Apartado(titulo: "Ofensiva", campos: [.armaContundente, .armaDoble, .armaCortante, .velArma, .velAtaque, .probCritico, .danoCritico,
                       .vulnerable, .todo, .fisico, .danoFuego, .danoRayos, .danoFrio, .danoSagrado, .danoVeneno, .danoSombra,
                       .cercanos, .elite, .saludables, .heridos, .estadoSaludable, .fortificado, .vesania, .espinas]),
-        Apartado(titulo: "Defensiva", campos: [.vidaMaxima, .pociones, .curacionRecibida, .armadura, .bonusFortificacion, .bonusBarrera, .esquivar]),
+        Apartado(titulo: "Defensiva", campos: [.vidaMaxima, .pociones, .curacionRecibida, .bonusFortificacion, .bonusBarrera, .esquivar]),
         Apartado(titulo: "Utilidad", campos: [.furiaMaxima, .reduccionCosteFuria, .regeneracionFuria, .generacionFuria, .furiaAsesinato,
                       .velMovimiento, .reduccionReutilizacion, .golpeSuerte, .perdidaControl, .experiencia, .tamanoTolvanera]),
         Apartado(titulo: "JcJ", campos: [.reduccionDanoJcJ]),
@@ -55,27 +54,20 @@ struct HojaVista: View {
 
     private func nombre(_ c: Campo) -> String { c.rawValue.replacingOccurrences(of: " (%)", with: "") }
 
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                Picker("Apartado", selection: $apartado) {
-                    Text("Equipo").tag(0)
-                    Text("Estadísticas").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal).padding(.vertical, 8)
-                if apartado == 0 {
-                    PiezasVista()
-                } else {
-                    estadisticas
-                }
-            }
-            .fondoD4()
-            .navigationTitle("Personaje")
-        }
+    private func esPorcentaje(_ c: Campo) -> Bool { c.rawValue.hasSuffix("(%)") }
+
+    /// Formato español del juego: 2.902; en porcentajes, siempre un decimal (81,3 %; 7.625,0 %).
+    private func estilo(_ c: Campo) -> FloatingPointFormatStyle<Double> {
+        let base = FloatingPointFormatStyle<Double>.number
+            .locale(Locale(identifier: "es_ES"))
+            .grouping(.automatic)
+        return esPorcentaje(c)
+            ? base.precision(.fractionLength(1))
+            : base.precision(.fractionLength(0...2))
     }
 
-    private var estadisticas: some View {
+    var body: some View {
+        NavigationStack {
             List {
                 Section {
                     BotonesImagen { imgs in
@@ -92,10 +84,10 @@ struct HojaVista: View {
                     Section(s.titulo) {
                         ForEach(campos(s)) { c in
                             LabeledContent(nombre(c)) {
-                                HStack(spacing: 2) {
-                                    TextField("—", value: valor(c), format: .number)
+                                HStack(spacing: 4) {
+                                    TextField("—", value: valor(c), format: estilo(c))
                                         .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                                    if c.rawValue.hasSuffix("(%)") { Text("%").foregroundStyle(.secondary) }
+                                    if esPorcentaje(c) { Text("%").foregroundStyle(.secondary) }
                                 }
                             }
                         }
@@ -103,25 +95,78 @@ struct HojaVista: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .fondoD4()
+            .navigationTitle("Estadísticas")
+        }
+    }
+}
+
+/// La pantalla de objetos: el personaje en el centro (emblema de su clase) y cada pieza en su sitio.
+struct ObjetosVista: View {
+    @EnvironmentObject var datos: Datos
+    @State private var comparando = false
+
+    var body: some View {
+        NavigationStack {
+            PiezasVista()
+                .fondoD4()
+                .navigationTitle("Objetos")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { comparando = true } label: {
+                            Label("Añadir o comparar objeto", systemImage: "camera")
+                        }
+                    }
+                }
+                .sheet(isPresented: $comparando) {
+                    CompararVista(comoHoja: true).environmentObject(datos)
+                }
+        }
     }
 }
 
 /// El equipo puesto, colocado como en la pantalla de personaje del juego.
 struct PiezasVista: View {
     @EnvironmentObject var datos: Datos
-    @State private var abierta: Ranura?
+
+    private enum Hoja: Identifiable {
+        case editar(Ranura)
+        case anadir(Ranura)
+        var id: String {
+            switch self {
+            case .editar(let r): return "editar-\(r.rawValue)"
+            case .anadir(let r): return "anadir-\(r.rawValue)"
+            }
+        }
+    }
+    @State private var hoja: Hoja?
 
     private var propias: [Ranura] { Ranura.visibles(datos.clase, ocupadas: Array(datos.equipo.keys)) }
 
+    /// Izquierda: armadura de cuerpo y la primera arma a dos manos.
+    private var izquierda: [Ranura] {
+        [.yelmo, .peto, .guantes, .pantalones, .botas, .contundente2M].filter { propias.contains($0) }
+    }
+
+    /// Derecha: amuleto y los dos anillos.
+    private var derecha: [Ranura] {
+        [.amuleto, .anillo1, .anillo2].filter { propias.contains($0) }
+    }
+
+    /// Abajo: armas de una mano y la otra arma a dos manos (o el arma a distancia del Pícaro).
+    private var abajo: [Ranura] {
+        [.manoDerecha, .manoIzquierda, .cortante2M, .distancia].filter { propias.contains($0) }
+    }
+
     private func columna(_ rs: [Ranura]) -> some View {
         VStack(spacing: 10) {
-            ForEach(rs.filter { propias.contains($0) }) { hueco($0) }
+            ForEach(rs) { hueco($0) }
         }
     }
 
     private func hueco(_ r: Ranura) -> some View {
         let o = datos.equipo[r]
-        return Button { if o != nil { abierta = r } } label: {
+        return Button { hoja = o == nil ? .anadir(r) : .editar(r) } label: {
             VStack(spacing: 2) {
                 Baldosa(icono: r.icono, rareza: o?.rareza, tam: 62,
                         url: o.flatMap { datos.iconoConocido($0, ranura: r) }, silueta: r.silueta,
@@ -134,6 +179,7 @@ struct PiezasVista: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(o.map { "\(r.rawValue): \($0.nombre)" } ?? "\(r.rawValue): vacío")
+        .accessibilityHint(o == nil ? "Toca para añadir una pieza" : "Toca para ver, editar o comparar la pieza")
     }
 
     var body: some View {
@@ -141,7 +187,7 @@ struct PiezasVista: View {
             VStack(spacing: 12) {
                 Text(datos.miNombre).font(.headline)
                 HStack(alignment: .top) {
-                    columna([.yelmo, .peto, .guantes, .pantalones, .botas, .contundente2M])
+                    columna(izquierda)
                     Spacer(minLength: 0)
                     VStack(spacing: 16) {
                         EmblemaClase(clase: datos.clase, lado: 110)
@@ -154,18 +200,38 @@ struct PiezasVista: View {
                     }
                     .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
-                    columna([.amuleto, .anillo1, .anillo2, .distancia, .cortante2M])
+                    columna(derecha)
                 }
-                HStack(spacing: 10) {
-                    ForEach([Ranura.manoDerecha, .manoIzquierda].filter { propias.contains($0) }) { hueco($0) }
+                if !abajo.isEmpty {
+                    HStack(alignment: .top, spacing: 10) {
+                        ForEach(abajo) { hueco($0) }
+                    }
                 }
-                Text("Toca una pieza para verla, editarla o compararla. Las vacías se añaden desde la pestaña Objeto.")
+                Text("Toca una pieza para verla, editarla o compararla. Toca un hueco vacío para añadirlo.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .padding(.horizontal).padding(.bottom)
         }
-        .sheet(item: $abierta) { r in
-            PiezaHoja(ranura: r).environmentObject(datos)
+        .sheet(item: $hoja) { h in
+            switch h {
+            case .editar(let r): PiezaHoja(ranura: r).environmentObject(datos)
+            case .anadir(let r): PiezaNuevaHoja(ranura: r).environmentObject(datos)
+            }
+        }
+    }
+}
+
+/// Hoja para añadir una pieza a un hueco vacío, con la barra para cerrarla.
+private struct PiezaNuevaHoja: View {
+    @Environment(\.dismiss) private var cerrar
+    let ranura: Ranura
+
+    var body: some View {
+        NavigationStack {
+            AnadirEquipo(ranura: ranura)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { cerrar() } }
+                }
         }
     }
 }
