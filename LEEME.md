@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.70)
+# D4 Comparador (versión 0.72)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,13 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.72
+- Se calculan los bonos por umbral de los nodos raros del Bárbaro (Sources/UmbralesRaros.swift, archivo NUEVO). Se comparan con la Fuerza, Destreza, Inteligencia y Voluntad de la hoja de cada personaje o build; el requisito depende del hueco (2.º a 5.º). Cuentan en «Qué aporta cada pieza», en Comparar → Paragon y en los totales del tablero: ✓ cumplido, ✗ no llegas, ? falta el dato en la hoja.
+- Nodo legendario Quebrantahuesos: +80%[x] si la habilidad es una definitiva.
+
+## Novedades 0.71
+- Comparar → «Paragon»: el tablero y el glifo se colorean por separado (verde: misma posición · naranja: otra posición · rojo: no lo lleva). Fuera el dibujo del glifo y los puntos. Debajo sale todo lo que da cada tablero (atributos, daño, vida, armadura, resistencia, curación…).
 
 ## Novedades 0.70
 - Comparar → «Paragon»: verde = mismo tablero y glifo en la misma posición; naranja = los mismos en otra posición; rojo = diferente. Cada tablero muestra la misma cifra que «Qué aporta cada pieza» (lo que pierdes si lo quitas; hace falta la hoja de daño de ese personaje o build).

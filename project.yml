@@ -16,7 +16,7 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: D4 Comparador
-        CFBundleShortVersionString: "0.70"
+        CFBundleShortVersionString: "0.72"
         CFBundleVersion: "1"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
