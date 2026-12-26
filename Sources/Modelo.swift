@@ -361,6 +361,7 @@ extension Build {
     /// Lo que ya esté en castellano o hayas escrito tú no se toca.
     func enCastellano() -> Build {
         var b = self
+        b.nombre = NombreBuild.es(nombre)
         for (ranura, meta) in metas {
             guard let ingles = meta.poderIngles, let es = NombresOficiales.es(ingles) else { continue }
             var m = meta

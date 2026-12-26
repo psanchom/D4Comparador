@@ -97,7 +97,7 @@ enum Importador {
         for r in Ranura.allCases {
             if let o = otros[r] { avisos.append("\(r.rawValue), además: \(o.joined(separator: "; "))") }
         }
-        var build = Build(nombre: nombre, metas: metas, avisos: avisos)
+        var build = Build(nombre: NombreBuild.es(nombre), metas: metas, avisos: avisos)
         build.clase = Clase.detectar(en: nombre)   // si el nombre no la dice, se queda en Bárbaro
         return build
     }
@@ -151,7 +151,7 @@ enum Importador {
         if let variantes = obj["variante"] as? String, !variantes.isEmpty { avisos.append("Variante: \(variantes)") }
         if let notas = obj["notes"] as? String, !notas.isEmpty { avisos.append("Notas: " + notas) }
 
-        var b = Build(nombre: nombre, metas: metas, avisos: avisos)
+        var b = Build(nombre: NombreBuild.es(nombre), metas: metas, avisos: avisos)
         b.clase = Clase(rawValue: obj["clase"] as? String ?? "") ?? Clase.detectar(en: nombre)
 
         if let paragon = obj["paragon"] as? [String: Any], let boards = paragon["boards"] as? [[String: Any]] {
@@ -243,7 +243,7 @@ enum Importador {
             }
         }
 
-        var b = Build(nombre: nombre, metas: metas, avisos: avisos)
+        var b = Build(nombre: NombreBuild.es(nombre), metas: metas, avisos: avisos)
         b.clase = Clase.detectar(en: nombre)
         return b
     }

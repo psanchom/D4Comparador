@@ -114,7 +114,7 @@ enum ImportadorOPGG {
             let titulo = String(html[t.upperBound..<f.lowerBound])
             nombre = titulo.components(separatedBy: " - ").first?.trimmingCharacters(in: .whitespaces) ?? nombre
         }
-        var build = Build(nombre: nombre, metas: metas, avisos: avisos)
+        var build = Build(nombre: NombreBuild.es(nombre), metas: metas, avisos: avisos)
         build.clase = Clase.detectar(en: nombre)   // si el nombre no la dice, se queda en Bárbaro
         return build
     }

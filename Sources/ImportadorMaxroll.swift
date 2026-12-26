@@ -243,7 +243,7 @@ enum ImportadorMaxroll {
             return Resultado(error: "No veo equipo, habilidades ni Paragon en esa build de Maxroll.")
         }
 
-        var b = Build(nombre: nombre)
+        var b = Build(nombre: NombreBuild.es(nombre))
         b.clase = clase
         b.metas = metas
         if !equipo.isEmpty { b.equipo = equipo }

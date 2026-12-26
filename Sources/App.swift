@@ -190,7 +190,7 @@ struct CatalogoWebVista: View {
                   let n = b["nombre"] as? String,
                   let u = b["url"] as? String else { return nil }
             let autor = b["autor"] as? String
-            return Entrada(id: u, fuente: f, nombre: n, url: u, autor: autor)
+            return Entrada(id: u, fuente: f, nombre: NombreBuild.es(n), url: u, autor: autor)
         }
     }()
 
@@ -786,8 +786,8 @@ struct EquipoVista: View {
                 HStack(spacing: 12) {
                     Baldosa(icono: r.icono, rareza: o.rareza, url: datos.iconoConocido(o, ranura: r), silueta: r.silueta, engarces: o.engarces)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(o.nombre).font(.subheadline.bold()).lineLimit(2).foregroundColor(o.rareza.color)
-                        Text(r.rawValue).font(.caption).foregroundStyle(.secondary)
+                        Text(NombrePieza.titulo(o.nombre, r)).font(.subheadline.bold()).lineLimit(2).foregroundColor(o.rareza.color)
+                        Text(NombrePieza.subtitulo(o.nombre, r)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -811,8 +811,8 @@ struct EquipoVista: View {
                             rareza: m.map { Datos.rareza(tipo: $0.tipo ?? "", poder: $0.poder) },
                             url: m.flatMap { Datos.dibujo($0, ranura: r) }, silueta: r.silueta, engarces: m?.engarces ?? [])
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(titulo).font(.subheadline.bold()).lineLimit(2)
-                        Text(m == nil ? "\(r.rawValue) · vacío" : "\(r.rawValue) · solo lo que pide la build")
+                        Text(NombrePieza.titulo(titulo, r)).font(.subheadline.bold()).lineLimit(2)
+                        Text(m == nil ? "\(r.rawValue) · vacío" : "\(NombrePieza.subtitulo(titulo, r)) · solo lo que pide la build")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
