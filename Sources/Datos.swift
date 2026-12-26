@@ -60,6 +60,11 @@ final class Datos: ObservableObject {
         let n = nombreYo.trimmingCharacters(in: .whitespaces)
         return n.isEmpty ? "Yo" : n
     }
+    /// Título de las pantallas de equipo: el nombre de la build si esto es la vista de una, o el de mi personaje.
+    var nombrePerfil: String {
+        guard let id = perfilBuild, let b = padre?.builds.first(where: { $0.id == id }) else { return miNombre }
+        return b.nombre
+    }
     private var tareaVolcado: DispatchWorkItem?
 
     /// Si no es nil, este `Datos` es la vista de UNA build: sus pantallas (equipo, Paragon, dijes, daño…)

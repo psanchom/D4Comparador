@@ -351,11 +351,11 @@ enum ImportadorD4Builds {
             var t = Tablero()
             t.nombre = pl.nombre
             t.planoID = pl.id
-            let giro = Int(b["rotation"] as? String ?? "0") ?? 0
+            let giro = numero(b["rotation"]) ?? 0
             t.giro = ((giro / 90) % 4 + 4) % 4
             if let x = Int(b["x"] as? String ?? "") { t.mapaX = x }
             if let y = Int(b["y"] as? String ?? "") { t.mapaY = y }
-            if let n = Int(b["glyphLevel"] as? String ?? "") { t.glifoNivel = n }
+            if let n = numero(b["glyphLevel"]) { t.glifoNivel = n }
             let g = (b["glyph"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if !g.isEmpty {
                 if let es = CatalogoMaxroll.glifoES(g, clase: clase) {
@@ -474,6 +474,12 @@ enum ImportadorD4Builds {
     }
 
     private static func tabla(_ d: [String: Any], _ k: String) -> [String: Any]? { d[k] as? [String: Any] }
+
+    /// La web guarda algunos números como texto y otros como número: se admiten los dos.
+    private static func numero(_ v: Any?) -> Int? {
+        if let s = v as? String { return Int(s) }
+        return (v as? NSNumber)?.intValue
+    }
 
     private static func textos(_ d: [String: Any], _ k: String) -> [String] {
         (d[k] as? [Any] ?? []).compactMap { $0 as? String }

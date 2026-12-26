@@ -193,6 +193,16 @@ struct MapaParagon: View {
             if t.planoID == nil && (Planos.buscar(t.nombre, clase: c) == nil) { t.planoID = Planos.de(c).first?.id }
             t.giro = 0     // el inicial no se gira
         }
+        pegarSolos()
+    }
+
+    /// Las builds importadas traen los nodos marcados pero a veces no el sitio de cada tablero: se pegan
+    /// en orden junto a la puerta activa del anterior. Solo se colocan los que no tienen sitio y tienen nodos.
+    private func pegarSolos() {
+        for i in 1..<total where datos.tableroDe(entidad, i) != nil && pos(i) == nil {
+            guard !datos.marcasDe(entidad, i).isEmpty, let s = sitioPreferido(i) else { break }
+            datos.modificarTablero(entidad, i) { $0.mapaX = s.x; $0.mapaY = s.y }
+        }
     }
 
     private func colocar(_ i: Int, _ x: Int, _ y: Int) {

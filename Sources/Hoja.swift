@@ -194,10 +194,36 @@ struct PiezasVista: View {
         .accessibilityHint(o == nil ? "Toca para añadir una pieza" : "Toca para ver, editar o comparar la pieza")
     }
 
+    /// Los datos de una pieza puesta: nombre, afijos y engarces.
+    private func ficha(_ r: Ranura, _ o: Objeto) -> some View {
+        Button { hoja = .editar(r) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(r.rawValue).font(.caption).foregroundStyle(.secondary)
+                if !o.nombre.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text(o.nombre).font(.subheadline.bold()).foregroundStyle(o.rareza.color)
+                }
+                ForEach(o.afijos) { FilaAfijoColor(linea: $0).font(.footnote) }
+                if o.afijos.isEmpty {
+                    Text("Sin afijos guardados").font(.footnote).foregroundStyle(.secondary)
+                }
+                let engarces = o.engarces.filter { !$0.isEmpty }
+                if !engarces.isEmpty {
+                    Text("Engarces: " + engarces.joined(separator: ", "))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10)
+            .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                Text(datos.miNombre).font(.headline)
+                Text(datos.nombrePerfil).font(.headline).multilineTextAlignment(.center)
                 HStack(alignment: .top) {
                     columna(izquierda)
                     Spacer(minLength: 0)
@@ -221,6 +247,9 @@ struct PiezasVista: View {
                 }
                 Text("Toca una pieza para verla, editarla o compararla. Toca un hueco vacío para añadirlo.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                ForEach(izquierda + derecha + abajo) { r in
+                    if let o = datos.equipo[r] { ficha(r, o) }
+                }
             }
             .padding(.horizontal).padding(.bottom)
         }
