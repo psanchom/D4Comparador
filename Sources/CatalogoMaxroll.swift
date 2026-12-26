@@ -313,7 +313,8 @@ enum CatalogoMaxroll {
         p.setValue(agente, forHTTPHeaderField: "User-Agent")
         p.timeoutInterval = timeout
         guard let (d, resp) = try? await URLSession.shared.data(for: p),
-              ((resp as? HTTPResponse)?.statusCode ?? 0) < 300 else { return nil }
+              let httpResp = resp as? HTTPURLResponse,
+              httpResp.statusCode < 300 else { return nil }
         return String(data: d, encoding: .utf8) ?? String(data: d, encoding: .isoLatin1)
     }
 }
