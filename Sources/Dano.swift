@@ -164,22 +164,29 @@ struct DatosDano: Codable {
     var misHabilidades: [String: EstadoHabilidad]?   // puntos y uso de cada habilidad (Habilidades.swift)
     var mCrit: Double?                   // [x]% solo sobre el daño crítico (lo pone el cálculo de glifos)
     /// Modelo de fórmula de daño a utilizar.
-    enum ModeloDano: String, CaseIterable, Identifiable {
-        case copilot = "Copilot (experimental)"
-        case infinity = "InfinityBuilds (guía)"
-        case clasica = "Clásica (antigua)"
-        var id: String { rawValue }
-    }
+enum ModeloDano: String, CaseIterable, Identifiable, Codable {
+    case copilot = "Copilot (experimental)"
+    case infinity = "InfinityBuilds (guía)"
+    case clasica = "Clásica (antigua)"
+    var id: String { rawValue }
+}
     
+    /// Modelo de fórmula de daño seleccionado (por defecto: InfinityBuilds guía)
     var modeloDano: ModeloDano = .infinity // selección por defecto: fórmula de la guía
-    var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
-    var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
-    var sinArrollamiento: Bool? // true = calcular sin cargas de arrollamiento
-    var danoEnTiempo: Bool?     // true = el daño que se calcula es en el tiempo (sangrado…)
-    var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
+    /// Almacenado para compatibilidad Codable con builds guardadas antiguas.
+    /// Se usa para decodificar/encoding builds guardadas; `usaFormulaGuia` es la vista computada.
+    var formulaGuia: Bool = false {
+        didSet { usaFormulaGuiaDidSet() }
+    }
     /// Verdadero si se usa la fórmula de la guía (InfinityBuilds), falso si la antigua.
     var usaFormulaGuia: Bool { modeloDano == .infinity }
     var usaAutomaticos: Bool { automatico ?? true }
+    
+    /// Sincroniza `usaFormulaGuia` cuando `modeloDano` o `formulaGuia` cambia.
+    mutating private func usaFormulaGuiaDidSet() {
+        if formulaGuia { modeloDano = .infinity }
+        else if modeloDano == .infinity { formulaGuia = true }
+    }
     
     /// Rango total de Paragon (puntos totales desbloqueados). Se usa para calcular
     /// el bono de daño de habilidades como Torbellino: cada rango = 0,1 % de daño.
@@ -484,7 +491,11 @@ extension DatosDano {
         try leer(.factor, &factor)
         try leer(.misHabilidades, &misHabilidades)
         try leer(.mCrit, &mCrit)
-        try leer(.formulaGuia, &formulaGuia)
+        // `formulaGuia` es una propiedad almacenada para compatibilidad Codable;
+        // se decodifica y después se sincroniza `usaFormulaGuia` con `modeloDano`.
+        if let formulaGuiaDecodificada = try? c.decodeIfPresent(Bool.self, forKey: .formulaGuia) {
+            self.formulaGuia = formulaGuiaDecodificada
+        }
         try leer(.sinGritos, &sinGritos)
         try leer(.sinFuria, &sinFuria)
         try leer(.sinArrollamiento, &sinArrollamiento)
