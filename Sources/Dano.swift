@@ -424,3 +424,33 @@ enum LectorHabilidad {
         return Lector.numeros(#"(?:rango|rank)\s*([0-9]+)"#, en: n).first.map { Int($0) }
     }
 }
+
+extension DatosDano {
+    /// Las copias y los datos guardados por versiones anteriores no traen todos los campos (p. ej. `rangoParagon`):
+    /// lo que falte toma su valor por defecto. Al estar en una extensión, `DatosDano()` sigue funcionando.
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func leer<T: Decodable>(_ clave: CodingKeys, _ destino: inout T) throws {
+            if let v = try c.decodeIfPresent(T.self, forKey: clave) { destino = v }
+        }
+        // Va primero: su `didSet` puede tocar `valores`, y lo guardado en `valores` debe mandar.
+        try leer(.rangoParagon, &rangoParagon)
+        try leer(.valores, &valores)
+        try leer(.aplican, &aplican)
+        try leer(.multiplicadores, &multiplicadores)
+        try leer(.habilidad, &habilidad)
+        try leer(.vulnerable, &vulnerable)
+        try leer(.porPuntoFuerza, &porPuntoFuerza)
+        try leer(.criticoBase, &criticoBase)
+        try leer(.vulnerableBase, &vulnerableBase)
+        try leer(.golpeReal, &golpeReal)
+        try leer(.factor, &factor)
+        try leer(.misHabilidades, &misHabilidades)
+        try leer(.mCrit, &mCrit)
+        try leer(.formulaGuia, &formulaGuia)
+        try leer(.sinGritos, &sinGritos)
+        try leer(.sinFuria, &sinFuria)
+        try leer(.automatico, &automatico)
+    }
+}
