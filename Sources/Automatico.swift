@@ -118,7 +118,7 @@ extension Datos {
             guard let plano = planoActual(buildID: nil, indice: i) else { continue }
             let activos = marcas(mios: true, buildID: nil, indice: i)
             guard !activos.isEmpty else { continue }
-            let total = ParagonCalculo.total(plano: plano, activos: activos, tablero: miParagon.tableros[safe: i])
+            let total = totalTablero(i, plano: plano)
             for (k, x) in total {
                 if let c = ParagonCalculo.campos[k] { v[c, default: 0] += x }
             }

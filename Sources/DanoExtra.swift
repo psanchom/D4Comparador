@@ -31,6 +31,11 @@ enum DanoExtra {
             return [ReglaLegendario(texto: "+25%[x] de daño a vulnerables", valor: 25, critico: false, cumple: { d in
                 (d.vulnerable, d.vulnerable ? "el enemigo está vulnerable" : "«El enemigo está vulnerable» está desactivado")
             })]
+        case "Paragon_Barb_05":
+            return [ReglaLegendario(texto: "+80%[x] de daño de definitivas", valor: 80, critico: false, cumple: { d in
+                let ok = CatalogoHabilidades.buscar(d.habilidad.nombre)?.categoria == "Definitiva"
+                return (ok, ok ? "con las 8 acumulaciones" : "«\(d.habilidad.nombre)» no es una definitiva")
+            })]
         case "Paragon_Barb_06":
             return [ReglaLegendario(texto: "+45%[x] de daño crítico", valor: 45, critico: true, cumple: siempre)]
         case "Paragon_Barb_07":

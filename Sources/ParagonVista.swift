@@ -456,8 +456,7 @@ struct EditarTablero: View {
     /// Calculado con los nodos marcados: lo que suma este tablero según los datos del juego.
     private var calculado: [String: Double] {
         guard misMarcas > 0, let plano = datos.planoActual(buildID: nil, indice: indice) else { return [:] }
-        return ParagonCalculo.total(plano: plano, activos: datos.marcas(mios: true, buildID: nil, indice: indice),
-                                    tablero: datos.miParagon.tableros[safe: indice])
+        return datos.totalTablero(indice, plano: plano)
     }
 
     /// Resultado del glifo elegido con tus nodos marcados (radio por nivel, puntos, bonus adicional y legendario).

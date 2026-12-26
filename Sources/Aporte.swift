@@ -28,7 +28,7 @@ enum Aporte {
             guard let plano = datos.planoActual(buildID: nil, indice: i) else { continue }
             let activos = datos.marcas(mios: true, buildID: nil, indice: i)
             guard !activos.isEmpty else { continue }
-            let tot = ParagonCalculo.total(plano: plano, activos: activos, tablero: datos.miParagon.tableros[i])
+            let tot = datos.totalTablero(i, plano: plano)
             var pct = 0.0
             if base > 0 {
                 let sin = Dano.golpe(ParagonCalculo.datosSin(datos.danoEfectivo(sinTablero: i), tot))
@@ -90,6 +90,10 @@ struct AporteVista: View {
                             ForEach(t.total.keys.sorted(), id: \.self) { k in
                                 LabeledContent(ParagonCalculo.nombres[k] ?? k, value: "+" + formato(t.total[k] ?? 0))
                             }
+                            let extras = datos.lineasLegendario(t.indice) + datos.bonosUmbral(t.indice).map(\.linea)
+                            ForEach(Array(extras.enumerated()), id: \.offset) { _, l in
+                                Text(l).font(.footnote)
+                            }
                         } label: {
                             HStack {
                                 VStack(alignment: .leading) {
@@ -105,7 +109,7 @@ struct AporteVista: View {
                 } header: {
                     Text("Tableros de Paragon · si los quitas, pegas…")
                 } footer: {
-                    Text("Con los nodos que marcaste como activos en cada tablero. Atributos: normal +5, mágico +7, raro +10. Incluye el bono de los glifos que potencian nodos; no incluye nodos legendarios todavía.")
+                    Text("Con los nodos que marcaste como activos en cada tablero. Atributos: normal +5, mágico +7, raro +10. Incluye los glifos, el nodo legendario marcado y los bonos de los raros cuyo requisito cumples según los atributos de tu hoja.")
                 }.listRowBackground(Color.clear)
             }
             let vacias = Ranura.de(datos.clase).filter { datos.equipo[$0] == nil }

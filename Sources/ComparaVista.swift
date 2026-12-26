@@ -527,6 +527,7 @@ struct EquipoComparado: View {
 struct DanoTablero {
     var golpe: Double?          // nil = ese perfil no tiene hoja de daño
     var bonos: String
+    var extras: String = ""     // nodo legendario y bonos por umbral de los raros
 }
 
 struct ParagonComparado: View {
@@ -534,9 +535,23 @@ struct ParagonComparado: View {
     let entidades: [Entidad]
     @EnvironmentObject var datos: Datos
 
-    private static let clavesDano = ["todo", "vuln", "elite", "near", "crit", "fort", "vel", "prob", "sal",
-                                     "vesania", "fisico", "sangrado", "dot", "sobrepoder", "danoTerremoto",
-                                     "danoTolvanera", "Str"]
+    /// Orden en que salen los bonos: atributos, daño y luego el resto.
+    private static let ordenBonos = ["Str", "Dex", "Int", "Will", "todo", "vuln", "elite", "near", "crit", "fort",
+                                     "vel", "prob", "sal", "vesania", "fisico", "sangrado", "dot", "sobrepoder",
+                                     "danoTerremoto", "danoTolvanera", "vida", "armadura", "resall", "curacion",
+                                     "fortificar", "regen"]
+    /// Los que van en unidades, no en porcentaje.
+    private static let sinPorciento: Set<String> = ["Str", "Dex", "Int", "Will", "recurso", "recursoMatar",
+                                                    "regen", "velEliteDur", "durTerremoto"]
+
+    /// Todo lo que da el tablero, una línea por bono.
+    private func textoBonos(_ total: [String: Double]) -> String {
+        let resto = total.keys.filter { !Self.ordenBonos.contains($0) }.sorted()
+        return (Self.ordenBonos + resto).compactMap { k -> String? in
+            guard let v = total[k], v != 0 else { return nil }
+            return "\(ParagonCalculo.nombres[k] ?? k): +\(formato(v))" + (Self.sinPorciento.contains(k) ? "" : " %")
+        }.joined(separator: "\n")
+    }
 
     private func danos(_ e: Entidad) -> [Int: DanoTablero] {
         let d: Datos
@@ -548,11 +563,9 @@ struct ParagonComparado: View {
         var res: [Int: DanoTablero] = [:]
         let conHoja = Dano.golpe(d.danoEfectivo) > 0
         for t in Aporte.tableros(d) {
-            let bonos = Self.clavesDano.compactMap { k -> String? in
-                guard let v = t.total[k], v != 0 else { return nil }
-                return "\(ParagonCalculo.nombres[k] ?? k): +\(formato(v))" + (k == "Str" ? "" : " %")
-            }
-            res[t.indice] = DanoTablero(golpe: conHoja ? t.golpe : nil, bonos: bonos.joined(separator: "\n"))
+            let extras = d.lineasLegendario(t.indice) + d.bonosUmbral(t.indice).map(\.linea)
+            res[t.indice] = DanoTablero(golpe: conHoja ? t.golpe : nil, bonos: textoBonos(t.total),
+                                        extras: extras.joined(separator: "\n"))
         }
         return res
     }
@@ -561,27 +574,49 @@ struct ParagonComparado: View {
     private func clave(_ s: String) -> String { Comparador.clave(Traductor.es(s)) }
     private func glifo(_ t: Tablero) -> String { t.glifoNombreFoto ?? t.glifo }
 
-    /// Lista de tableros de un lado. Verde: el otro lo lleva igual en la misma posición; naranja: lo lleva igual
-    /// (tablero y glifo) en otra posición; rojo: no lo lleva igual.
+    private var clase: Clase { entidades.first.map { datos.claseDe(entidad: $0) } ?? datos.clase }
+
+    private func idTablero(_ t: Tablero) -> String? {
+        if let id = t.planoID ?? Planos.buscar(t.nombre, clase: clase)?.id { return id }
+        return t.nombre.isEmpty ? nil : clave(t.nombre)
+    }
+
+    private func idGlifo(_ t: Tablero) -> String? {
+        if let g = GlifoCalculo.glifo(de: t, clase: clase) { return g.id }
+        return glifo(t).isEmpty ? nil : clave(glifo(t))
+    }
+
+    /// Verde: el otro lo lleva en la misma posición; naranja: lo lleva en otra (se dice cuál); rojo: no lo lleva.
+    private func situacion(_ n: Int, _ t: Tablero, en otros: [Tablero],
+                           _ id: (Tablero) -> String?) -> (color: Color, otra: Int?) {
+        guard let mio = id(t) else { return (Color.secondary, nil) }
+        if otros.isEmpty { return (Color.primary, nil) }
+        if otros.indices.contains(n), id(otros[n]) == mio { return (Color.green, nil) }
+        if let j = otros.firstIndex(where: { id($0) == mio }) { return (Color.orange, j) }
+        return (Color.red, nil)
+    }
+
+    /// Lista de tableros de un lado. El tablero y el glifo se colorean cada uno por su cuenta.
     private func columna(_ f: Ficha, frente otra: Ficha, esRef: Bool, dano: [Int: DanoTablero]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text((esRef ? "★ " : "") + f.nombre).font(.caption.bold()).foregroundStyle(Color.orange).lineLimit(3)
             if tableros(f).isEmpty { Text("Sin tableros").font(.footnote).foregroundStyle(.secondary) }
             ForEach(Array(tableros(f).enumerated()), id: \.offset) { n, t in
-                let p: Tablero? = tableros(otra).indices.contains(n) ? tableros(otra)[n] : nil
-                let igual = Comparacion.mismoTablero(t, p)
-                let otroSitio: Int? = igual ? nil : tableros(otra).firstIndex { Comparacion.mismoTablero(t, $0) }
-                let color: Color = igual ? Color.green : (otroSitio != nil ? Color.orange : Color.red)
+                let st = situacion(n, t, en: tableros(otra), idTablero)
+                let sg = situacion(n, t, en: tableros(otra), idGlifo)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Tablero \(n + 1) · " + (t.nombre.isEmpty ? "Sin nombre" : Traductor.es(t.nombre)))
                         .font(.footnote.bold())
-                        .foregroundStyle(tableros(otra).isEmpty ? Color.primary : color)
+                        .foregroundStyle(st.color)
+                    if let j = st.otra {
+                        Text("Este tablero es el \(j + 1) en el otro").font(.caption2).foregroundStyle(Color.orange)
+                    }
                     Text("\(t.nodos.count) nodos marcados").font(.caption2).foregroundStyle(.secondary)
                     Text("Glifo: " + (glifo(t).isEmpty ? "—" : Traductor.es(glifo(t))))
                         .font(.caption)
-                        .foregroundStyle(glifo(t).isEmpty || tableros(otra).isEmpty ? Color.secondary : color)
-                    if let j = otroSitio {
-                        Text("En el otro es el tablero \(j + 1)").font(.caption2).foregroundStyle(Color.orange)
+                        .foregroundStyle(sg.color)
+                    if let j = sg.otra {
+                        Text("Este glifo está en el \(j + 1) del otro").font(.caption2).foregroundStyle(Color.orange)
                     }
                     if let g = dano[n]?.golpe {
                         Text("Si lo quitas: " + Dano.porcentaje(g)).font(.caption.bold())
@@ -611,7 +646,7 @@ struct ParagonComparado: View {
                                 columna(fichas[k], frente: fichas[0], esRef: false,
                                         dano: dano.indices.contains(k) ? dano[k] : [:])
                             }
-                            Text("Verde: mismo tablero y glifo en la misma posición · Naranja: mismo tablero y glifo en otra posición · Rojo: diferente.")
+                            Text("Tablero y glifo van cada uno con su color. Verde: en la misma posición · Naranja: en otra posición · Rojo: el otro no lo lleva.")
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                     }
@@ -622,8 +657,6 @@ struct ParagonComparado: View {
                         Text("Tablero \(i + 1)").font(.headline)
                         ForEach(fichas.indices.dropFirst(), id: \.self) { k in
                             let otro: Tablero? = tableros(fichas[k]).indices.contains(i) ? tableros(fichas[k])[i] : nil
-                            TableroDibujo(ref: ref, otro: otro,
-                                          nombreRef: fichas[0].nombre, nombreOtro: fichas[k].nombre)
                             if let ref, let otro, !ref.nodos.isEmpty, !otro.nodos.isEmpty {
                                 let falta = CompararParagon.faltantes(build: ref, mio: otro)
                                 if !falta.isEmpty {
@@ -638,13 +671,22 @@ struct ParagonComparado: View {
                                 let x: DanoTablero? = dano.indices.contains(k) ? dano[k][i] : nil
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(fichas[k].nombre).font(.caption2.bold()).foregroundStyle(Color.orange).lineLimit(2)
+                                    if tableros(fichas[k]).indices.contains(i) {
+                                        let t = tableros(fichas[k])[i]
+                                        Text(t.nombre.isEmpty ? "Sin nombre" : Traductor.es(t.nombre)).font(.footnote.bold())
+                                        Text("Glifo: " + (glifo(t).isEmpty ? "—" : Traductor.es(glifo(t)))).font(.caption)
+                                    }
                                     if let g = x?.golpe {
                                         Text("Si lo quitas: " + Dano.porcentaje(g)).font(.footnote.bold())
                                     } else {
                                         Text("Golpe: sin hoja de daño").font(.caption2).foregroundStyle(.secondary)
                                     }
                                     let bonos = x?.bonos ?? ""
-                                    Text(bonos.isEmpty ? "Sin bonos de daño" : bonos).font(.caption2)
+                                    Text(bonos.isEmpty ? "Sin nodos marcados" : bonos).font(.caption2)
+                                    if let extras = x?.extras, !extras.isEmpty {
+                                        Text("Legendario y raros").font(.caption2.bold()).padding(.top, 4)
+                                        Text(extras).font(.caption2)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .topLeading)
                             }
