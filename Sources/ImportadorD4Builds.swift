@@ -131,15 +131,18 @@ enum ImportadorD4Builds {
                 avisos.append("La web trae «\(clave)» y ya había algo en \(r.rawValue.lowercased()).")
                 continue
             }
-            var o = Objeto(nombre: pieza ?? "", tipo: "Legendario", poder: 0, stats: [:], texto: "")
+            // Nombre del juego en castellano; si no está en la tabla, se deja el de la web.
+            let oficial = pieza.flatMap { NombresOficiales.es($0) }
+            var o = Objeto(nombre: oficial ?? pieza ?? "", tipo: "Legendario", poder: 0, stats: [:], texto: "")
             o.lineas = lineas.isEmpty ? nil : lineas
             o.engarces = engarces
             o.recalcular()
             equipo[r] = o
 
             var m = Meta()
-            m.nombre = pieza
+            m.nombre = oficial ?? pieza
             m.poderIngles = pieza
+            m.poder = oficial ?? ""
             m.prioridades = prioridades
             m.afijosLibres = lineas.isEmpty ? nil : lineas
             m.engarces = engarces

@@ -68,7 +68,7 @@ enum Importador {
             guard let r = ranura(of: lineas[i]) ?? ranuras[lineas[i]] else { continue }
             var m = metas[r] ?? Meta()
             m.poderIngles = lineas[i - 1]
-            m.poder = nombres[lineas[i - 1]] ?? ""
+            m.poder = nombres[lineas[i - 1]] ?? NombresOficiales.es(lineas[i - 1]) ?? ""
             metas[r] = m
         }
 

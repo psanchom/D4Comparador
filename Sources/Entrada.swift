@@ -92,6 +92,31 @@ struct PegarTexto: View {
 /// Nombres en inglés (de las webs) → nombre en el juego en español.
 /// No hay una lista oficial a mano: se rellena sola cuando corriges un nombre
 /// («Recordar») y también se puede editar en Ajustes → Traducciones.
+/// Nombres oficiales de rasgos (aspectos) y únicos: inglés → castellano del juego.
+/// Salen de `Recursos/nombres_es.json` (datos de Diablo4Companion, licencia MIT).
+enum NombresOficiales {
+    private struct Raiz: Decodable {
+        let aspectos: [String: String]
+        let unicos: [String: String]
+    }
+
+    private static func clave(_ s: String) -> String {
+        Lector.normaliza(s.replacingOccurrences(of: "’", with: "'")).trimmingCharacters(in: .whitespaces)
+    }
+
+    private static let tabla: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "nombres_es", withExtension: "json"),
+              let datos = try? Data(contentsOf: url),
+              let r = try? JSONDecoder().decode(Raiz.self, from: datos) else { return [:] }
+        var t: [String: String] = [:]
+        for (en, es) in r.aspectos { t[clave(en)] = es }
+        for (en, es) in r.unicos { t[clave(en)] = es }
+        return t
+    }()
+
+    static func es(_ ingles: String) -> String? { tabla[clave(ingles)] }
+}
+
 enum Traductor {
     private static let clave = "traducciones"
 
@@ -105,6 +130,7 @@ enum Traductor {
         if k.isEmpty { return s }
         for (o, d) in tabla where Lector.normaliza(o).trimmingCharacters(in: .whitespaces) == k { return d }
         for (o, d) in Importador.nombres where Lector.normaliza(o) == k { return d }
+        if let oficial = NombresOficiales.es(s) { return oficial }
         return s
     }
 

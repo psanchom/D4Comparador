@@ -19,7 +19,10 @@ enum Comparador {
     }
 
     static func tienePoder(_ o: Objeto, _ buscado: String) -> Bool {
-        let b = clave(buscado)
+        // El objeto se llama «Casco de desobediencia», no «Rasgo de desobediencia»: se busca sin la primera palabra.
+        var texto = buscado
+        for prefijo in ["Rasgo ", "Aspecto "] where texto.hasPrefix(prefijo) { texto = String(texto.dropFirst(prefijo.count)) }
+        let b = clave(texto)
         return !b.isEmpty && clave(o.nombre + o.aspecto + o.poderUnico).contains(b)
     }
 
