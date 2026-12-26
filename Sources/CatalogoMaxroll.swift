@@ -156,8 +156,16 @@ enum CatalogoMaxroll {
     /// Plantilla (descripción) de un atributo, en español si lo trae el catálogo de Maxroll.
     static func plantilla(atributo nombre: String) -> String? {
         guard !nombre.isEmpty else { return nil }
-        if let v = tabla(tabla(es(), "attributeDescriptions"), nombre), !v.isEmpty { return v }
-        if let v = tabla(tabla(enus, "attributeDescriptions"), nombre), !v.isEmpty { return v }
+        // Intenta obtener la plantilla del catálogo ES (data.eses.json)
+        if let descTabla = tabla(tabla(es(), "attributeDescriptions"), nombre),
+           let s = descTabla.first(where: { $0.value is String })?.value as? String, !s.isEmpty {
+            return s
+        }
+        // Fallback al catálogo ENUS
+        if let descTabla = tabla(tabla(enus, "attributeDescriptions"), nombre),
+           let s = descTabla.first(where: { $0.value is String })?.value as? String, !s.isEmpty {
+            return s
+        }
         return nil
     }
 
@@ -291,7 +299,8 @@ enum CatalogoMaxroll {
         p.setValue(agente, forHTTPHeaderField: "User-Agent")
         p.timeoutInterval = 90
         guard let (d, resp) = try? await URLSession.shared.data(for: p),
-              ((resp as? HTTPResponse)?.statusCode ?? 0) < 300,
+              let httpResp = resp as? HTTPURLResponse,
+              httpResp.statusCode < 300,
               let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
         try? d.write(to: ruta(nombre), options: .atomic)
         return o

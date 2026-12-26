@@ -661,7 +661,7 @@ enum ImportadorMaxroll {
 
     /// El número de una línea ya formateado («+1812,5», «16%», «x50%»), para sumarlo.
     private static func valorNumero(_ t: String) -> Double? {
-        var s = t.replacingOccurrences(of: "[x]", with: "")
+        let s = t.replacingOccurrences(of: "[x]", with: "")
             .replacingOccurrences(of: "%", with: "")
             .replacingOccurrences(of: ",", with: ".")
             .trimmingCharacters(in: .whitespaces)
