@@ -334,8 +334,8 @@ enum ImportadorD4Builds {
         var brutas = (p["boards"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }
         guard !brutas.isEmpty else { return nil }
         brutas.sort { a, b in
-            let nx = Int((a["boardNumber"] as? String) ?? "")
-            let ny = Int((b["boardNumber"] as? String) ?? "")
+            let nx = numero(a["boardNumber"])
+            let ny = numero(b["boardNumber"])
             if let x = nx, let y = ny, x != y { return x < y }
             let wx = (a["name"] as? String ?? "").lowercased()
             let wy = (b["name"] as? String ?? "").lowercased()
@@ -359,8 +359,8 @@ enum ImportadorD4Builds {
             t.planoID = pl.id
             let giro = numero(b["rotation"]) ?? 0
             t.giro = ((giro / 90) % 4 + 4) % 4
-            if let x = Int(b["x"] as? String ?? "") { t.mapaX = x }
-            if let y = Int(b["y"] as? String ?? "") { t.mapaY = y }
+            if let x = numero(b["x"]) { t.mapaX = x }
+            if let y = numero(b["y"]) { t.mapaY = y }
             if let n = numero(b["glyphLevel"]) { t.glifoNivel = n }
             let g = (b["glyph"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if !g.isEmpty {
@@ -380,6 +380,16 @@ enum ImportadorD4Builds {
             tableros.append(t)
         }
         guard !tableros.isEmpty else { return nil }
+        // La app pone el tablero inicial en (0, 0): el resto se mueve con él para conservar el dibujo de la web.
+        if let x0 = tableros[0].mapaX, let y0 = tableros[0].mapaY {
+            for i in tableros.indices {
+                tableros[i].mapaX = tableros[i].mapaX.map { $0 - x0 }
+                tableros[i].mapaY = tableros[i].mapaY.map { $0 - y0 }
+            }
+        }
+        if tableros.contains(where: { $0.mapaX == nil || $0.mapaY == nil }) {
+            avisos.append("La web no trae la posición de algún tablero: comprueba el mapa.")
+        }
         if !glifosSinTraducir.isEmpty {
             avisos.append("Glifos que no he sabido traducir: " + glifosSinTraducir.joined(separator: ", ") + ".")
         }
