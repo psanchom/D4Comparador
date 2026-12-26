@@ -352,6 +352,7 @@ struct DanoVista: View {
                 }
             }
             if e.suma != 0 { LabeledContent("Suma a «Todo el daño»", value: "+" + formato(e.suma) + " %") }
+            if e.probCritico != 0 { LabeledContent("Suma a la prob. de crítico", value: "+" + formato(e.probCritico) + " %") }
             if !e.mult.isEmpty { LabeledContent("Multiplicadores [x] (glifos, legendarios, equipo)", value: e.mult.map { formato($0) + " %" }.joined(separator: " · ")) }
         } header: {
             Text("En el cálculo")

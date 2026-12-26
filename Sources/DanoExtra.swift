@@ -9,6 +9,7 @@ private struct ReglaLegendario {
     let valor: Double
     let critico: Bool
     let cumple: (DatosDano) -> (Bool, String)
+    var campo: Campo? = nil     // si no es [x]: suma a la prob. de crítico o a la velocidad de ataque
 }
 
 enum DanoExtra {
@@ -20,24 +21,41 @@ enum DanoExtra {
     }
     private static let siempre: (DatosDano) -> (Bool, String) = { _ in (true, "sin condiciones") }
 
-    /// Bonos [x] de cada nodo legendario con su condición. Lo que no está aquí (daño en el tiempo, cargas…) no se calcula.
+    private static let conCargas: (DatosDano) -> (Bool, String) = { d in
+        let ok = d.sinArrollamiento != true
+        return (ok, ok ? "con cargas de arrollamiento" : "«Tengo cargas de arrollamiento» está desactivado")
+    }
+
+    /// Bonos de cada nodo legendario con su condición.
     private static func reglas(_ tablero: String) -> [ReglaLegendario] {
         switch tablero {
+        case "Paragon_Barb_01":
+            return [ReglaLegendario(texto: "+60%[x] al daño en el tiempo sobre vulnerables", valor: 60, critico: false, cumple: { d in
+                if d.danoEnTiempo != true { return (false, "activa «Calcular daño en el tiempo» en Daño → En combate") }
+                return (d.vulnerable, d.vulnerable ? "el enemigo está vulnerable" : "«El enemigo está vulnerable» está desactivado")
+            })]
         case "Paragon_Barb_02":
             return [ReglaLegendario(texto: "+45%[x] de daño con vesania", valor: 45, critico: false, cumple: situacion(.vesania))]
         case "Paragon_Barb_03":
-            return [ReglaLegendario(texto: "+45%[x] de daño físico y de fuego", valor: 45, critico: false, cumple: siempre)]
+            return [ReglaLegendario(texto: "+45%[x] de daño físico y de fuego", valor: 45, critico: false, cumple: siempre),
+                    ReglaLegendario(texto: "+15% de velocidad de ataque (solo DPS)", valor: 15, critico: false,
+                                    cumple: situacion(.vesania), campo: .velAtaque)]
         case "Paragon_Barb_04":
             return [ReglaLegendario(texto: "+25%[x] de daño a vulnerables", valor: 25, critico: false, cumple: { d in
                 (d.vulnerable, d.vulnerable ? "el enemigo está vulnerable" : "«El enemigo está vulnerable» está desactivado")
-            })]
+            }),
+                    ReglaLegendario(texto: "+25%[x] con cargas de arrollamiento", valor: 25, critico: false, cumple: conCargas)]
         case "Paragon_Barb_05":
             return [ReglaLegendario(texto: "+80%[x] de daño de definitivas", valor: 80, critico: false, cumple: { d in
-                let ok = CatalogoHabilidades.buscar(d.habilidad.nombre)?.categoria == "Definitiva"
-                return (ok, ok ? "con las 8 acumulaciones" : "«\(d.habilidad.nombre)» no es una definitiva")
+                if CatalogoHabilidades.buscar(d.habilidad.nombre)?.categoria != "Definitiva" {
+                    return (false, "«\(d.habilidad.nombre)» no es una definitiva")
+                }
+                return conCargas(d)
             })]
         case "Paragon_Barb_06":
-            return [ReglaLegendario(texto: "+45%[x] de daño crítico", valor: 45, critico: true, cumple: siempre)]
+            return [ReglaLegendario(texto: "+45%[x] de daño crítico", valor: 45, critico: true, cumple: siempre),
+                    ReglaLegendario(texto: "+5% de probabilidad de crítico", valor: 5, critico: false,
+                                    cumple: siempre, campo: .probCritico)]
         case "Paragon_Barb_07":
             return [ReglaLegendario(texto: "+45%[x] de daño con fortificación", valor: 45, critico: false, cumple: situacion(.fortificado))]
         case "Paragon_Barb_08":
@@ -68,7 +86,10 @@ enum DanoExtra {
         for r in reg {
             let (ok, motivo) = r.cumple(d)
             if ok {
-                if r.critico { e.factorCritico *= 1 + r.valor / 100 } else { e.mult.append(r.valor) }
+                if r.campo == .probCritico { e.probCritico += r.valor }
+                else if r.campo == .velAtaque { e.velAtaque += r.valor }
+                else if r.critico { e.factorCritico *= 1 + r.valor / 100 }
+                else { e.mult.append(r.valor) }
             }
             e.lineas.append(LineaGlifoDano(glifo: "Nodo legendario · \(leg.nombre)", texto: r.texto,
                                            simbolo: ok ? "✓" : "✗", motivo: motivo))

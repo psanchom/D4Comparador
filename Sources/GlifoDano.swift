@@ -55,12 +55,16 @@ struct EfectoGlifoDano {
     var suma = 0.0                  // se suma a «Todo el daño»
     var mult: [Double] = []         // [x]% que multiplican
     var factorCritico = 1.0         // [x]% solo sobre el daño de golpe crítico
+    var probCritico = 0.0           // se suma a la probabilidad de crítico
+    var velAtaque = 0.0             // se suma a la velocidad de ataque (solo cambia el DPS)
     var lineas: [LineaGlifoDano] = []
 
     mutating func unir(_ o: EfectoGlifoDano) {
         suma += o.suma
         mult += o.mult
         factorCritico *= o.factorCritico
+        probCritico += o.probCritico
+        velAtaque += o.velAtaque
         lineas += o.lineas
     }
 }
@@ -238,6 +242,8 @@ extension Datos {
     func aplicar(_ e: EfectoGlifoDano, a otro: DatosDano? = nil, conEquipo eq: [Ranura: Objeto]? = nil) -> DatosDano {
         var x = completarDano(otro ?? dano, conEquipo: eq)
         x.valores[.todo, default: 0] += e.suma
+        x.valores[.probCritico, default: 0] += e.probCritico
+        x.valores[.velAtaque, default: 0] += e.velAtaque
         x.multiplicadores += e.mult
         if e.factorCritico != 1 { x.mCrit = (e.factorCritico - 1) * 100 }
         if let h = CatalogoHabilidades.buscar(x.habilidad.nombre) {

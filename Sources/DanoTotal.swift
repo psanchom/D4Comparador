@@ -21,7 +21,7 @@ enum DanoTotal {
     /// Cuánto sube el golpe con una fuente concreta de [x] / bonos (sola, sobre la hoja).
     private static func pct(_ datos: Datos, _ e: EfectoGlifoDano) -> Double? {
         let sin = Dano.golpe(datos.dano)
-        guard sin > 0, !(e.suma == 0 && e.mult.isEmpty && e.factorCritico == 1) else { return nil }
+        guard sin > 0, !(e.suma == 0 && e.mult.isEmpty && e.factorCritico == 1 && e.probCritico == 0) else { return nil }
         return (Dano.golpe(datos.aplicar(e)) / sin - 1) * 100
     }
 

@@ -166,6 +166,8 @@ struct DatosDano: Codable {
     var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
     var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
+    var sinArrollamiento: Bool? // true = calcular sin cargas de arrollamiento
+    var danoEnTiempo: Bool?     // true = el daño que se calcula es en el tiempo (sangrado…)
     var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     var usaFormulaGuia: Bool { formulaGuia ?? true }
     var usaAutomaticos: Bool { automatico ?? true }
@@ -451,6 +453,8 @@ extension DatosDano {
         try leer(.formulaGuia, &formulaGuia)
         try leer(.sinGritos, &sinGritos)
         try leer(.sinFuria, &sinFuria)
+        try leer(.sinArrollamiento, &sinArrollamiento)
+        try leer(.danoEnTiempo, &danoEnTiempo)
         try leer(.automatico, &automatico)
     }
 }

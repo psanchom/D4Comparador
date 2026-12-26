@@ -78,6 +78,10 @@ struct CombateSeccion: View {
             Section {
                 Toggle("Gritos y Cólera de berserker activos", isOn: activo(\.sinGritos))
                 Toggle("Tengo 100 o más de furia", isOn: activo(\.sinFuria))
+                Toggle("Tengo cargas de arrollamiento", isOn: activo(\.sinArrollamiento))
+                Toggle("Calcular daño en el tiempo (sangrado)", isOn: Binding(
+                    get: { datos.dano.danoEnTiempo == true },
+                    set: { datos.dano.danoEnTiempo = $0 ? true : nil }))
                 ForEach(datos.efectosCombate().lineas) { l in
                     LabeledContent(l.glifo) {
                         VStack(alignment: .trailing) {
