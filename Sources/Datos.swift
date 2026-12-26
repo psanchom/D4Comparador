@@ -93,7 +93,7 @@ final class Datos: ObservableObject {
 
     init() {
         equipo = Self.cargar("equipo2") ?? [:]
-        builds = Self.cargar("builds") ?? [Build(nombre: "Mi Torbellino")]
+        builds = (Self.cargar("builds") ?? [Build(nombre: "Mi Torbellino")]).map { $0.enCastellano() }
         activa = Self.cargar("activa")
         miParagon = Self.cargar("paragon") ?? Paragon()
         misDijes = Self.asignarHuecos(Self.cargar("dijes") ?? [])

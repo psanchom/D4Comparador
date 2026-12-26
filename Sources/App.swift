@@ -1214,7 +1214,7 @@ struct MetaVista: View {
             }
             Section("Aspecto o único que quiero") {
                 if let ingles = meta.wrappedValue.poderIngles {
-                    Text("En la web: \(ingles)")
+                    Text("En la web: \(NombresOficiales.es(ingles) ?? ingles)")
                 }
                 if let t = meta.wrappedValue.poderTexto, !t.isEmpty {
                     Text(t).font(.footnote)

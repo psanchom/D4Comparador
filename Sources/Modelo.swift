@@ -355,3 +355,20 @@ struct Paragon: Codable {
     var restantes = 0
     var tableros: [Tablero] = []
 }
+
+extension Build {
+    /// Pone en castellano los rasgos y únicos que la build guardó con el nombre inglés de la web.
+    /// Lo que ya esté en castellano o hayas escrito tú no se toca.
+    func enCastellano() -> Build {
+        var b = self
+        for (ranura, meta) in metas {
+            guard let ingles = meta.poderIngles, let es = NombresOficiales.es(ingles) else { continue }
+            var m = meta
+            if m.poder.isEmpty || m.poder == ingles { m.poder = es }
+            if m.nombre == ingles { m.nombre = es }
+            b.metas[ranura] = m
+            if b.equipo?[ranura]?.nombre == ingles { b.equipo?[ranura]?.nombre = es }
+        }
+        return b
+    }
+}

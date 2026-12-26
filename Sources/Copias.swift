@@ -100,7 +100,7 @@ extension Datos {
         if let a = c.ajustes { Elecciones.importar(a, reemplazar: reemplazar) }
         if reemplazar {
             equipo = c.equipo
-            builds = c.builds
+            builds = c.builds.map { $0.enCastellano() }
             activa = c.activa
             miParagon = c.miParagon
             misDijes = c.misDijes
@@ -159,7 +159,7 @@ extension Datos {
         for (r, o) in c.equipo where mismo && equipo[r] == nil { equipo[r] = o; nuevos.append(r.rawValue) }
         let ids = Set(builds.map { $0.id })
         let nuevasBuilds = c.builds.filter { !ids.contains($0.id) }
-        builds.append(contentsOf: nuevasBuilds)
+        builds.append(contentsOf: nuevasBuilds.map { $0.enCastellano() })
         if mismo && miParagon.tableros.isEmpty && !c.miParagon.tableros.isEmpty { miParagon = c.miParagon }
         let claves = Set(misDijes.map { Comparador.clave($0.nombre) })
         let dijesNuevos = c.misDijes.filter { mismo && !claves.contains(Comparador.clave($0.nombre)) }
