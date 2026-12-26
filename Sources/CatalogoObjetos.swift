@@ -61,11 +61,15 @@ enum CatalogoObjetos {
     /// o «Amuleto»/«Amuletos». Orden: nombre exacto → nombre parecido → primeras palabras.
     static func icono(nombre: String, casilla: String) -> String? {
         guard let c = alias[Comparador.clave(casilla)] else { return nil }
-        let k = Comparador.clave(nombre)
+        // Los sellos y dijes de las webs llegan en inglés: se buscan por su nombre en castellano.
+        var buscado = nombre
+        if c == "dije" || c == "sello" { buscado = TextoDije.nombre(nombre) }
+        if buscado == "Sello" { buscado = "Sello horádrico" }
+        let k = Comparador.clave(buscado)
         if k.isEmpty { return nil }
         let mem = c + ":" + k
         if let hecho = memoria[mem] { return hecho }
-        let r = buscar(k, nombre, tabla: porCasilla[c] ?? [:]).map { direccion($0) }
+        let r = buscar(k, buscado, tabla: porCasilla[c] ?? [:]).map { direccion($0) }
         memoria[mem] = .some(r)
         return r
     }

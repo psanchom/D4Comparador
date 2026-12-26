@@ -787,7 +787,7 @@ struct EquipoVista: View {
                     Baldosa(icono: r.icono, rareza: o.rareza, url: datos.iconoConocido(o, ranura: r), silueta: r.silueta, engarces: o.engarces)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(NombrePieza.titulo(o.nombre, r)).font(.subheadline.bold()).lineLimit(2).foregroundColor(o.rareza.color)
-                        Text(NombrePieza.subtitulo(o.nombre, r)).font(.caption).foregroundStyle(.secondary)
+                        Text(NombrePieza.debajo(o, r)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -808,11 +808,12 @@ struct EquipoVista: View {
             } label: {
                 HStack(spacing: 12) {
                     Baldosa(icono: r.icono,
-                            rareza: m.map { Datos.rareza(tipo: $0.tipo ?? "", poder: $0.poder) },
+                            rareza: m.flatMap { Datos.rarezaBuild($0) },
                             url: m.flatMap { Datos.dibujo($0, ranura: r) }, silueta: r.silueta, engarces: m?.engarces ?? [])
                     VStack(alignment: .leading, spacing: 2) {
                         Text(NombrePieza.titulo(titulo, r)).font(.subheadline.bold()).lineLimit(2)
-                        Text(m == nil ? "\(r.rawValue) · vacío" : "\(NombrePieza.subtitulo(titulo, r)) · solo lo que pide la build")
+                            .foregroundColor(m.flatMap { Datos.rarezaBuild($0) }?.color ?? Color.primary)
+                        Text(m == nil ? "\(r.rawValue) · vacío" : NombrePieza.subtitulo(m.flatMap { NombrePieza.esRasgo($0.poder) ? $0.poder : nil } ?? titulo, r))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }

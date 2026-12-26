@@ -37,7 +37,7 @@ extension Datos {
         for b in builds {
             if let m = b.metas[r], let u = m.iconoURL, let n = m.nombre, Comparador.clave(n) == mio { return u }
         }
-        return nil
+        return Self.dibujoGenerico(r)
     }
 
     /// Rareza de una pieza de build a partir del tipo que se leyó en la foto (igual que `Objeto.rareza`).
@@ -101,11 +101,7 @@ extension Datos {
                     if !propios.isEmpty { val[r] = propios }
                 }
                 pod[r] = m.poder
-                if let t = m.tipo {
-                    rar[r] = Self.rareza(tipo: t, poder: m.poder)
-                } else {
-                    rar[r] = m.poder.isEmpty && m.poderIngles == nil ? .comun : .legendario
-                }
+                rar[r] = Self.rarezaBuild(m) ?? .comun
             }
             var dj: [String: Nodo] = [:]
             for d in b.dijes ?? [] { dj[Comparador.clave(d.nombre)] = d }
@@ -421,11 +417,11 @@ struct EquipoComparado: View {
         return res
     }
 
-    /// Color del nombre de una pieza frente a la de la referencia.
-    private func colorPieza(_ r: Ranura, _ i: Int) -> Color {
-        guard i > 0, let a = fichas[0].objetos[r], !a.isEmpty else { return Color.primary }
-        guard let b = fichas[i].objetos[r], !b.isEmpty else { return Color.red }
-        return Comparador.clave(a) == Comparador.clave(b) ? Color.green : Color.orange
+    /// Marca si la pieza no es la misma que la de la referencia.
+    private func diferencia(_ r: Ranura, _ i: Int) -> (String, Color)? {
+        guard let a = fichas[0].objetos[r], !a.isEmpty else { return nil }
+        guard let b = fichas[i].objetos[r], !b.isEmpty else { return ("✗ Le falta", Color.red) }
+        return Comparador.clave(a) == Comparador.clave(b) ? ("✓ Igual", Color.green) : ("≠ Distinto", Color.orange)
     }
 
     private func hayPoderes(en r: Ranura) -> Bool {
@@ -449,9 +445,16 @@ struct EquipoComparado: View {
                                 ForEach(fichas.indices, id: \.self) { i in
                                     VStack(spacing: 4) {
                                         Baldosa(icono: r.icono, rareza: fichas[i].rarezas[r], url: fichas[i].iconos[r], silueta: r.silueta, engarces: fichas[i].engarces[r] ?? [])
-                                        Text(fichas[i].objetos[r] ?? "—").font(.caption2).lineLimit(2)
+                                        // Nombre con el color de su categoría, como en el equipo.
+                                        Text(fichas[i].objetos[r].map { NombrePieza.titulo($0, r) } ?? "—").font(.caption2).lineLimit(2)
                                             .multilineTextAlignment(.center)
-                                            .foregroundStyle(colorPieza(r, i))
+                                            .foregroundStyle(fichas[i].rarezas[r]?.color ?? Color.primary)
+                                        if let n = fichas[i].objetos[r], NombrePieza.esRasgo(n) {
+                                            Text(n).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                        }
+                                        if i > 0, let marca = diferencia(r, i) {
+                                            Text(marca.0).font(.caption2.bold()).foregroundStyle(marca.1)
+                                        }
                                     }
                                     .frame(maxWidth: .infinity)
                                 }

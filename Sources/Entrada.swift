@@ -115,6 +115,16 @@ enum NombresOficiales {
     }()
 
     static func es(_ ingles: String) -> String? { tabla[clave(ingles)] }
+
+    private static let clavesUnicos: Set<String> = {
+        guard let url = Bundle.main.url(forResource: "nombres_es", withExtension: "json"),
+              let datos = try? Data(contentsOf: url),
+              let r = try? JSONDecoder().decode(Raiz.self, from: datos) else { return [] }
+        return Set(r.unicos.flatMap { [clave($0.key), clave($0.value)] })
+    }()
+
+    /// True si el nombre (en inglés o en castellano) es el de un único.
+    static func esUnico(_ nombre: String) -> Bool { clavesUnicos.contains(clave(nombre)) }
 }
 
 enum Traductor {

@@ -18,6 +18,14 @@ enum NombrePieza {
         }
     }
 
+    /// Misma fila para mis piezas y las de una build: debajo, el rasgo si es legendario; si no, la ranura.
+    static func debajo(_ o: Objeto, _ ranura: Ranura) -> String {
+        if esRasgo(o.nombre) { return o.nombre }
+        let a = o.aspecto.trimmingCharacters(in: .whitespacesAndNewlines)
+        if o.rareza == .legendario, esRasgo(a), !a.contains("\n") { return a }
+        return ranura.rawValue
+    }
+
     static func subtitulo(_ nombre: String, _ ranura: Ranura) -> String {
         esRasgo(nombre) ? nombre : ranura.rawValue
     }
@@ -96,13 +104,20 @@ enum NombreBuild {
 
 /// Sellos y dijes de las webs, en castellano al enseñarlos (lo guardado no cambia).
 enum TextoDije {
-    /// «Fer of the Crucible» → «Fer de Crisol de vesania»; los únicos, con la tabla oficial.
+    /// «Fer of the Crucible» → «Fer del crisol», como en el catálogo (así también sale su icono);
+    /// los únicos, con la tabla oficial.
     static func nombre(_ s: String) -> String {
         if let r = s.range(of: " of ") {
-            var conjunto = String(s[r.upperBound...])
-            if conjunto.hasPrefix("the ") { conjunto = String(conjunto.dropFirst(4)) }
-            if let c = ConjuntosTalisman.todos.first(where: { $0.nombreEn.hasSuffix(conjunto) }) {
-                return String(s[..<r.lowerBound]) + " de " + c.nombreEs
+            var resto = String(s[r.upperBound...])
+            if resto.hasPrefix("the ") { resto = String(resto.dropFirst(4)) }
+            if let c = ConjuntosTalisman.todos.first(where: { $0.nombreEn.hasSuffix(resto) }) {
+                let de: String
+                switch c.nombreEs {
+                case "Crisol de vesania": de = " del crisol"
+                case "Furia de Sescheron": de = " de la Furia de Sescheron"
+                default: de = " de " + c.nombreEs
+                }
+                return String(s[..<r.lowerBound]) + de
             }
         }
         return Traductor.es(s)

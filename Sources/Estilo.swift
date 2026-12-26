@@ -63,6 +63,8 @@ enum Rareza: String, CaseIterable {
 extension Objeto {
     var rareza: Rareza {
         if let m = rarezaManual, let r = Rareza(rawValue: m) { return r }
+        // Una pieza que solo trae el rasgo es legendaria, igual que en las builds.
+        if NombrePieza.esRasgo(nombre) { return .legendario }
         // Míticos conocidos por su nombre (la foto no siempre dice «mítico» y el OCR cambia letras).
         let k = Comparador.clave(nombre)
         for m in Rareza.miticosConocidos where k.contains(m) { return .mitico }
