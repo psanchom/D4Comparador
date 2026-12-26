@@ -435,6 +435,15 @@ final class Datos: ObservableObject {
             builds.append(b)
         }
         activa = b.id
+
+        // Corrige automáticamente el Paragon importado: resuelve nombres ES/EN,
+        // fija planoID y coloca los tableros/nodos sin que el usuario haga nada.
+        if let clase = b.clase {
+            normalizarParagonBuild(id: b.id, clase: clase)
+        }
+        if let i = builds.firstIndex(where: { $0.id == b.id }) {
+            b = builds[i]
+        }
         _ = traducirTodo()
 
         let piezas = b.equipo?.count ?? b.metas.count
@@ -524,6 +533,139 @@ final class Datos: ObservableObject {
         guard let i = builds.firstIndex(where: { $0.id == id }) else { return }
         if builds[i].paragon == nil { builds[i].paragon = Paragon() }
         while (builds[i].paragon?.tableros.count ?? 0) < n { builds[i].paragon?.tableros.append(Tablero()) }
+    }
+
+    /// Normaliza un Paragon recién importado sin intervención del usuario:
+    /// - resuelve tablero/glifo/nodo por nombre EN o ES;
+    /// - fija planoID y cinco posiciones reales;
+    /// - conserva y valida las casillas activas;
+    /// - coloca automáticamente los tableros según posiciones o puertas activas.
+    func normalizarParagonBuild(id: UUID, clase: Clase) {
+        guard let bi = builds.firstIndex(where: { $0.id == id }),
+              var paragon = builds[bi].paragon else { return }
+
+        var gastados = 0
+        for i in paragon.tableros.indices {
+            var t = paragon.tableros[i]
+
+            var plano: PlanoTablero?
+            if let idPlano = t.planoID, !idPlano.isEmpty {
+                plano = Planos.porID(idPlano)
+            }
+            if plano == nil, !t.nombre.isEmpty {
+                plano = Planos.buscar(t.nombre, clase: clase)
+            }
+
+            if let p = plano {
+                t.planoID = p.id
+                if t.nombre.isEmpty { t.nombre = p.nombre }
+
+                if i == 0, t.mapaX == nil || t.mapaY == nil {
+                    t.mapaX = 0; t.mapaY = 0
+                }
+
+                if let activos = t.activosLista {
+                    t.activosLista = activos.filter { p.porIndice[$0] != nil }.sorted()
+                    gastados += t.activosLista?.count ?? 0
+                }
+
+                if !t.glifo.isEmpty {
+                    if let es = CatalogoMaxroll.glifoES(t.glifo, clase: clase)
+                        ?? ParagonES.glifo(t.glifo, clase: clase)?.es {
+                        t.glifo = es
+                    } else if let g = ParagonES.glifos(de: clase).first(where: {
+                        Comparador.clave($0.es) == Comparador.clave(t.glifo)
+                    }) {
+                        t.glifo = g.es
+                    }
+                }
+
+                if t.nodosLista == nil {
+                    t.nodosLista = (t.activosLista ?? []).compactMap { casilla -> Nodo? in
+                        guard let n = p.porIndice[casilla], n.tipo != .normal,
+                              n.tipo != .puerta, n.tipo != .hueco else { return nil }
+                        var nombre = p.nombreEs(n)
+                        if n.tipo == .raro, let raro = GuiaNodos.raro(p.id, n.nombre) {
+                            nombre = raro.es
+                        } else if n.tipo == .legendario, let legendario = GuiaNodos.legendario(p.id) {
+                            nombre = legendario.nombre
+                        }
+                        if let oficial = Traductor.es(n.nombre), oficial != n.nombre { nombre = oficial }
+                        if nombre.isEmpty { return nil }
+                        var nodo = Nodo()
+                        nodo.nombre = nombre
+                        nodo.texto = n.nombre
+                        return nodo
+                    }
+                }
+            }
+
+            paragon.tableros[i] = t
+        }
+
+        paragon.gastados = gastados > 0 ? gastados : paragon.gastados
+        // Completa solo la estructura fija de cinco tableros. Los tableros sin datos
+        // siguen visibles como «vacíos», pero nunca se inventan nombres, nodos ni glifos.
+        while paragon.tableros.count < 5 { paragon.tableros.append(Tablero()) }
+        builds[bi].paragon = paragon
+
+        colocarTablerosImportadosBuild(id: id, clase: clase)
+    }
+
+    /// Coloca el tablero inicial y los siguientes automáticamente basándose en las puertas activas.
+    func colocarTablerosImportadosBuild(id: UUID, clase: Clase) {
+        guard let bi = builds.firstIndex(where: { $0.id == id }),
+              var paragon = builds[bi].paragon else { return }
+
+        var ocupadas: [(Int, Int)] = []
+        if var primero = paragon.tableros.first {
+            primero.mapaX = 0
+            primero.mapaY = 0
+            primero.giro = 0
+            paragon.tableros[0] = primero
+            ocupadas.append((0, 0))
+        }
+
+        for i in 1..<paragon.tableros.count {
+            var t = paragon.tableros[i]
+            if let x = t.mapaX, let y = t.mapaY, !ocupadas.contains(where: { $0 == (x, y) }) {
+                ocupadas.append((x, y)); paragon.tableros[i] = t; continue
+            }
+
+            guard t.planoID.flatMap({ Planos.porID($0) }) != nil
+                    || Planos.buscar(t.nombre, clase: clase) != nil else { continue }
+
+            var puesto = false
+            for j in (0..<i).reversed() {
+                let base = paragon.tableros[j]
+                guard let bx = base.mapaX, let by = base.mapaY else { continue }
+                let activos = Set(base.activosLista ?? [])
+                let planoBase = base.planoID.flatMap({ Planos.porID($0) })
+                    ?? Planos.buscar(base.nombre, clase: clase)
+                guard let planoBase else { continue }
+
+                for lado in Lado.allCases {
+                    let vector = lado.vector
+                    let x = bx + vector.0
+                    let y = by + vector.1
+                    if ocupadas.contains(where: { $0 == (x, y) }) { continue }
+                    let tienePuertaActiva = planoBase.nodos.contains { n in
+                        n.tipo == .puerta && activos.contains(n.id)
+                    }
+                    if tienePuertaActiva {
+                        t.mapaX = x; t.mapaY = y
+                        paragon.tableros[i] = t
+                        ocupadas.append((x, y))
+                        puesto = true
+                        break
+                    }
+                }
+                if puesto { break }
+            }
+
+        }
+
+        builds[bi].paragon = paragon
     }
 
     /// Pasa a un tablero lo leído de una foto o de una web, sin tocar su posición ni sus nodos marcados.

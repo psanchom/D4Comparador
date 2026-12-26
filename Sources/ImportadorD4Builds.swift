@@ -334,9 +334,15 @@ enum ImportadorD4Builds {
         var brutas = (p["boards"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }
         guard !brutas.isEmpty else { return nil }
         brutas.sort { a, b in
-            let x = Int((a["boardNumber"] as? String) ?? "") ?? Int.max
-            let y = Int((b["boardNumber"] as? String) ?? "") ?? Int.max
-            return x < y
+            let nx = Int((a["boardNumber"] as? String) ?? "")
+            let ny = Int((b["boardNumber"] as? String) ?? "")
+            if let x = nx, let y = ny, x != y { return x < y }
+            let wx = (a["name"] as? String ?? "").lowercased()
+            let wy = (b["name"] as? String ?? "").lowercased()
+            let ix = wx.contains("start") || wx.contains("inicial")
+            let iy = wy.contains("start") || wy.contains("inicial")
+            if ix != iy { return ix }
+            return wx < wy
         }
         var planos: [String: PlanoTablero] = [:]
         var claves: [String] = []
@@ -365,8 +371,11 @@ enum ImportadorD4Builds {
                     if !glifosSinTraducir.contains(g) { glifosSinTraducir.append(g) }
                 }
             }
-            let k = Comparador.clave(web)
+            var k = Comparador.clave(web)
+            if k.isEmpty { k = Comparador.clave(pl.en) }
             planos[k] = pl
+            planos[Comparador.clave(pl.en)] = pl
+            planos[Comparador.clave(pl.es)] = pl
             claves.append(k)
             tableros.append(t)
         }
@@ -396,6 +405,23 @@ enum ImportadorD4Builds {
             tableros[i].activosLista = lista
             tableros[i].puntos = lista.count
             gastados += lista.count
+
+            let plano = planos[claves[i]]
+            tableros[i].nodosLista = plano.map { p in
+                lista.compactMap { casilla -> Nodo? in
+                    guard let n = p.porIndice[casilla], n.tipo != .normal,
+                          n.tipo != .puerta, n.tipo != .hueco else { return nil }
+                    var nombre = p.nombreEs(n)
+                    if n.tipo == .raro, let raro = GuiaNodos.raro(p.id, n.nombre) { nombre = raro.es }
+                    if n.tipo == .legendario, let leyenda = GuiaNodos.legendario(p.id) { nombre = leyenda.nombre }
+                    if let oficial = Traductor.es(n.nombre), oficial != n.nombre { nombre = oficial }
+                    guard !nombre.isEmpty else { return nil }
+                    var nodo = Nodo()
+                    nodo.nombre = nombre
+                    nodo.texto = n.nombre
+                    return nodo
+                }
+            }
         }
         var res = Paragon()
         res.tableros = tableros
