@@ -381,10 +381,11 @@ enum ImportadorD4Builds {
         }
         guard !tableros.isEmpty else { return nil }
         // La app pone el tablero inicial en (0, 0): el resto se mueve con él para conservar el dibujo de la web.
+        // En D4Builds la `y` crece hacia arriba y en el mapa de la app hacia abajo: por eso se invierte.
         if let x0 = tableros[0].mapaX, let y0 = tableros[0].mapaY {
             for i in tableros.indices {
                 tableros[i].mapaX = tableros[i].mapaX.map { $0 - x0 }
-                tableros[i].mapaY = tableros[i].mapaY.map { $0 - y0 }
+                tableros[i].mapaY = tableros[i].mapaY.map { y0 - $0 }
             }
         }
         if tableros.contains(where: { $0.mapaX == nil || $0.mapaY == nil }) {
