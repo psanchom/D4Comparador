@@ -261,12 +261,11 @@ struct TableroLienzo: View {
     }
 }
 
-/// Pantalla de un tablero exacto: marca los nodos que llevas y los de la build, y compáralos.
+/// Pantalla de un tablero exacto: marca los nodos de su dueño (mi personaje o una build). Para comparar está «Comparar».
 struct TableroExacto: View {
     @EnvironmentObject var datos: Datos
     let buildID: UUID?
     let indice: Int
-    @State private var capa: Capa = .comparar
     @State private var celda: CGFloat = 26      // zoom: se cambia pellizcando sobre el tablero
     @State private var celdaBase: CGFloat = 26
     @State private var seleccion: Int?
@@ -280,22 +279,13 @@ struct TableroExacto: View {
         if let p = plano, !lista.contains(where: { $0.id == p.id }) { lista.append(p) }
         return lista
     }
-    private var mio: Set<Int> { datos.marcas(mios: true, buildID: buildID, indice: indice) }
-    private var build: Set<Int> { datos.marcas(mios: false, buildID: buildID, indice: indice) }
-    private var giroMio: Int { datos.miParagon.tableros[safe: indice]?.giro ?? 0 }
-    private var giroBuild: Int { datos.tableroDeBuild(buildID, indice)?.giro ?? 0 }
+    private var esMio: Bool { buildID == nil }
+    private var capa: Capa { esMio ? .mia : .build }
+    private var marcados: Set<Int> { datos.marcas(mios: esMio, buildID: buildID, indice: indice) }
 
-    /// Tablero (tuyo o de la build) cuyo glifo se dibuja y se calcula según la capa.
+    /// Tablero cuyo glifo se dibuja y se calcula.
     private var tabGlifo: Tablero? {
-        let m = datos.miParagon.tableros[safe: indice]
-        let b = datos.tableroDeBuild(buildID, indice)
-        switch capa {
-        case .build: return b
-        case .mia: return m
-        case .comparar:
-            let lleva = !(m?.glifoNombreFoto ?? m?.glifo ?? "").isEmpty
-            return lleva ? m : b
-        }
+        esMio ? datos.miParagon.tableros[safe: indice] : datos.tableroDeBuild(buildID, indice)
     }
     private var glifoInfo: GlifoInfo? {
         tabGlifo.flatMap { GlifoCalculo.glifo(de: $0, clase: datos.clase) }
@@ -315,28 +305,22 @@ struct TableroExacto: View {
         List {
             if let p = plano {
                 Section {
-                    Picker("Capa", selection: $capa) {
-                        ForEach(Capa.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    if indice > 0 && capa != .comparar {
+                    if indice > 0 {
                         Button {
-                            if capa == .build { datos.girarBuild(buildID, indice) } else { datos.girarMio(indice) }
+                            if esMio { datos.girarMio(indice) } else { datos.girarBuild(buildID, indice) }
                         } label: {
                             Label("Girar el tablero", systemImage: "rotate.right")
                         }
                     }
-                    Text(capa == .comparar
-                         ? "Verde: lo tenéis los dos · Rojo: lo tiene la build y a ti te falta · Naranja: lo tienes tú y la build no. Toca una casilla para ver cuál es."
-                         : "Toca las casillas para marcar o desmarcar las que tiene \(capa == .mia ? "tu tablero" : "la build"). Pellizca para acercar o alejar.")
+                    Text("Toca las casillas para marcar o desmarcar las que tiene este tablero. Pellizca para acercar o alejar.")
                         .font(.footnote)
                 }
                 .listRowBackground(Color.clear)
                 Section {
                     ScrollView([.horizontal, .vertical]) {
-                        TableroLienzo(plano: p, build: build, mio: mio, capa: capa, celda: celda,
+                        TableroLienzo(plano: p, build: esMio ? [] : marcados, mio: esMio ? marcados : [], capa: capa, celda: celda,
                                       seleccion: seleccion,
-                                      giro: capa == .build ? giroBuild : giroMio,
+                                      giro: tabGlifo?.giro ?? 0,
                                       glifo: glifoId, glifoNombre: glifoNombreDibujo, radioGlifo: glifoRadioDibujo) { i in tocar(i, p) }
                             .padding(4)
                     }
@@ -355,16 +339,13 @@ struct TableroExacto: View {
                         FichaLegendario(tablero: p.id)
                     }.listRowBackground(Color.clear)
                 }
-                if let r = GlifoCalculo.evaluar(plano: p, activos: capa == .build ? build : mio, tablero: tabGlifo) {
+                if let r = GlifoCalculo.evaluar(plano: p, activos: marcados, tablero: tabGlifo) {
                     Section("Glifo del tablero") { ResumenGlifoVista(r: r) }.listRowBackground(Color.clear)
                 }
                 if let s = seleccion, let n = p.porIndice[s] {
                     Section("Casilla elegida") {
                         Text(descripcion(n, p)).font(.subheadline.bold())
                         detalleGuia(n, p)
-                        if capa == .comparar {
-                            Text(estadoTexto(s)).font(.footnote)
-                        }
                     }.listRowBackground(Color.clear)
                 }
                 resumen(p)
@@ -372,16 +353,9 @@ struct TableroExacto: View {
                     NavigationLink("Marcar desde una foto") {
                         MarcasDesdeFoto(plano: p, buildID: buildID, indice: indice).environmentObject(datos)
                     }
-                    Button("Copiar marcas de la build a mi tablero") {
-                        datos.modificarMarcas(mios: true, buildID: buildID, indice: indice, plano: p.id) { $0 = build }
+                    Button("Borrar las marcas de este tablero", role: .destructive) {
+                        datos.modificarMarcas(mios: esMio, buildID: buildID, indice: indice, plano: p.id) { $0 = [] }
                     }
-                    Button("Copiar mis marcas a la build") {
-                        datos.modificarMarcas(mios: false, buildID: buildID, indice: indice, plano: p.id) { $0 = mio }
-                    }
-                    Button("Borrar marcas de «\(capa == .build ? "la build" : "mi tablero")»", role: .destructive) {
-                        datos.modificarMarcas(mios: capa != .build, buildID: buildID, indice: indice, plano: p.id) { $0 = [] }
-                    }
-                    .disabled(capa == .comparar)
                 }.listRowBackground(Color.clear)
             }
             Section("Tablero del juego") {
@@ -404,8 +378,7 @@ struct TableroExacto: View {
     private func tocar(_ i: Int, _ p: PlanoTablero) {
         guard p.porIndice[i] != nil else { seleccion = nil; return }
         seleccion = i
-        guard capa != .comparar else { return }
-        datos.modificarMarcas(mios: capa == .mia, buildID: buildID, indice: indice, plano: p.id) { s in
+        datos.modificarMarcas(mios: esMio, buildID: buildID, indice: indice, plano: p.id) { s in
             if s.contains(i) { s.remove(i) } else { s.insert(i) }
         }
     }
@@ -455,36 +428,13 @@ struct TableroExacto: View {
         return t
     }
 
-    private func estadoTexto(_ i: Int) -> String {
-        switch (build.contains(i), mio.contains(i)) {
-        case (true, true): return "Lo tenéis los dos."
-        case (true, false): return "Lo tiene la build y a ti te falta."
-        case (false, true): return "Lo tienes tú y la build no."
-        default: return "Nadie lo tiene marcado."
-        }
-    }
-
     @ViewBuilder private func resumen(_ p: PlanoTablero) -> some View {
-        let cb = p.cuenta(build), cm = p.cuenta(mio)
-        Section("Nodos marcados (build / tú)") {
+        let c = p.cuenta(marcados)
+        Section("Nodos marcados") {
             ForEach([TipoNodo.normal, .magico, .raro, .legendario, .hueco], id: \.rawValue) { t in
-                let b = cb[t] ?? 0, m = cm[t] ?? 0
-                LabeledContent(t.nombre) {
-                    Text("\(b) / \(m)").foregroundStyle(b == 0 && m == 0 ? Color.secondary
-                        : (m == b ? Color.green : (m < b ? Color.red : Color.orange)))
-                }
+                LabeledContent(t.nombre, value: "\(c[t] ?? 0)")
             }
-            LabeledContent("Total", value: "\(build.count) / \(mio.count)")
-            let faltan = p.nodos.filter { build.contains($0.id) && !mio.contains($0.id) && !$0.nombre.isEmpty }
-            if !faltan.isEmpty {
-                Text("Te faltan: " + faltan.map { p.nombreEs($0) }.joined(separator: ", "))
-                    .font(.footnote).foregroundStyle(Color.red)
-            }
-            let sobran = p.nodos.filter { mio.contains($0.id) && !build.contains($0.id) && !$0.nombre.isEmpty }
-            if !sobran.isEmpty && !build.isEmpty {
-                Text("Tienes de más: " + sobran.map { p.nombreEs($0) }.joined(separator: ", "))
-                    .font(.footnote).foregroundStyle(Color.orange)
-            }
+            LabeledContent("Total", value: "\(marcados.count)")
         }.listRowBackground(Color.clear)
     }
 }
