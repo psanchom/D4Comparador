@@ -177,10 +177,14 @@ struct DanoVista: View {
 
     @ViewBuilder private var seccionAjustes: some View {
                 Section("Modelo") {
-                    Toggle("Fórmula de la guía InfinityBuilds", isOn: Binding(
-                        get: { datos.dano.usaFormulaGuia },
-                        set: { datos.dano.formulaGuia = $0 }))
-                    Text("Activada: crítico, vulnerable y elemental son zonas que multiplican aparte. Desactivada: la fórmula antigua, con todo sumado en un solo grupo.")
+                    Picker("Fórmula de daño", selection: Binding<ModeloDano>.init(
+                        get: { datos.dano.modeloDano },
+                        set: { datos.dano.modeloDano = $0 })) {
+                        ForEach(ModeloDano.allCases) { modelo in
+                            Text(modelo.rawValue).tag(modelo)
+                        }
+                    }
+                    Text("La fórmula seleccionada se usará para todos los cálculos de daño.")
                         .font(.footnote)
                     Picker("Elemento de la habilidad", selection: Binding<Campo?>(
                         get: { datos.dano.habilidad.elemento },

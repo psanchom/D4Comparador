@@ -163,13 +163,22 @@ struct DatosDano: Codable {
     var factor: Double?                  // calibración: real / estimado
     var misHabilidades: [String: EstadoHabilidad]?   // puntos y uso de cada habilidad (Habilidades.swift)
     var mCrit: Double?                   // [x]% solo sobre el daño crítico (lo pone el cálculo de glifos)
-    var formulaGuia: Bool?               // nil = activada. false = la fórmula antigua (todo en un solo grupo aditivo)
+    /// Modelo de fórmula de daño a utilizar.
+    enum ModeloDano: String, CaseIterable, Identifiable {
+        case copilot = "Copilot (experimental)"
+        case infinity = "InfinityBuilds (guía)"
+        case clasica = "Clásica (antigua)"
+        var id: String { rawValue }
+    }
+    
+    var modeloDano: ModeloDano = .infinity // selección por defecto: fórmula de la guía
     var sinGritos: Bool?        // true = calcular sin gritos ni Cólera activos
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
     var sinArrollamiento: Bool? // true = calcular sin cargas de arrollamiento
     var danoEnTiempo: Bool?     // true = el daño que se calcula es en el tiempo (sangrado…)
     var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
-    var usaFormulaGuia: Bool { formulaGuia ?? true }
+    /// Verdadero si se usa la fórmula de la guía (InfinityBuilds), falso si la antigua.
+    var usaFormulaGuia: Bool { modeloDano == .infinity }
     var usaAutomaticos: Bool { automatico ?? true }
     
     /// Rango total de Paragon (puntos totales desbloqueados). Se usa para calcular
@@ -226,7 +235,9 @@ enum Dano {
         let cm = 1 + (d.mCrit ?? 0) / 100
         let mult = d.multiplicadores.reduce(1.0) { $0 * (1 + $1 / 100) }
 
-        if d.usaFormulaGuia {
+        // Seleccionar fórmula según el modelo elegido
+        switch d.modeloDano {
+        case .infinity:
             // Fórmula de la guía de InfinityBuilds (Lord of Hatred):
             // arma × habilidad × atributo × A × B1 × B2 × B3 × D
             //   A  = 1 + suma de los % de daño (sin crítico, vulnerable ni elemental)
@@ -239,16 +250,39 @@ enum Dano {
             let critico = (1 - prob) + prob * (1 + csd) * d.criticoBase * cm
             let vul = d.vulnerable ? d.vulnerableBase : 1
             return arma * porc / 100 * fuerza * (1 + a) * critico * b2 * b3 * mult * vul * (d.factor ?? 1)
-        }
 
-        var aditivo = 0.0
-        for c in Campo.aditivos where d.aplican.contains(c) {
-            if c == .vulnerable && !d.vulnerable { continue }
-            aditivo += v(c) / 100
+        case .clasica:
+            // Fórmula antigua: todo en un solo grupo aditivo
+            var aditivo = 0.0
+            for c in Campo.aditivos where d.aplican.contains(c) {
+                if c == .vulnerable && !d.vulnerable { continue }
+                aditivo += v(c) / 100
+            }
+            let esperado = (1 - prob) * (1 + aditivo) + prob * (1 + aditivo + csd) * d.criticoBase * cm
+            let vul = d.vulnerable ? d.vulnerableBase : 1
+            return arma * porc / 100 * fuerza * esperado * mult * vul * (d.factor ?? 1)
+
+        case .copilot:
+            // Fórmula experimental Copilot
+            func v2(_ c: Campo) -> Double { d.valores[c] ?? 0 }
+            let arma2 = v2(d.habilidad.arma)
+            let habilidad2 = d.habilidad.porcentaje
+            guard arma2.isFinite, habilidad2.isFinite, arma2 > 0, habilidad2 > 0 else { return 0 }
+            let atributo = 1 + max(0, v2(.fuerza)) / 900
+            let prob2 = min(1, max(0, v2(.probCritico) / 100))
+            var aditivos = 0.0
+            for campo in Campo.aditivos where d.aplican.contains(campo) {
+                if campo == .vulnerable || campo == .sobrepoder { continue }
+                aditivos += v2(campo) / 100
+            }
+            let critico2 = (1 - prob2) + prob2 * max(0, d.criticoBase) *
+                (1 + max(0, v2(.danoCritico)) / 100) * (1 + max(0, d.mCrit ?? 0) / 100)
+            let elemental = d.habilidad.elemento.map { 1 + v2($0) / 100 } ?? 1
+            let extras = d.multiplicadores.reduce(1.0) { $0 * max(0, 1 + $1 / 100) }
+            let resultado = arma2 * habilidad2 / 100 * atributo * max(0, 1 + aditivos) *
+                critico2 * elemental * extras * max(0, d.factor ?? 1)
+            return resultado.isFinite ? resultado : 0
         }
-        let esperado = (1 - prob) * (1 + aditivo) + prob * (1 + aditivo + csd) * d.criticoBase * cm
-        let vul = d.vulnerable ? d.vulnerableBase : 1
-        return arma * porc / 100 * fuerza * esperado * mult * vul * (d.factor ?? 1)
     }
 
     /// Ataques por segundo que puede tener un arma.
