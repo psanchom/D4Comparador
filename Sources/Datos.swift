@@ -438,9 +438,7 @@ final class Datos: ObservableObject {
 
         // Corrige automáticamente el Paragon importado: resuelve nombres ES/EN,
         // fija planoID y coloca los tableros/nodos sin que el usuario haga nada.
-        if let clase = b.clase {
-            normalizarParagonBuild(id: b.id, clase: clase)
-        }
+        normalizarParagonBuild(id: b.id, clase: b.clase ?? .barbaro)
         if let i = builds.firstIndex(where: { $0.id == b.id }) {
             b = builds[i]
         }
@@ -590,7 +588,8 @@ final class Datos: ObservableObject {
                         } else if n.tipo == .legendario, let legendario = GuiaNodos.legendario(p.id) {
                             nombre = legendario.nombre
                         }
-                        if let oficial = Traductor.es(n.nombre), oficial != n.nombre { nombre = oficial }
+                        let oficial = Traductor.es(n.nombre)
+                        if oficial != n.nombre { nombre = oficial }
                         if nombre.isEmpty { return nil }
                         var nodo = Nodo()
                         nodo.nombre = nombre

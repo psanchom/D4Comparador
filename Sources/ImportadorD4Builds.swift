@@ -414,7 +414,8 @@ enum ImportadorD4Builds {
                     var nombre = p.nombreEs(n)
                     if n.tipo == .raro, let raro = GuiaNodos.raro(p.id, n.nombre) { nombre = raro.es }
                     if n.tipo == .legendario, let leyenda = GuiaNodos.legendario(p.id) { nombre = leyenda.nombre }
-                    if let oficial = Traductor.es(n.nombre), oficial != n.nombre { nombre = oficial }
+                    let oficial = Traductor.es(n.nombre)
+                    if oficial != n.nombre { nombre = oficial }
                     guard !nombre.isEmpty else { return nil }
                     var nodo = Nodo()
                     nodo.nombre = nombre
