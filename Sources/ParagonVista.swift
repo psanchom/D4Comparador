@@ -598,7 +598,13 @@ struct EditarTablero: View {
                 }
                 Picker("Glifo (lista del juego)", selection: glifoLista) {
                     Text("Sin elegir").tag("")
-                    ForEach(ParagonES.glifos(de: datos.clase)) { Text($0.es).tag($0.es) }
+                    ForEach(ParagonES.glifos(de: datos.clase).filter {
+                        $0.es == glifoLista.wrappedValue || datos.tableroConGlifo($0.es, salvo: indice) == nil
+                    }) { Text($0.es).tag($0.es) }
+                }
+                if let j = datos.tableroConGlifo(glifoLista.wrappedValue, salvo: indice) {
+                    Text("Repetido: este glifo ya está en el tablero \(j + 1). Cambia uno de los dos.")
+                        .font(.footnote).foregroundStyle(Color.red)
                 }
                 if let r = glifoCalc {
                     ResumenGlifoVista(r: r)
@@ -681,7 +687,9 @@ struct EditarTablero: View {
         }
         .sheet(item: $hoja) { h in
             if h == .glifo {
-                AnadirNodo(titulo: "Añadir mi glifo", varios: false) { datos.guardarGlifoMio($0, indice: indice) }
+                AnadirNodo(titulo: "Añadir mi glifo", varios: false, validar: { n in
+                    datos.tableroConGlifo(n.nombre, salvo: indice).map { "Ese glifo ya está en el tablero \($0 + 1)." }
+                }) { datos.guardarGlifoMio($0, indice: indice) }
             } else {
                 AnadirNodo { datos.anadirNodoMio($0, indice: indice) }
             }

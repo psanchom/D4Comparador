@@ -508,6 +508,7 @@ final class Datos: ObservableObject {
     }
 
     func guardarGlifoMio(_ n: Nodo, indice: Int) {
+        guard tableroConGlifo(n.nombre, salvo: indice) == nil else { return }   // no se repiten
         asegurarTableros(indice + 1)
         miParagon.tableros[indice].aplicarGlifo(n)
     }
@@ -672,8 +673,8 @@ final class Datos: ObservableObject {
         asegurarTableros(indice + 1)
         var m = miParagon.tableros[indice]
         if !t.nombre.isEmpty { m.nombre = t.nombre }
-        if !t.glifo.isEmpty && m.glifoNombreFoto == nil { m.glifo = t.glifo }
-        if let g = t.glifoNombreFoto { m.glifoNombreFoto = g }
+        if !t.glifo.isEmpty && m.glifoNombreFoto == nil && tableroConGlifo(t.glifo, salvo: indice) == nil { m.glifo = t.glifo }
+        if let g = t.glifoNombreFoto, tableroConGlifo(g, salvo: indice) == nil { m.glifoNombreFoto = g }
         if t.puntos != nil { m.puntos = t.puntos }
         for a in Tablero.atributos where t[keyPath: a.ruta] != nil { m[keyPath: a.ruta] = t[keyPath: a.ruta] }
         miParagon.tableros[indice] = m
@@ -933,5 +934,24 @@ final class Datos: ObservableObject {
     }
     private static func cargar<T: Decodable>(_ clave: String) -> T? {
         UserDefaults.standard.data(forKey: clave).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+}
+
+// MARK: Cada glifo, en un solo tablero
+
+extension Datos {
+    /// Mi tablero (0 = el 1), distinto de `salvo`, que ya lleva ese glifo. nil si está libre.
+    func tableroConGlifo(_ nombre: String, salvo: Int) -> Int? {
+        func clave(_ s: String) -> String {
+            Glifos.buscar(s, clase: clase)?.id ?? Comparador.clave(Traductor.es(s))
+        }
+        let buscado = clave(nombre)
+        guard !buscado.isEmpty else { return nil }
+        return miParagon.tableros.indices.first { i in
+            guard i != salvo else { return false }
+            let t = miParagon.tableros[i]
+            if let g = GlifoCalculo.glifo(de: t, clase: clase) { return g.id == buscado }
+            return clave(t.glifoNombreFoto ?? t.glifo) == buscado
+        }
     }
 }
