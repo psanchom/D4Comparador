@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.68)
+# D4 Comparador (versión 0.70)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -33,9 +33,10 @@ Si falla la compilación, pega el error en el chat.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
 
-## Novedades 0.68
-- Comparar → «Mapa de mis tableros» (Sources/MapaComparado.swift, archivo NUEVO): sustituye a la pantalla «Paragon» de puntos. Enseña los tableros colocados como en el mapa; eliges «Los dos», uno u otro. Verde: los dos · Rojo: solo la referencia ★ · Naranja: solo el otro. Toca un tablero para verlo en grande (solo mirar).
+## Novedades 0.70
+- Comparar → «Paragon»: verde = mismo tablero y glifo en la misma posición; naranja = los mismos en otra posición; rojo = diferente. Cada tablero muestra la misma cifra que «Qué aporta cada pieza» (lo que pierdes si lo quitas; hace falta la hoja de daño de ese personaje o build).
 - Mi personaje y builds: el tablero se abre solo con sus propios nodos, sin capa «Comparar» ni «Copiar marcas».
+- Sources/MapaComparado.swift (de la 0.68) queda vacío y se puede borrar.
 - Sin compilar aquí: si Codemagic da algún error, pégalo en el chat.
 
 ## Novedades 0.65
