@@ -284,7 +284,12 @@ struct EditarObjeto: View {
     private func valorLinea(_ id: UUID) -> Binding<Double> {
         Binding(
             get: { obj.wrappedValue.afijos.first { $0.id == id }?.valor ?? 0 },
-            set: { v in cambiarLineas { l in if let i = l.firstIndex(where: { $0.id == id }) { l[i].valor = v } } })
+            set: { v in cambiarLineas { l in
+                if let i = l.firstIndex(where: { $0.id == id }) {
+                    l[i].valor = v
+                    l[i].valorTexto = nil   // el número escrito a mano manda sobre el de la web
+                }
+            } })
     }
 
     private func tipoLinea(_ id: UUID) -> Binding<TipoAfijo> {
@@ -335,8 +340,15 @@ struct EditarObjeto: View {
                     VStack(alignment: .leading, spacing: 4) {
                         FilaAfijoColor(linea: l)
                         HStack {
-                            TextField("0", value: valorLinea(l.id), format: .number)
-                                .keyboardType(.decimalPad).textFieldStyle(.roundedBorder).frame(maxWidth: 110)
+                            if l.esLibre {
+                                // Línea de la web: su número es el de la fuente (o «—» si no lo trae).
+                                Text(l.valorTexto ?? "—")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .frame(maxWidth: 110, alignment: .trailing)
+                            } else {
+                                TextField("0", value: valorLinea(l.id), format: .number)
+                                    .keyboardType(.decimalPad).textFieldStyle(.roundedBorder).frame(maxWidth: 110)
+                            }
                             Picker("Tipo", selection: tipoLinea(l.id)) {
                                 ForEach(TipoAfijo.allCases) { Text($0.rawValue).tag($0) }
                             }
@@ -361,7 +373,7 @@ struct EditarObjeto: View {
             } header: {
                 Text("Afijos")
             } footer: {
-                Text("Si un afijo sale dos veces, añádelo otra vez: salen las dos líneas. Naranja = golpe maestro · amarillo = lo añadió el herrero (con su dibujo) · naranja oscuro = del herrero con golpe maestro. Normalmente hay 4 afijos; el quinto es del herrero.")
+                Text("Si un afijo sale dos veces, añádelo otra vez: salen las dos líneas. Naranja = golpe maestro · amarillo = lo añadió el herrero (con su dibujo) · naranja oscuro = del herrero con golpe maestro. Normalmente hay 4 afijos; el quinto es del herrero. Los que vienen de una web salen con su nombre y su número tal cual los da la fuente.")
             }.listRowBackground(Color.clear)
             Section("Poderes") {
                 TextField("Aspecto imprimido", text: obj.aspecto, axis: .vertical)

@@ -256,6 +256,7 @@ struct BuildDesdeWeb: View {
     let urlInicial: String
     @State private var aviso = ""
     @State private var texto = ""
+    @State private var importando = false
     @State private var web: WKWebView
 
     init(urlInicial: String) {
@@ -267,32 +268,71 @@ struct BuildDesdeWeb: View {
         VStack(spacing: 8) {
             HStack {
                 Button("Recargar") { if let u = URL(string: urlInicial) { web.load(URLRequest(url: u)) } }
-                Button("Crear build") {
-                    web.evaluateJavaScript("document.documentElement.outerHTML") { h, _ in
-                        let html = h as? String ?? ""
-                        if ImportadorOPGG.esDeOPGG(html) {
-                            aviso = datos.importarOPGG(html)
-                            return
-                        }
-                        web.evaluateJavaScript("document.body.innerText") { r, _ in
-                            let texto = r as? String ?? ""
-                            let resultado = datos.importar(texto)
-                            aviso = texto.isEmpty
-                                ? "No se pudo leer el contenido de la página. Espera a que cargue del todo."
-                                : resultado
-                        }
-                    }
+                Button(importando ? "Importando…" : "Crear build") {
+                    Task { await crearBuild() }
                 }
+                .disabled(importando)
                 if !texto.isEmpty { ShareLink("Compartir", item: texto) }
             }
             .buttonStyle(.bordered)
-            if !aviso.isEmpty { Text(aviso).font(.footnote).foregroundStyle(.secondary) }
+            if !aviso.isEmpty {
+                Text(aviso)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
             NavegadorVista(web: web)
         }
         .padding(.horizontal)
         .fondoD4()
         .navigationTitle("Desde \(CatalogoWebVistaNombre(url: urlInicial))")
         .onAppear { if let u = URL(string: urlInicial) { web.load(URLRequest(url: u)) } }
+    }
+
+    /// Lee la página que está viendo el navegador y crea la build con el importador que corresponda.
+    @MainActor
+    private func crearBuild() async {
+        guard !importando else { return }
+        importando = true
+        aviso = "Importando…"
+        defer { importando = false }
+        let pagina = await leerPagina(web, "document.documentElement.outerHTML")
+        // La dirección que muestra el navegador: puede haber redirigido (guía → planner…).
+        aviso = await importarPagina(datos: datos, web: web,
+                                     direccion: web.url?.absoluteString ?? urlInicial,
+                                     pagina: pagina)
+    }
+}
+
+/// Crea la build desde la página que el navegador tiene cargada: primero mira si es op.gg, luego si
+/// la fuente tiene importador propio (D4Builds, Maxroll) y, si no, sigue con el texto de la página.
+@MainActor
+func importarPagina(datos: Datos, web: WKWebView, direccion: String, pagina: String) async -> String {
+    if ImportadorOPGG.esDeOPGG(pagina) { return datos.importarOPGG(pagina) }
+    let r = await ImportadorWeb.importar(url: direccion, html: pagina)
+    if let b = r.build {
+        var mensaje = datos.importarBuild(b)
+        if let avisos = b.avisos, !avisos.isEmpty {
+            mensaje += "\n" + avisos.joined(separator: "\n")
+        }
+        return mensaje
+    }
+    if r.reconocida {
+        return r.error ?? "No he podido leer esa build. Espera a que cargue del todo y repite."
+    }
+    let cuerpo = await leerPagina(web, "document.body.innerText")
+    return cuerpo.isEmpty
+        ? "No se pudo leer el contenido de la página. Espera a que cargue del todo."
+        : datos.importar(cuerpo)
+}
+
+@MainActor
+func leerPagina(_ web: WKWebView, _ js: String) async -> String {
+    await withCheckedContinuation { cont in
+        web.evaluateJavaScript(js) { r, _ in
+            cont.resume(returning: r as? String ?? "")
+        }
     }
 }
 
@@ -1154,6 +1194,24 @@ struct MetaVista: View {
                     Text("Salen solos si añades la pieza con foto. Aquí puedes escribirlos o corregirlos para que la comparación los muestre igual que los tuyos. Déjalo vacío si no los sabes.")
                 }.listRowBackground(Color.clear)
             }
+            if let libres = meta.wrappedValue.afijosLibres, !libres.isEmpty {
+                Section {
+                    ForEach(libres) { l in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(l.nombre ?? l.stat.rawValue).font(.footnote)
+                            Spacer(minLength: 12)
+                            Text(l.valorTexto ?? "—")
+                                .font(.footnote).monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
+                } header: {
+                    Text("Afijos que trae la web")
+                } footer: {
+                    Text("Tal y como los trae la fuente, sin tocar. Si la web no da el número, sale «—». Para que cuadre con tus afijos, escríbelo a mano en «La build pide».")
+                }.listRowBackground(Color.clear)
+            }
             Section("Aspecto o único que quiero") {
                 if let ingles = meta.wrappedValue.poderIngles {
                     Text("En la web: \(ingles)")
@@ -1275,6 +1333,7 @@ struct BuildVista: View {
     @AppStorage("enlace") private var enlace = "https://d4builds.gg/builds/whirlwind-barbarian-endgame/?var=1"
     @State private var web = WKWebView()
     @State private var texto = ""
+    @State private var importando = false
 
     var body: some View {
         VStack {
@@ -1282,18 +1341,10 @@ struct BuildVista: View {
                     .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 HStack {
                     Button("Cargar") { if let u = URL(string: enlace) { texto = ""; web.load(URLRequest(url: u)) } }
-                    Button("Crear build") {
-                        web.evaluateJavaScript("document.documentElement.outerHTML") { h, _ in
-                            let html = h as? String ?? ""
-                            if ImportadorOPGG.esDeOPGG(html) {
-                                aviso = datos.importarOPGG(html)
-                            } else {
-                                web.evaluateJavaScript("document.body.innerText") { r, _ in
-                                    aviso = datos.importar(r as? String ?? "")
-                                }
-                            }
-                        }
+                    Button(importando ? "Importando…" : "Crear build") {
+                        Task { await crearBuild() }
                     }
+                    .disabled(importando)
                     Button("Extraer texto") {
                         web.evaluateJavaScript("document.body.innerText") { r, _ in texto = r as? String ?? "" }
                     }
@@ -1303,12 +1354,30 @@ struct BuildVista: View {
                     if !texto.isEmpty { ShareLink("Compartir", item: texto) }
                 }
                 .buttonStyle(.bordered)
-                if !aviso.isEmpty { Text(aviso).font(.footnote) }
+                if !aviso.isEmpty {
+                    Text(aviso)
+                        .font(.footnote)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                }
                 NavegadorVista(web: web)
             }
         .padding(.horizontal)
         .fondoD4()
         .navigationTitle("Desde enlace")
+    }
+
+    /// Crea la build con la página que esté cargada (o con el enlace escrito si aún no se ha abierto).
+    @MainActor
+    private func crearBuild() async {
+        guard !importando else { return }
+        importando = true
+        aviso = "Importando…"
+        defer { importando = false }
+        let pagina = await leerPagina(web, "document.documentElement.outerHTML")
+        aviso = await importarPagina(datos: datos, web: web,
+                                     direccion: web.url?.absoluteString ?? enlace,
+                                     pagina: pagina)
     }
 }
 

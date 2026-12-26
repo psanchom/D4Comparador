@@ -130,6 +130,14 @@ struct LineaAfijo: Codable, Identifiable {
     var valor: Double
     var tipo = TipoAfijo.normal
     var simbolo: String?        // el dibujo que lleva al lado si lo puso el herrero
+    /// Afijo traído de una web: su nombre tal cual lo pone la fuente (si existe, la línea es «libre»:
+    /// no entra en `stats` ni en el conteo del herrero, porque la web no da siempre números).
+    var nombre: String? = nil
+    /// Valor que dio la web, ya formateado («16,0 %», «+1812,5»…); `nil` si la fuente no lo trae → se pinta «—».
+    var valorTexto: String? = nil
+
+    /// ¿Es una línea de la web (con nombre propio) en vez de un afijo medido de la app?
+    var esLibre: Bool { nombre != nil }
 
     static func simboloPorDefecto(_ s: Stat) -> String {
         switch s {
@@ -178,11 +186,12 @@ struct Objeto: Codable {
     }
 
     /// Tras cambiar `lineas`, vuelve a calcular `stats` (suma) y `maestro`.
+    /// Solo entran las líneas de la app (sin `nombre`): las de la web no dan número que sumar.
     mutating func recalcular() {
         guard let l = lineas else { return }
         var s: [Stat: Double] = [:]
         var m: [Stat] = []
-        for x in l {
+        for x in l where !x.esLibre {
             s[x.stat, default: 0] += x.valor
             if x.tipo.esMaestro && !m.contains(x.stat) { m.append(x.stat) }
         }
@@ -191,9 +200,13 @@ struct Objeto: Codable {
     }
 
     /// Normalmente hay 4 afijos; si hay 5 o más, los de más los añadió el herrero.
+    /// Las líneas de la web (con `nombre`) no se tocan: su número de orden no es el del juego.
     mutating func marcarHerrero() {
-        guard var l = lineas, l.count >= 5 else { return }
-        for i in 4..<l.count {
+        guard var l = lineas else { return }
+        let mias = l.indices.filter { !l[$0].esLibre }
+        guard mias.count >= 5 else { return }
+        for k in 4..<mias.count {
+            let i = mias[k]
             l[i].tipo = l[i].tipo.esMaestro ? .herreroMaestria : .herrero
             if l[i].simbolo == nil { l[i].simbolo = LineaAfijo.simboloPorDefecto(l[i].stat) }
         }
@@ -212,6 +225,7 @@ struct Meta: Codable {
     var nombre: String?            // nombre de la pieza, si se leyó de una foto
     var poderTexto: String?        // lo que dice el aspecto o poder único (si se leyó de una foto)
     var tipo: String?              // «Legendario», «Único»…, para dibujar la rareza igual que en tu equipo
+    var afijosLibres: [LineaAfijo]? // afijos que trae la web, con su nombre y su valor (o «—»); solo lectura
 }
 
 struct Build: Codable, Identifiable {

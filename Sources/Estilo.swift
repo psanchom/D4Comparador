@@ -335,9 +335,9 @@ struct FilaAfijoColor: View {
             if linea.tipo.esHerrero {
                 Text(linea.simbolo ?? LineaAfijo.simboloPorDefecto(linea.stat)).font(.subheadline)
             }
-            Text(linea.stat.rawValue)
+            Text(linea.nombre ?? linea.stat.rawValue)
             Spacer()
-            Text(valorTexto ?? formato(linea.valor)).bold()
+            Text(valorTexto ?? linea.valorTexto ?? formato(linea.valor)).bold()
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
         .background {

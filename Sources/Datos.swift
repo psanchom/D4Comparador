@@ -299,9 +299,12 @@ final class Datos: ObservableObject {
         let orden = Stat.allCases.filter { o.stats[$0] != nil }
         let prioridades = o.maestro + orden.filter { !o.maestro.contains($0) }
         let texto = (o.esUnico ? o.poderUnico : o.aspecto).trimmingCharacters(in: .whitespacesAndNewlines)
+        // Los afijos que vienen de una web se guardan aparte: no entran en `stats` (no siempre traen número).
+        let libres = o.lineas?.filter { $0.esLibre } ?? []
         return Meta(prioridades: prioridades, poder: o.esUnico ? o.nombre : o.aspecto, engarces: o.engarces,
                     valores: o.stats.isEmpty ? nil : o.stats, nombre: o.nombre,
-                    poderTexto: texto.isEmpty ? nil : texto, tipo: o.tipo)
+                    poderTexto: texto.isEmpty ? nil : texto, tipo: o.tipo,
+                    afijosLibres: libres.isEmpty ? nil : libres)
     }
 
     /// Build nueva y vacía de verdad: sin piezas, sin afijos, sin Paragon, sin dijes y sin hoja de daño.
@@ -369,13 +372,7 @@ final class Datos: ObservableObject {
     /// Para otras fuentes usa un importador específico si reconoce la estructura; nunca inventa datos.
     func importar(_ texto: String) -> String {
         if let jsonD4 = Importador.crearD4BuildsNormalizado(texto) {
-            let nombre = jsonD4.nombre
-            let i = builds.firstIndex { $0.nombre == nombre }
-            var b = i.map { builds[$0] } ?? jsonD4
-            if let i { builds[i] = b } else { builds.append(b) }
-            activa = b.id
-            _ = traducirTodo()
-            return "\(i == nil ? "Creada" : "Actualizada"): \(nombre), con \(b.metas.count) piezas. Está en Builds."
+            return importarBuild(jsonD4)
         }
 
         let equipo = Importador.crear(texto) ?? Importador.crearMaxroll(texto)
@@ -391,9 +388,7 @@ final class Datos: ObservableObject {
         } else {
             nombre = equipo?.nombre ?? Importador.titulo(texto) ?? "Build de D4Builds"
         }
-        let i = builds.firstIndex { $0.nombre == nombre }
-        var b = i.map { builds[$0] } ?? Build(nombre: nombre)
-        var partes: [String] = []
+        var b = Build(nombre: nombre)
         if let e = equipo {
             b.metas = e.metas
             var avisos = e.avisos ?? []
@@ -404,13 +399,50 @@ final class Datos: ObservableObject {
                 }
             }
             b.avisos = avisos.isEmpty ? nil : avisos
-            partes.append("equipo")
+            b.clase = e.clase
         }
-        if let p = paragon { b.paragon = p; partes.append("paragon (\(p.tableros.count) tableros)") }
-        if let i { builds[i] = b } else { builds.append(b) }
+        if let p = paragon { b.paragon = p }
+        return importarBuild(b)
+    }
+
+    /// Guarda una build ya convertida por un importador de web (D4Builds, Maxroll…).
+    /// Si ya existe otra con el mismo nombre se sobrescribe de verdad (conservando su `id`, para no
+    /// perder la referencia): equipo, lo que pide cada ranura, Paragon, daño y avisos. Solo se
+    /// conserva lo que la fuente no trae; nunca se inventa ni se borra un dato que la web no da.
+    @discardableResult
+    func importarBuild(_ nueva: Build) -> String {
+        var b = nueva
+        var creada = true
+        if let i = builds.firstIndex(where: { $0.nombre == b.nombre }) {
+            let vieja = builds[i]
+            b.id = vieja.id
+            creada = false
+            if b.equipo == nil { b.equipo = vieja.equipo }
+            if b.metas.isEmpty { b.metas = vieja.metas }
+            if b.paragon == nil { b.paragon = vieja.paragon }
+            if b.dano == nil { b.dano = vieja.dano }
+            if b.dijes == nil { b.dijes = vieja.dijes }
+            if b.dijesGuardados == nil { b.dijesGuardados = vieja.dijesGuardados }
+            if b.avisos == nil { b.avisos = vieja.avisos }
+            if b.clase == nil { b.clase = vieja.clase }
+            builds[i] = b
+        } else {
+            builds.append(b)
+        }
         activa = b.id
         _ = traducirTodo()
-        return "\(i == nil ? "Creada" : "Actualizada"): \(nombre), con \(partes.joined(separator: " y ")). Está en Builds."
+
+        let piezas = b.equipo?.count ?? b.metas.count
+        let libresEquipo = (b.equipo?.values.flatMap { $0.lineas ?? [] } ?? []).filter { $0.esLibre }.count
+        let libresMetas = b.metas.values.compactMap { $0.afijosLibres }.flatMap { $0 }.count
+        let libres = libresEquipo + libresMetas
+        let habilidades = b.dano?.misHabilidades?.count ?? 0
+        let tableros = b.paragon?.tableros.count ?? 0
+        var partes: [String] = ["\(piezas) piezas"]
+        if libres > 0 { partes.append("\(libres) afijos de la web") }
+        if habilidades > 0 { partes.append("\(habilidades) habilidades") }
+        if tableros > 0 { partes.append("\(tableros) tableros de Paragon") }
+        return "\(creada ? "Creada" : "Actualizada"): \(b.nombre), con \(partes.joined(separator: ", ")). Está en Builds."
     }
 
     /// Importa una build desde el HTML de op.gg.
