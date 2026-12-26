@@ -105,7 +105,7 @@ struct ParagonVista: View {
         
             List {
                 if buildID == nil { miParagonSeccion }
-                if buildID != nil, let b = actual, let p = b.paragon {
+                if buildID != nil, let b = actual, let p = b.paragon, !p.tableros.isEmpty {
                     Section {
                         NavigationLink { MapaParagon(entidad: .build(b.id)) } label: {
                             Label("Mapa de los tableros de la build", systemImage: "map")
