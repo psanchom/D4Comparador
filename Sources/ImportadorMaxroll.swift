@@ -8,6 +8,8 @@ enum ImportadorMaxroll {
     struct Resultado {
         var build: Build? = nil
         var error: String? = nil
+        /// Afijos que no estaban en el catálogo guardado.
+        var sinLeer = 0
     }
 
     // MARK: - Dirección
@@ -31,7 +33,17 @@ enum ImportadorMaxroll {
         if !fuente.contains("__remixContext") {
             fuente = await CatalogoMaxroll.texto(url) ?? ""
         }
-        guard let raiz = remix(fuente), let pl = perfilDe(raiz) else {
+        // Enlace del planificador: se pide el perfil directamente. Si no, el que venga dentro de la guía,
+        // y si la guía solo trae el enlace a su planificador, se sigue ese enlace.
+        let esPlanner = url.contains("/d4/planner/")
+        var variante: Int? = nil
+        var pl: [String: Any]? = nil
+        if esPlanner, let r = await planner(url) { pl = r.perfil; variante = r.variante }
+        if pl == nil, let p = remix(fuente).flatMap({ perfilDe($0) }), perfilDatos(p) != nil { pl = p }
+        if pl == nil, !esPlanner, let enlace = enlacePlanner(fuente), let r = await planner(enlace) {
+            pl = r.perfil; variante = r.variante
+        }
+        guard let pl else {
             return Resultado(error: "No encuentro los datos de la build en esa página de Maxroll. "
                 + "Espera a que cargue del todo y vuelve a pulsar «Crear build».")
         }
@@ -44,7 +56,41 @@ enum ImportadorMaxroll {
         }
         _ = await CatalogoMaxroll.cargar()
         await CatalogoMaxroll.cargarEses()
-        return construir(pl, d: d, clase: clase)
+        var res = construir(pl, d: d, clase: clase, variante: variante)
+        // Si faltan afijos, el catálogo guardado es viejo (temporada nueva): se baja otra vez.
+        if res.sinLeer > 0 {
+            _ = await CatalogoMaxroll.cargar(force: true)
+            res = construir(pl, d: d, clase: clase, variante: variante)
+        }
+        return res
+    }
+
+    // MARK: - Planificador
+
+    /// Primer enlace a un planificador que aparezca en la página.
+    private static func enlacePlanner(_ html: String) -> String? {
+        let limpio = html.replacingOccurrences(of: "\\u002F", with: "/")
+            .replacingOccurrences(of: "\\/", with: "/")
+        guard let r = limpio.range(of: #"maxroll\.gg/d4/planner/[A-Za-z0-9_-]+(#[0-9]+)?"#,
+                                   options: .regularExpression) else { return nil }
+        return "https://" + limpio[r]
+    }
+
+    /// Perfil que da `planners.maxroll.gg` para un enlace del planificador; «#2» elige la segunda variante.
+    private static func planner(_ enlace: String) async -> (perfil: [String: Any], variante: Int?)? {
+        guard let r = enlace.range(of: "/d4/planner/") else { return nil }
+        let resto = String(enlace[r.upperBound...])
+        let id = String(resto.prefix { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
+        guard !id.isEmpty,
+              let texto = await CatalogoMaxroll.texto("https://planners.maxroll.gg/profiles/d4/" + id),
+              let dato = texto.data(using: .utf8),
+              let perfil = (try? JSONSerialization.jsonObject(with: dato)) as? [String: Any],
+              perfil["data"] != nil else { return nil }
+        var variante: Int? = nil
+        if let h = resto.firstIndex(of: "#") {
+            variante = Int(resto[resto.index(after: h)...].prefix { $0.isNumber })
+        }
+        return (perfil, variante)
     }
 
     // MARK: - Página
@@ -119,9 +165,14 @@ enum ImportadorMaxroll {
 
     // MARK: - Build
 
-    private static func construir(_ pl: [String: Any], d: [String: Any], clase: Clase) -> Resultado {
+    private static func construir(_ pl: [String: Any], d: [String: Any], clase: Clase,
+                                  variante: Int?) -> Resultado {
         let perfiles = CatalogoMaxroll.lista(d, "profiles") ?? []
-        let activo = CatalogoMaxroll.entero(d, "activeProfile") ?? 0
+        var activo = CatalogoMaxroll.entero(d, "activeProfile") ?? 0
+        if let v = variante {
+            let visibles = perfiles.indices.filter { (perfiles[$0] as? [String: Any])?["hidden"] as? Bool != true }
+            if v >= 1, v <= visibles.count { activo = visibles[v - 1] }
+        }
         guard activo >= 0, activo < perfiles.count, let pfl = perfiles[activo] as? [String: Any] else {
             return Resultado(error: "Esa página de Maxroll no trae ningún perfil de build.")
         }
@@ -204,7 +255,7 @@ enum ImportadorMaxroll {
         }
         if !dijes.isEmpty { b.dijes = dijes }
         b.avisos = avisos.isEmpty ? nil : avisos
-        return Resultado(build: b)
+        return Resultado(build: b, sinLeer: sinLeer.count)
     }
 
     // MARK: - Piezas

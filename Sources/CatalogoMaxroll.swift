@@ -43,9 +43,11 @@ enum CatalogoMaxroll {
             guard let m = await bajar(urlMin, "maxroll_data.min.json"),
                   let e = await bajar(urlEnus, "maxroll_data.enus.json") else { return }
             min = m; enus = e; listo = true
+            indiceNid = nil; indiceHabilidad = nil; etiquetas = nil
         }
         tarea = nueva
         await nueva.value
+        tarea = nil   // para que una recarga forzada vuelva a descargar
         return listo
     }
 
