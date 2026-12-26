@@ -69,7 +69,7 @@ struct DanoVista: View {
                     seccionAjustes
                 }
                 Section {
-                    NavigationLink("Traducciones de nombres") { TraduccionesVista() }
+                    NavigationLink("Traducciones de nombres") { TraduccionesVista().environmentObject(datos) }
                     Button("Borrar todos los datos de daño", role: .destructive) { datos.dano = DatosDano() }
                 }.listRowBackground(Color.clear)
             }
@@ -218,7 +218,7 @@ struct DanoVista: View {
             if g == 0 {
                 NavigationLink {
                     DestinoAvisoVista(destino: (datos.dano.valores[datos.dano.habilidad.arma] ?? 0) == 0
-                                      ? Datos.DestinoAviso.campo(datos.dano.habilidad.arma) : Datos.DestinoAviso.habilidad)
+                                      ? Datos.DestinoAviso.campo(datos.dano.habilidad.arma) : Datos.DestinoAviso.habilidad).environmentObject(datos)
                 } label: {
                     Text(faltan).foregroundStyle(.secondary)
                 }
@@ -230,9 +230,9 @@ struct DanoVista: View {
                 }
             }
             if g > 0 {
-                NavigationLink("Daño total (todo junto)") { DanoTotalVista() }
-                NavigationLink("Qué aporta cada pieza") { AporteVista() }
-                NavigationLink("Qué te conviene mejorar") { MejorasVista() }
+                NavigationLink("Daño total (todo junto)") { DanoTotalVista().environmentObject(datos) }
+                NavigationLink("Qué aporta cada pieza") { AporteVista().environmentObject(datos) }
+                NavigationLink("Qué te conviene mejorar") { MejorasVista().environmentObject(datos) }
             }
             LabeledContent("Golpe que ves en el juego") {
                 TextField("—", value: $datos.dano.golpeReal, format: .number)
@@ -302,7 +302,7 @@ struct DanoVista: View {
             }
             Toggle("Le afecta la velocidad de ataque", isOn: $datos.dano.habilidad.usaVelAtaque)
             BotonesImagen { imgs in Task { await leerHabilidad(imgs) } }
-            NavigationLink("Leer de una web") { DanoWeb() }
+            NavigationLink("Leer de una web") { DanoWeb().environmentObject(datos) }
             NavigationLink("Mis habilidades (lista, puntos y equipo)") { SoloConHabilidades(titulo: "Mis habilidades") { HabilidadesVista() }.environmentObject(datos) }
             ForEach(candidatos) { c in
                 Button {

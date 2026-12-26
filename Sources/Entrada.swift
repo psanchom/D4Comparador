@@ -406,7 +406,7 @@ struct EditarObjeto: View {
                 }
                 .onDelete { obj.wrappedValue.engarces.remove(atOffsets: $0) }
                 NavigationLink("Elegir gema o runa") {
-                    GemasVista(ranura: ranura, alElegir: { obj.wrappedValue.engarces.append($0.engarce(en: ranura, conEfecto: true)) })
+                    GemasVista(ranura: ranura, alElegir: { obj.wrappedValue.engarces.append($0.engarce(en: ranura, conEfecto: true)) }).environmentObject(datos)
                 }
                 Button("Escribir engarce a mano") { obj.wrappedValue.engarces.append("") }
             }.listRowBackground(Color.clear)

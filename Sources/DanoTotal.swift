@@ -139,7 +139,7 @@ struct DanoTotalVista: View {
                 }
             }.listRowBackground(Color.clear)
             Section {
-                NavigationLink("Detalle por pieza y por tablero") { AporteVista() }
+                NavigationLink("Detalle por pieza y por tablero") { AporteVista().environmentObject(datos) }
             } footer: {
                 Text("Los porcentajes no suman 100 % porque los multiplicadores se componen entre sí.")
             }.listRowBackground(Color.clear)

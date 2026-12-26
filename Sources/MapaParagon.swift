@@ -313,7 +313,7 @@ struct MapaParagon: View {
         .navigationTitle("Mapa de tableros")
         .onAppear { preparar() }
         .navigationDestination(item: $abierto) { i in
-            TableroExacto(buildID: buildID, indice: i)
+            TableroExacto(buildID: buildID, indice: i).environmentObject(datos)
         }
     }
 

@@ -48,7 +48,7 @@ struct TablerosCinco: View {
                 .font(.footnote).foregroundColor(Color.secondary)
         }
         .navigationDestination(item: $abierto) { i in
-            EditarTablero(indice: i, referencia: Tablero())
+            EditarTablero(indice: i, referencia: Tablero()).environmentObject(datos)
         }
     }
 }

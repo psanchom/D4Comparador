@@ -107,14 +107,14 @@ struct ParagonVista: View {
                 if buildID == nil { miParagonSeccion }
                 if buildID != nil, let b = actual, let p = b.paragon, !p.tableros.isEmpty {
                     Section {
-                        NavigationLink { MapaParagon(entidad: .build(b.id)) } label: {
+                        NavigationLink { MapaParagon(entidad: .build(b.id)).environmentObject(datos) } label: {
                             Label("Mapa de los tableros de la build", systemImage: "map")
                         }
                     }.listRowBackground(Color.clear)
                     Section {
                         ForEach(p.tableros.indices, id: \.self) { i in
                             NavigationLink {
-                                TableroDetalle(buildID: b.id, indice: i)
+                                TableroDetalle(buildID: b.id, indice: i).environmentObject(datos)
                             } label: {
                                 fila(p.tableros[i], i)
                             }
@@ -152,7 +152,7 @@ struct ParagonVista: View {
         Section {
             TablerosCinco()
             LabeledContent("Suma de tus tableros", value: "\(datos.miParagon.tableros.compactMap { $0.puntosEfectivos }.reduce(0, +))")
-            NavigationLink { MapaParagon(entidad: .yo) } label: {
+            NavigationLink { MapaParagon(entidad: .yo).environmentObject(datos) } label: {
                 Label("Mapa de mis tableros", systemImage: "map")
             }
             if !estado.isEmpty { Text(estado).font(.footnote) }
@@ -278,7 +278,7 @@ struct TableroDetalle: View {
         List {
             Section {
                 NavigationLink {
-                    TableroExacto(buildID: buildID, indice: indice)
+                    TableroExacto(buildID: buildID, indice: indice).environmentObject(datos)
                 } label: {
                     EnlaceGrande(simbolo: "square.grid.3x3.fill", titulo: "Ver el tablero exacto",
                                  detalle: "Igual que en el juego: marca nodos y compara")
@@ -310,7 +310,7 @@ struct TableroDetalle: View {
                 }
                 Button("Añadir glifo de la build (foto)") { hoja = .glifo }
                 NavigationLink("Editar tablero de la build (nombre, glifo, atributos)") {
-                    EditarTableroBuild(buildID: buildID, indice: indice)
+                    EditarTableroBuild(buildID: buildID, indice: indice).environmentObject(datos)
                 }
             }.listRowBackground(Color.clear)
             Section("Atributos de este tablero") {
@@ -350,7 +350,7 @@ struct TableroDetalle: View {
                 }.listRowBackground(Color.clear)
             }
             Section {
-                NavigationLink("Editar mi tablero") { EditarTablero(indice: indice, referencia: build) }
+                NavigationLink("Editar mi tablero") { EditarTablero(indice: indice, referencia: build).environmentObject(datos) }
             }.listRowBackground(Color.clear)
             Section {
                 Text("Verde: igual · Rojo: te falta · Naranja: distinto o te sobra · Gris: sin datos tuyos")
@@ -575,11 +575,11 @@ struct EditarTablero: View {
                               systemImage: "rotate.right")
                     }
                 }
-                NavigationLink { MapaParagon(entidad: .yo) } label: { Label("Colocar en el mapa", systemImage: "map") }
+                NavigationLink { MapaParagon(entidad: .yo).environmentObject(datos) } label: { Label("Colocar en el mapa", systemImage: "map") }
             }.listRowBackground(Color.clear)
             Section {
                 NavigationLink {
-                    TableroExacto(buildID: nil, indice: indice)
+                    TableroExacto(buildID: nil, indice: indice).environmentObject(datos)
                 } label: {
                     EnlaceGrande(simbolo: "square.grid.3x3.fill", titulo: "Marcar mis nodos en el tablero",
                                  detalle: "Igual que en el juego")

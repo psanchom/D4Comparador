@@ -370,7 +370,7 @@ struct TableroExacto: View {
                 resumen(p)
                 Section("Herramientas") {
                     NavigationLink("Marcar desde una foto") {
-                        MarcasDesdeFoto(plano: p, buildID: buildID, indice: indice)
+                        MarcasDesdeFoto(plano: p, buildID: buildID, indice: indice).environmentObject(datos)
                     }
                     Button("Copiar marcas de la build a mi tablero") {
                         datos.modificarMarcas(mios: true, buildID: buildID, indice: indice, plano: p.id) { $0 = build }
