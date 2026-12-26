@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.72)
+# D4 Comparador (versión 0.73)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,9 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.73
+- Cuentan las partes de los legendarios que faltaban: Hemorragia (+60%[x], con «Calcular daño en el tiempo» y enemigo vulnerable), Diezmador (+25%[x] con cargas de arrollamiento), Técnica intachable (+5 % de crítico) y Matanza (+15 % de velocidad de ataque con vesania; solo cambia el DPS). Los interruptores nuevos están en Daño → En combate.
 
 ## Novedades 0.72
 - Se calculan los bonos por umbral de los nodos raros del Bárbaro (Sources/UmbralesRaros.swift, archivo NUEVO). Se comparan con la Fuerza, Destreza, Inteligencia y Voluntad de la hoja de cada personaje o build; el requisito depende del hueco (2.º a 5.º). Cuentan en «Qué aporta cada pieza», en Comparar → Paragon y en los totales del tablero: ✓ cumplido, ✗ no llegas, ? falta el dato en la hoja.
