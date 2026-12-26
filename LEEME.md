@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.73)
+# D4 Comparador (versión 0.74)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,9 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.74
+- Un glifo no se puede repetir en dos tableros del mismo personaje o build: la lista solo ofrece los libres, y al añadirlo con foto se rechaza si ya está puesto. Si había alguno repetido, el tablero lo avisa en rojo.
 
 ## Novedades 0.73
 - Cuentan las partes de los legendarios que faltaban: Hemorragia (+60%[x], con «Calcular daño en el tiempo» y enemigo vulnerable), Diezmador (+25%[x] con cargas de arrollamiento), Técnica intachable (+5 % de crítico) y Matanza (+15 % de velocidad de ataque con vesania; solo cambia el DPS). Los interruptores nuevos están en Daño → En combate.
