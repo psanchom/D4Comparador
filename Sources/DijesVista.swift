@@ -78,7 +78,7 @@ struct DijesVista: View {
 
     private var opcionesSello: [OpcionTalisman] {
         var l = guardadosSellos.map { g in
-            OpcionTalisman(titulo: g.nombre, simbolo: "tray.full") { ponerSello(g) }
+            OpcionTalisman(titulo: TextoDije.nombre(g.nombre), simbolo: "tray.full") { ponerSello(g) }
         }
         l.append(OpcionTalisman(titulo: "Añadir uno nuevo (foto)", simbolo: "camera") { hoja = .selloMio })
         return l
@@ -86,7 +86,7 @@ struct DijesVista: View {
 
     private func opcionesHueco(_ k: Int) -> [OpcionTalisman] {
         var l = guardadosDijes.map { g in
-            OpcionTalisman(titulo: g.nombre, simbolo: "tray.full") { ponerEn(g, hueco: k) }
+            OpcionTalisman(titulo: TextoDije.nombre(g.nombre), simbolo: "tray.full") { ponerEn(g, hueco: k) }
         }
         l.append(OpcionTalisman(titulo: "Añadir uno nuevo (foto)", simbolo: "camera") {
             huecoObjetivo = k
@@ -97,13 +97,13 @@ struct DijesVista: View {
 
     @ViewBuilder private var botonesSellosGuardados: some View {
         ForEach(guardadosSellos) { g in
-            Button(g.nombre) { ponerSello(g) }
+            Button(TextoDije.nombre(g.nombre)) { ponerSello(g) }
         }
     }
 
     @ViewBuilder private func botonesDijesGuardados(hueco k: Int) -> some View {
         ForEach(guardadosDijes) { g in
-            Button(g.nombre) { ponerEn(g, hueco: k) }
+            Button(TextoDije.nombre(g.nombre)) { ponerEn(g, hueco: k) }
         }
     }
 
@@ -114,10 +114,10 @@ struct DijesVista: View {
     private func fichaDije(_ d: Nodo) -> some View {
         let cuerpo = ConjuntosTalisman.sinBonificacion(d.texto)
         return VStack(alignment: .leading, spacing: 3) {
-            Text(d.nombre).font(.headline)
+            Text(TextoDije.nombre(d.nombre)).font(.headline)
                 .foregroundStyle(Color(red: 0.93, green: 0.72, blue: 0.25))
             ForEach(Array(cuerpo.components(separatedBy: "\n").filter { !$0.isEmpty }.enumerated()), id: \.offset) { _, l in
-                Text("◆ " + l).font(.footnote)
+                Text("◆ " + TextoDije.linea(l)).font(.footnote)
             }
             if let c = ConjuntosTalisman.de(d) {
                 Text("Conjunto: \(c.nombreEs)").font(.footnote.bold()).foregroundStyle(Color.green)

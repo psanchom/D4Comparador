@@ -51,7 +51,7 @@ struct TalismanDiseno: View {
 
     /// Nombre de la pieza colgado debajo de su cuadrado (no ocupa sitio en el diseño).
     private func rotulo(_ n: Nodo, _ w: CGFloat, _ ancho: CGFloat, _ bajada: CGFloat) -> some View {
-        Text(n.nombre)
+        Text(TextoDije.nombre(n.nombre))
             .font(.system(size: max(8, w * 0.026), weight: .semibold))
             .foregroundStyle(conBonus(n) ? verde : dorado)
             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)

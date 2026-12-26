@@ -104,7 +104,7 @@ struct ResumenEquipo: View {
                 if dijesSueltos.isEmpty { Text("Ninguno.").font(.footnote) }
                 ForEach(dijesSueltos) { d in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(d.nombre).bold()
+                        Text(TextoDije.nombre(d.nombre)).bold()
                         if !d.texto.isEmpty { Text(d.texto).font(.footnote) }
                     }
                 }

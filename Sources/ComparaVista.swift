@@ -421,6 +421,13 @@ struct EquipoComparado: View {
         return res
     }
 
+    /// Color del nombre de una pieza frente a la de la referencia.
+    private func colorPieza(_ r: Ranura, _ i: Int) -> Color {
+        guard i > 0, let a = fichas[0].objetos[r], !a.isEmpty else { return Color.primary }
+        guard let b = fichas[i].objetos[r], !b.isEmpty else { return Color.red }
+        return Comparador.clave(a) == Comparador.clave(b) ? Color.green : Color.orange
+    }
+
     private func hayPoderes(en r: Ranura) -> Bool {
         for f in fichas {
             let t: String = f.poderes[r] ?? ""
@@ -444,6 +451,7 @@ struct EquipoComparado: View {
                                         Baldosa(icono: r.icono, rareza: fichas[i].rarezas[r], url: fichas[i].iconos[r], silueta: r.silueta, engarces: fichas[i].engarces[r] ?? [])
                                         Text(fichas[i].objetos[r] ?? "—").font(.caption2).lineLimit(2)
                                             .multilineTextAlignment(.center)
+                                            .foregroundStyle(colorPieza(r, i))
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
@@ -456,6 +464,18 @@ struct EquipoComparado: View {
                                         ForEach(fichas.indices, id: \.self) { i in
                                             let t = fichas[i].estadisticas[r]?.contains(s) == true
                                             Celda(texto: texto(r, s, i, t, ref), estado: estadoNumero(r, s, i, estado(t, ref, i == 0)))
+                                        }
+                                    }
+                                }
+                                if fichas.contains(where: { !($0.engarces[r] ?? []).isEmpty }) {
+                                    GridRow {
+                                        Text("Engarces").font(.footnote)
+                                        ForEach(fichas.indices, id: \.self) { i in
+                                            let e = fichas[i].engarces[r] ?? []
+                                            let base = (fichas[0].engarces[r] ?? []).map { Comparador.clave($0) }.sorted()
+                                            let est: Estado = i == 0 ? .sinDatos
+                                                : (e.map { Comparador.clave($0) }.sorted() == base ? .igual : (e.isEmpty ? .falta : .distinto))
+                                            Celda(texto: e.isEmpty ? "—" : e.joined(separator: ", "), estado: est)
                                         }
                                     }
                                 }
@@ -498,6 +518,33 @@ struct ParagonComparado: View {
         return t[i]
     }
 
+    private func clavesTableros(_ f: Ficha) -> [String] {
+        (f.paragon?.tableros ?? []).map { Comparador.clave(Traductor.es($0.nombre)) }
+    }
+
+    /// Verde: también en la ★ · Naranja: la ★ no lo lleva · Rojo: los de la ★ que faltan.
+    @ViewBuilder private func listaTableros(_ k: Int) -> some View {
+        let suyos = fichas[k].paragon?.tableros ?? []
+        let base = clavesTableros(fichas[0])
+        let claves = clavesTableros(fichas[k])
+        let faltan = (fichas[0].paragon?.tableros ?? []).filter { !claves.contains(Comparador.clave(Traductor.es($0.nombre))) }
+        VStack(alignment: .leading, spacing: 2) {
+            Text((k == 0 ? "★ " : "") + fichas[k].nombre).font(.caption.bold()).foregroundStyle(Color.orange)
+            if suyos.isEmpty { Text("Sin tableros").font(.footnote).foregroundStyle(.secondary) }
+            ForEach(Array(suyos.enumerated()), id: \.offset) { n, t in
+                let esta = base.contains(Comparador.clave(Traductor.es(t.nombre)))
+                Text("\(n + 1). " + (t.nombre.isEmpty ? "Sin nombre" : Traductor.es(t.nombre)) + (k > 0 && !esta ? " · distinto" : ""))
+                    .font(.footnote).foregroundStyle(k == 0 ? Color.primary : (esta ? Color.green : Color.orange))
+            }
+            if k > 0, !suyos.isEmpty {
+                ForEach(Array(faltan.enumerated()), id: \.offset) { _, t in
+                    Text("✗ Le falta: " + Traductor.es(t.nombre)).font(.footnote).foregroundStyle(Color.red)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func texto(_ valor: String?, _ ref: String?, _ esRef: Bool) -> (String, Estado) {
         guard let v = valor, !v.isEmpty else { return ("—", .sinDatos) }
         if esRef { return (v, .sinDatos) }
@@ -533,8 +580,16 @@ struct ParagonComparado: View {
                             Text("Sin gastar").font(.footnote)
                             ForEach(fichas.indices, id: \.self) { i in
                                 let r = numero(fichas[i].paragon?.restantes, fichas[0].paragon?.restantes, i == 0)
-                                Celda(texto: r.0, estado: .sinDatos)
+                                Celda(texto: r.0, estado: r.1)
                             }
+                        }
+                    }
+                }
+                if maximo > 0 {
+                    Tarjeta {
+                        Text("Qué tableros lleva cada uno").font(.headline)
+                        ForEach(fichas.indices, id: \.self) { k in
+                            listaTableros(k)
                         }
                     }
                 }
@@ -651,9 +706,16 @@ struct DijesComparado: View {
                             Baldosa(icono: "📿", rareza: .legendario, tam: 42,
                                      url: dije(k).flatMap { CatalogoObjetos.icono(nombre: $0.nombre, casilla: "Dije") })
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(dije(k)?.nombre ?? k).font(.subheadline.bold())
+                                Text(TextoDije.nombre(dije(k)?.nombre ?? k)).font(.subheadline.bold())
                                 if let t = dije(k)?.texto, !t.isEmpty {
-                                    Text(t).font(.footnote).foregroundStyle(.secondary)
+                                    Text(TextoDije.texto(t)).font(.footnote).foregroundStyle(.secondary)
+                                }
+                                ForEach(fichas.indices.dropFirst(), id: \.self) { i in
+                                    if let a = fichas[0].dijes[k], let b = fichas[i].dijes[k],
+                                       Comparador.clave(a.texto) != Comparador.clave(b.texto) || a.texto.filter(\.isNumber) != b.texto.filter(\.isNumber) {
+                                        Text("≠ En \(fichas[i].nombre):\n" + (b.texto.isEmpty ? "sin afijos" : TextoDije.texto(b.texto)))
+                                            .font(.footnote).foregroundStyle(Color.orange)
+                                    }
                                 }
                             }
                         }

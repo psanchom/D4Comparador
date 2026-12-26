@@ -93,3 +93,38 @@ enum NombreBuild {
         return res
     }
 }
+
+/// Sellos y dijes de las webs, en castellano al enseñarlos (lo guardado no cambia).
+enum TextoDije {
+    /// «Fer of the Crucible» → «Fer de Crisol de vesania»; los únicos, con la tabla oficial.
+    static func nombre(_ s: String) -> String {
+        if let r = s.range(of: " of ") {
+            var conjunto = String(s[r.upperBound...])
+            if conjunto.hasPrefix("the ") { conjunto = String(conjunto.dropFirst(4)) }
+            if let c = ConjuntosTalisman.todos.first(where: { $0.nombreEn.hasSuffix(conjunto) }) {
+                return String(s[..<r.lowerBound]) + " de " + c.nombreEs
+            }
+        }
+        return Traductor.es(s)
+    }
+
+    private static let extra: [String: String] = [
+        "Charm Slot": "hueco de dije", "Charm Slots": "huecos de dije", "All Resistance": "todas las resistencias",
+        "Thorns": "Espinas", "Intelligence": "Inteligencia", "Willpower": "Voluntad", "Dexterity": "Destreza",
+    ]
+
+    /// Cambia el nombre del afijo y deja los números de delante.
+    static func linea(_ s: String) -> String {
+        let claves = Array(Importador.stats.keys) + Array(extra.keys)
+        for en in claves.sorted(by: { $0.count > $1.count }) {
+            guard let r = s.range(of: en, options: [.caseInsensitive, .anchored, .backwards]) else { continue }
+            let es = extra[en] ?? Importador.stats[en]?.rawValue ?? en
+            return String(s[..<r.lowerBound]) + es
+        }
+        return s
+    }
+
+    static func texto(_ s: String) -> String {
+        s.components(separatedBy: "\n").map { linea($0) }.joined(separator: "\n")
+    }
+}
