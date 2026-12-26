@@ -73,7 +73,17 @@ enum NombreBuild {
         ("support", "Apoyo"), ("zeal", "Ahínco"), ("zenith", "Cénit"), ("apocalypse", "Apocalipsis"),
         ("doom", "Fatalidad"), ("lunatic", "Lunático"), ("succubus", "Súcubo")]
 
-    static func es(_ nombre: String) -> String {
+    /// Coletillas de las variantes («Starter No Mythic»), lleven o no la clase delante.
+    private static func variante(_ s: String) -> String {
+        var t = s
+        for (en, es) in [("No Mythic", "sin míticos"), ("Starter", "Inicial")] {
+            t = t.replacingOccurrences(of: "\\b\(en)\\b", with: es, options: [.regularExpression, .caseInsensitive])
+        }
+        return t
+    }
+
+    static func es(_ original: String) -> String {
+        let nombre = variante(original)
         var t = nombre
         func busca(_ palabra: String) -> Range<String.Index>? {
             t.range(of: "\\b\(palabra)\\b", options: [.regularExpression, .caseInsensitive])

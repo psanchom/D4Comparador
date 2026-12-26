@@ -145,9 +145,16 @@ enum Comparacion {
         guard let b = otra.paragon?.tableros else { return p }
         for i in a.indices {
             let mio: Tablero? = b.indices.contains(i) ? b[i] : nil
-            if CompararParagon.tablero(build: a[i], mio: mio) == .igual { p.coinciden += 1 }
+            if Comparacion.mismoTablero(a[i], mio) { p.coinciden += 1 }
         }
         return p
+    }
+
+    /// Iguales solo si en la misma posición están el mismo tablero y el mismo glifo.
+    static func mismoTablero(_ a: Tablero?, _ b: Tablero?) -> Bool {
+        guard let a, let b, !a.nombre.isEmpty else { return false }
+        func k(_ s: String) -> String { Comparador.clave(Traductor.es(s)) }
+        return k(a.nombre) == k(b.nombre) && k(a.glifoNombreFoto ?? a.glifo) == k(b.glifoNombreFoto ?? b.glifo)
     }
 
     static func dijes(_ ref: Ficha, _ otra: Ficha) -> Puntuacion {
@@ -232,7 +239,10 @@ struct ComparaVista: View {
                                          detalle: "Pieza a pieza, con los números")
                         }
                         .buttonStyle(.plain)
-                        NavigationLink { ParagonComparado(fichas: fichas) } label: {
+                        NavigationLink {
+                            ParagonComparado(fichas: fichas, entidades: elegidas.filter { datos.ficha($0) != nil })
+                                .environmentObject(datos)
+                        } label: {
                             EnlaceGrande(simbolo: "square.grid.3x3", titulo: "Paragon",
                                          detalle: "Tablero a tablero, con puntos y atributos")
                         }
@@ -513,163 +523,125 @@ struct EquipoComparado: View {
     }
 }
 
+/// Lo que da un tablero: cuánto golpe se pierde sin él y sus bonos de daño.
+struct DanoTablero {
+    var golpe: Double?          // nil = ese perfil no tiene hoja de daño
+    var bonos: String
+}
+
 struct ParagonComparado: View {
     let fichas: [Ficha]
+    let entidades: [Entidad]
+    @EnvironmentObject var datos: Datos
 
-    private func tablero(_ f: Ficha, _ i: Int) -> Tablero? {
-        guard let t = f.paragon?.tableros, t.indices.contains(i) else { return nil }
-        return t[i]
-    }
+    private static let clavesDano = ["todo", "vuln", "elite", "near", "crit", "fort", "vel", "prob", "sal",
+                                     "vesania", "fisico", "sangrado", "dot", "sobrepoder", "danoTerremoto",
+                                     "danoTolvanera", "Str"]
 
-    private func clavesTableros(_ f: Ficha) -> [String] {
-        (f.paragon?.tableros ?? []).map { Comparador.clave(Traductor.es($0.nombre)) }
-    }
-
-    /// Verde: también en la ★ · Naranja: la ★ no lo lleva · Rojo: los de la ★ que faltan.
-    @ViewBuilder private func listaTableros(_ k: Int) -> some View {
-        let suyos = fichas[k].paragon?.tableros ?? []
-        let base = clavesTableros(fichas[0])
-        let claves = clavesTableros(fichas[k])
-        let faltan = (fichas[0].paragon?.tableros ?? []).filter { !claves.contains(Comparador.clave(Traductor.es($0.nombre))) }
-        VStack(alignment: .leading, spacing: 2) {
-            Text((k == 0 ? "★ " : "") + fichas[k].nombre).font(.caption.bold()).foregroundStyle(Color.orange)
-            if suyos.isEmpty { Text("Sin tableros").font(.footnote).foregroundStyle(.secondary) }
-            ForEach(Array(suyos.enumerated()), id: \.offset) { n, t in
-                let esta = base.contains(Comparador.clave(Traductor.es(t.nombre)))
-                Text("\(n + 1). " + (t.nombre.isEmpty ? "Sin nombre" : Traductor.es(t.nombre)) + (k > 0 && !esta ? " · distinto" : ""))
-                    .font(.footnote).foregroundStyle(k == 0 ? Color.primary : (esta ? Color.green : Color.orange))
+    private func danos(_ e: Entidad) -> [Int: DanoTablero] {
+        let d: Datos
+        switch e {
+        case .yo: d = datos
+        case .build(let id): d = Datos(build: id, padre: datos)
+        }
+        var res: [Int: DanoTablero] = [:]
+        let base = Dano.golpe(d.danoEfectivo)
+        for i in d.miParagon.tableros.indices {
+            guard let plano = d.planoActual(buildID: nil, indice: i) else { continue }
+            let activos = d.marcas(mios: true, buildID: nil, indice: i)
+            guard !activos.isEmpty else { continue }
+            let total = ParagonCalculo.total(plano: plano, activos: activos, tablero: d.miParagon.tableros[i])
+            var golpe: Double?
+            if base > 0 {
+                let sin = Dano.golpe(ParagonCalculo.datosSin(d.danoEfectivo(sinTablero: i), total))
+                golpe = (1 - sin / base) * 100
             }
-            if k > 0, !suyos.isEmpty {
-                ForEach(Array(faltan.enumerated()), id: \.offset) { _, t in
-                    Text("✗ Le falta: " + Traductor.es(t.nombre)).font(.footnote).foregroundStyle(Color.red)
+            let bonos = Self.clavesDano.compactMap { k -> String? in
+                guard let v = total[k], v != 0 else { return nil }
+                return "\(ParagonCalculo.nombres[k] ?? k): +\(formato(v))" + (k == "Str" ? "" : " %")
+            }
+            res[i] = DanoTablero(golpe: golpe, bonos: bonos.joined(separator: "\n"))
+        }
+        return res
+    }
+
+    private func tableros(_ f: Ficha) -> [Tablero] { f.paragon?.tableros ?? [] }
+    private func clave(_ s: String) -> String { Comparador.clave(Traductor.es(s)) }
+    private func glifo(_ t: Tablero) -> String { t.glifoNombreFoto ?? t.glifo }
+
+    /// Lista de tableros de un lado. Nombre en verde si el otro lo lleva igual y en rojo si no.
+    private func columna(_ f: Ficha, frente otra: Ficha, esRef: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text((esRef ? "★ " : "") + f.nombre).font(.caption.bold()).foregroundStyle(Color.orange).lineLimit(3)
+            if tableros(f).isEmpty { Text("Sin tableros").font(.footnote).foregroundStyle(.secondary) }
+            ForEach(Array(tableros(f).enumerated()), id: \.offset) { n, t in
+                let p: Tablero? = tableros(otra).indices.contains(n) ? tableros(otra)[n] : nil
+                let igual = Comparacion.mismoTablero(t, p)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Tablero \(n + 1) · " + (t.nombre.isEmpty ? "Sin nombre" : Traductor.es(t.nombre)))
+                        .font(.footnote.bold())
+                        .foregroundStyle(tableros(otra).isEmpty ? Color.primary : (igual ? Color.green : Color.red))
+                    Text("\(t.nodos.count) nodos marcados").font(.caption2).foregroundStyle(.secondary)
+                    Text("Glifo: " + (glifo(t).isEmpty ? "—" : Traductor.es(glifo(t))))
+                        .font(.caption)
+                        .foregroundStyle(glifo(t).isEmpty || tableros(otra).isEmpty ? Color.secondary : (igual ? Color.green : Color.red))
                 }
             }
+            Text("Suma: \(tableros(f).reduce(0) { $0 + $1.nodos.count }) nodos").font(.caption2).foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func texto(_ valor: String?, _ ref: String?, _ esRef: Bool) -> (String, Estado) {
-        guard let v = valor, !v.isEmpty else { return ("—", .sinDatos) }
-        if esRef { return (v, .sinDatos) }
-        guard let r = ref, !r.isEmpty else { return (v, .sinDatos) }
-        return (v, Comparador.clave(v) == Comparador.clave(r) ? .igual : .distinto)
-    }
-
-    /// Número con la diferencia respecto a la referencia: «12 (−3)».
-    private func numero(_ v: Int?, _ ref: Int?, _ esRef: Bool) -> (String, Estado) {
-        guard let v else { return ("—", .sinDatos) }
-        if esRef { return ("\(v)", .sinDatos) }
-        guard let ref else { return ("\(v)", .sinDatos) }
-        let d = v - ref
-        let extra = d == 0 ? "" : " (\(d > 0 ? "+" : "−")\(abs(d)))"
-        return ("\(v)\(extra)", CompararParagon.atributo(build: ref, mio: v))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     var body: some View {
-        let maximo = fichas.map { $0.paragon?.tableros.count ?? 0 }.max() ?? 0
+        let maximo = fichas.map { tableros($0).count }.max() ?? 0
+        let dano = entidades.map { danos($0) }
         ScrollView {
             VStack(spacing: 12) {
-                Tarjeta {
-                    Text("Puntos").font(.headline)
-                    Cuadricula(fichas: fichas) {
-                        GridRow {
-                            Text("Gastados").font(.footnote)
-                            ForEach(fichas.indices, id: \.self) { i in
-                                let r = numero(fichas[i].paragon?.gastados, fichas[0].paragon?.gastados, i == 0)
-                                Celda(texto: r.0, estado: r.1)
-                            }
-                        }
-                        GridRow {
-                            Text("Sin gastar").font(.footnote)
-                            ForEach(fichas.indices, id: \.self) { i in
-                                let r = numero(fichas[i].paragon?.restantes, fichas[0].paragon?.restantes, i == 0)
-                                Celda(texto: r.0, estado: r.1)
-                            }
-                        }
-                    }
-                }
-                if maximo > 0 {
-                    Tarjeta {
-                        Text("Qué tableros lleva cada uno").font(.headline)
-                        ForEach(fichas.indices, id: \.self) { k in
-                            listaTableros(k)
-                        }
-                    }
-                }
                 if maximo == 0 {
                     Tarjeta { Text("Ninguno tiene tableros todavía.").foregroundStyle(.secondary) }
+                } else {
+                    ForEach(fichas.indices.dropFirst(), id: \.self) { k in
+                        Tarjeta {
+                            HStack(alignment: .top, spacing: 12) {
+                                columna(fichas[0], frente: fichas[k], esRef: true)
+                                columna(fichas[k], frente: fichas[0], esRef: false)
+                            }
+                            Text("Verde: mismo tablero y glifo en la misma posición · Rojo: diferente.")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 ForEach(0..<maximo, id: \.self) { i in
+                    let ref: Tablero? = tableros(fichas[0]).indices.contains(i) ? tableros(fichas[0])[i] : nil
                     Tarjeta {
                         Text("Tablero \(i + 1)").font(.headline)
-                        Cuadricula(fichas: fichas) {
-                            GridRow {
-                                Text("Nombre").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let r = texto(tablero(fichas[k], i)?.nombre, tablero(fichas[0], i)?.nombre, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                            GridRow {
-                                Text("Glifo").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let t = tablero(fichas[k], i)
-                                    let r = texto(t?.glifoNombreFoto ?? t?.glifo,
-                                                  tablero(fichas[0], i).flatMap { $0.glifoNombreFoto ?? $0.glifo }, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                            GridRow {
-                                Text("Nivel glifo").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let r = numero(tablero(fichas[k], i)?.glifoNivel, tablero(fichas[0], i)?.glifoNivel, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                            GridRow {
-                                Text("Bono glifo").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let r = numero(tablero(fichas[k], i)?.glifoValor.map { Int($0.rounded()) }, tablero(fichas[0], i)?.glifoValor.map { Int($0.rounded()) }, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                            GridRow {
-                                Text("Puntos aquí").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let r = numero(tablero(fichas[k], i)?.puntosEfectivos, tablero(fichas[0], i)?.puntosEfectivos, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                            ForEach(Tablero.atributos) { a in
-                                GridRow {
-                                    Text(a.nombre).font(.footnote)
-                                    ForEach(fichas.indices, id: \.self) { k in
-                                        let r = numero(tablero(fichas[k], i)?[keyPath: a.ruta],
-                                                       tablero(fichas[0], i)?[keyPath: a.ruta], k == 0)
-                                        Celda(texto: r.0, estado: r.1)
-                                    }
-                                }
-                            }
-                            GridRow {
-                                Text("Nodos").font(.footnote)
-                                ForEach(fichas.indices, id: \.self) { k in
-                                    let n = tablero(fichas[k], i)?.nodos.count
-                                    let r = numero(n == 0 ? nil : n, tablero(fichas[0], i).flatMap { $0.nodos.isEmpty ? nil : $0.nodos.count }, k == 0)
-                                    Celda(texto: r.0, estado: r.1)
-                                }
-                            }
-                        }
                         ForEach(fichas.indices.dropFirst(), id: \.self) { k in
-                            TableroDibujo(ref: tablero(fichas[0], i), otro: tablero(fichas[k], i),
+                            let otro: Tablero? = tableros(fichas[k]).indices.contains(i) ? tableros(fichas[k])[i] : nil
+                            TableroDibujo(ref: ref, otro: otro,
                                           nombreRef: fichas[0].nombre, nombreOtro: fichas[k].nombre)
-                        }
-                        if let ref = tablero(fichas[0], i) {
-                            ForEach(fichas.indices.dropFirst(), id: \.self) { k in
-                                let falta = CompararParagon.faltantes(build: ref, mio: tablero(fichas[k], i))
-                                if !falta.isEmpty && !ref.nodos.isEmpty && !(tablero(fichas[k], i)?.nodos.isEmpty ?? true) {
+                            if let ref, let otro, !ref.nodos.isEmpty, !otro.nodos.isEmpty {
+                                let falta = CompararParagon.faltantes(build: ref, mio: otro)
+                                if !falta.isEmpty {
                                     Text("A \(fichas[k].nombre) le faltan: " + falta.map(\.nombre).joined(separator: ", "))
                                         .font(.footnote).foregroundStyle(Color.red)
                                 }
+                            }
+                        }
+                        // El daño de cada uno en esta posición.
+                        HStack(alignment: .top, spacing: 12) {
+                            ForEach(fichas.indices, id: \.self) { k in
+                                let x: DanoTablero? = dano.indices.contains(k) ? dano[k][i] : nil
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(fichas[k].nombre).font(.caption2.bold()).foregroundStyle(Color.orange).lineLimit(2)
+                                    if let g = x?.golpe {
+                                        Text(String(format: "%.1f %% de tu golpe", g)).font(.footnote.bold())
+                                    } else {
+                                        Text("Golpe: sin hoja de daño").font(.caption2).foregroundStyle(.secondary)
+                                    }
+                                    let bonos = x?.bonos ?? ""
+                                    Text(bonos.isEmpty ? "Sin bonos de daño" : bonos).font(.caption2)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
                             }
                         }
                     }
