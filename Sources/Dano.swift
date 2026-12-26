@@ -156,7 +156,7 @@ struct DatosDano: Codable {
     var multiplicadores: [Double] = []   // [x]% que no salen en el equipo (aspectos, paragon, glifos…)
     var habilidad = Habilidad()
     var vulnerable = true                // el enemigo está vulnerable
-    var porPuntoFuerza = 0.001           // 1 punto = 0,1 % de daño de habilidad
+    var porPuntoFuerza = 0.001           // 1 punto FUERZA = 0,1 % de daño de habilidad
     var criticoBase = 1.5
     var vulnerableBase = 1.2
     var golpeReal: Double?               // golpe que ves en el juego, para calibrar
@@ -169,6 +169,40 @@ struct DatosDano: Codable {
     var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     var usaFormulaGuia: Bool { formulaGuia ?? true }
     var usaAutomaticos: Bool { automatico ?? true }
+    
+    /// Rango total de Paragon (puntos totales desbloqueados). Se usa para calcular
+    /// el bono de daño de habilidades como Torbellino: cada rango = 0,1 % de daño.
+    var rangoParagon: Double = 0 {
+        didSet { guardarEnValores() }
+    }
+    
+    /// Porcentaje de daño total de Torbellino considerando: rango (puntos de Paragon),
+    /// equipo, sello y dijes. Suma al `porcentaje` de la habilidad.
+    var danoTorbellinoPct: Double {
+        // 1. Daño base de la habilidad (% que ya viene descrito)
+        let base = habilidad.porcentaje > 0 ? habilidad.porcentaje : 100
+        
+        // 2. Bono por rango de Paragon (1 rango = 0,1 % de daño de habilidad)
+        let paragonBonus = rangoParagon * porPuntoFuerza * 100
+        
+        // 3. Bono de equipo (afijos [x]% de daño que no aparecen en el cálculo base)
+        let equipoBonus = multiplicadores.reduce(0) { $0 + $1 }
+        
+        // 4. Bono de sello + dijes (se leen del texto o se calculan aparte)
+        // Por defecto 0; se completará al importar los datos del sello/dije
+        let selloBonus: Double = 0
+        
+        // Total: base + paragon + equipo + sello/dijes
+        return base + paragonBonus + equipoBonus + selloBonus
+    }
+    
+    private mutating func guardarEnValores() {
+        // Mantener compatibilidad: el rango de Paragon se mapea a la clave .fuerza
+        // para que los cálculos existentes no se rompan
+        if rangoParagon > 0 {
+            valores[.fuerza] = rangoParagon
+        }
+    }
 }
 
 struct CambioDano {
