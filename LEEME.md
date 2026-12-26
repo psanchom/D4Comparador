@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.65)
+# D4 Comparador (versión 0.68)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,11 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.68
+- Comparar → «Mapa de mis tableros» (Sources/MapaComparado.swift, archivo NUEVO): sustituye a la pantalla «Paragon» de puntos. Enseña los tableros colocados como en el mapa; eliges «Los dos», uno u otro. Verde: los dos · Rojo: solo la referencia ★ · Naranja: solo el otro. Toca un tablero para verlo en grande (solo mirar).
+- Mi personaje y builds: el tablero se abre solo con sus propios nodos, sin capa «Comparar» ni «Copiar marcas».
+- Sin compilar aquí: si Codemagic da algún error, pégalo en el chat.
 
 ## Novedades 0.65
 - Iconos desde la web (como las armas): Sources/Sprites.swift busca cada icono primero en Recursos (PNG), luego en la caché del dispositivo y, si no, lo descarga de wow.zamimg.com y lo guarda. Mientras llega, la pantalla lo dibuja vacío y se redibuja sola. Hoy se descargan los glifos (gl_*, todos los del Bárbaro y los de las 8 clases) y los iconos de habilidad (hab_*; el id de la textura va en el nombre). Las direcciones salen de Recursos/iconos_web.json (archivo NUEVO; generado con Herramientas/iconos_glifos.py a partir de d4data).
