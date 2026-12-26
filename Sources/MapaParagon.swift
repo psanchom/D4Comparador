@@ -67,85 +67,6 @@ extension Datos {
     }
 }
 
-/// Colocación de los tableros en el mapa (la usan el mapa de un perfil y el de «Comparar»).
-extension Datos {
-    private func giroDe(_ e: Entidad, _ i: Int) -> Int { (tableroDe(e, i)?.giro ?? 0) % 4 }
-
-    private func posicionEnMapa(_ e: Entidad, _ i: Int) -> (Int, Int)? {
-        guard let t = tableroDe(e, i), let x = t.mapaX, let y = t.mapaY else { return nil }
-        return (x, y)
-    }
-
-    /// Lados con puerta de un tablero, ya girado. El inicial solo tiene una (arriba); los demás, cuatro.
-    func puertas(_ e: Entidad, _ i: Int) -> Set<Lado> {
-        var base: Set<Lado> = Set(Lado.allCases)
-        if let pl = planoDe(e, i) {
-            var l: Set<Lado> = []
-            for n in pl.nodos where n.tipo == .puerta {
-                if n.fila == 0 { l.insert(.norte) }
-                if n.fila == pl.ancho - 1 { l.insert(.sur) }
-                if n.col == 0 { l.insert(.oeste) }
-                if n.col == pl.ancho - 1 { l.insert(.este) }
-            }
-            if !l.isEmpty { base = l }
-        } else if i == 0 {
-            base = [.norte]
-        }
-        return Set(base.compactMap { Lado(rawValue: ($0.rawValue + giroDe(e, i)) % 4) })
-    }
-
-    /// Lados (ya girados) por los que el tablero `i` tiene una puerta marcada como activa.
-    private func puertasActivas(_ e: Entidad, _ i: Int) -> [Lado] {
-        guard let pl = planoDe(e, i) else { return [] }
-        let activos = marcasDe(e, i)
-        var r: [Lado] = []
-        for n in pl.nodos where n.tipo == .puerta && activos.contains(n.id) {
-            var l: Lado?
-            if n.fila == 0 { l = .norte }
-            else if n.fila == pl.ancho - 1 { l = .sur }
-            else if n.col == 0 { l = .oeste }
-            else if n.col == pl.ancho - 1 { l = .este }
-            if let l, let g = Lado(rawValue: (l.rawValue + giroDe(e, i)) % 4), !r.contains(g) { r.append(g) }
-        }
-        return r
-    }
-
-    /// Dónde pega «Pegar tablero N»: junto a la última puerta activa (la del tablero más reciente que tenga
-    /// una puerta marcada con la casilla de al lado libre). Si no hay ninguna, no se puede pegar el siguiente.
-    func sitioPreferido(_ e: Entidad, _ i: Int) -> (x: Int, y: Int)? {
-        let colocados = (0..<5).filter { posicionEnMapa(e, $0) != nil }
-        for j in colocados.filter({ $0 < i }).sorted(by: >) {
-            let p = posicionEnMapa(e, j)!
-            for l in puertasActivas(e, j) {
-                let x = p.0 + l.vector.0, y = p.1 + l.vector.1
-                if !colocados.contains(where: { $0 != i && posicionEnMapa(e, $0)! == (x, y) }) { return (x, y) }
-            }
-        }
-        return nil
-    }
-
-    func prepararMapa(_ e: Entidad) {
-        if e == .yo { asegurarTableros(5) }
-        guard tableroDe(e, 0) != nil else { return }
-        modificarTablero(e, 0) { t in
-            if t.mapaX == nil || t.mapaY == nil { t.mapaX = 0; t.mapaY = 0 }
-            let c = claseDe(entidad: e)
-            if t.planoID == nil && (Planos.buscar(t.nombre, clase: c) == nil) { t.planoID = Planos.de(c).first?.id }
-            t.giro = 0     // el inicial no se gira
-        }
-        pegarSolos(e)
-    }
-
-    /// Las builds importadas traen los nodos marcados pero a veces no el sitio de cada tablero: se pegan
-    /// en orden junto a la puerta activa del anterior. Solo se colocan los que no tienen sitio y tienen nodos.
-    private func pegarSolos(_ e: Entidad) {
-        for i in 1..<5 where tableroDe(e, i) != nil && posicionEnMapa(e, i) == nil {
-            guard !marcasDe(e, i).isEmpty, let s = sitioPreferido(e, i) else { break }
-            modificarTablero(e, i) { $0.mapaX = s.x; $0.mapaY = s.y }
-        }
-    }
-}
-
 /// Lado de un tablero por el que tiene puerta (0 norte, 1 este, 2 sur, 3 oeste).
 enum Lado: Int, CaseIterable {
     case norte = 0, este, sur, oeste
@@ -194,7 +115,23 @@ struct MapaParagon: View {
 
     private func giro(_ i: Int) -> Int { (datos.tableroDe(entidad, i)?.giro ?? 0) % 4 }
 
-    private func puertas(_ i: Int) -> Set<Lado> { datos.puertas(entidad, i) }
+    /// Lados con puerta de un tablero, ya girado. El inicial solo tiene una (arriba); los demás, cuatro.
+    private func puertas(_ i: Int) -> Set<Lado> {
+        var base: Set<Lado> = Set(Lado.allCases)
+        if let pl = datos.planoDe(entidad, i) {
+            var l: Set<Lado> = []
+            for n in pl.nodos where n.tipo == .puerta {
+                if n.fila == 0 { l.insert(.norte) }
+                if n.fila == pl.ancho - 1 { l.insert(.sur) }
+                if n.col == 0 { l.insert(.oeste) }
+                if n.col == pl.ancho - 1 { l.insert(.este) }
+            }
+            if !l.isEmpty { base = l }
+        } else if i == 0 {
+            base = [.norte]
+        }
+        return Set(base.compactMap { Lado(rawValue: ($0.rawValue + giro(i)) % 4) })
+    }
 
     private func ocupada(_ x: Int, _ y: Int, salvo: Int? = nil) -> Bool {
         colocados.contains { $0 != salvo && pos($0)! == (x, y) }
@@ -213,14 +150,60 @@ struct MapaParagon: View {
         return r
     }
 
-    private func sitioPreferido(_ i: Int) -> (x: Int, y: Int)? { datos.sitioPreferido(entidad, i) }
+    /// Lados (ya girados) por los que el tablero `i` tiene una puerta marcada como activa.
+    private func puertasActivas(_ i: Int) -> [Lado] {
+        guard let pl = datos.planoDe(entidad, i) else { return [] }
+        let activos = datos.marcasDe(entidad, i)
+        var r: [Lado] = []
+        for n in pl.nodos where n.tipo == .puerta && activos.contains(n.id) {
+            var l: Lado?
+            if n.fila == 0 { l = .norte }
+            else if n.fila == pl.ancho - 1 { l = .sur }
+            else if n.col == 0 { l = .oeste }
+            else if n.col == pl.ancho - 1 { l = .este }
+            if let l, let g = Lado(rawValue: (l.rawValue + giro(i)) % 4), !r.contains(g) { r.append(g) }
+        }
+        return r
+    }
+
+    /// Dónde pega «Pegar tablero N»: junto a la última puerta activa (la del tablero más reciente que tenga
+    /// una puerta marcada con la casilla de al lado libre). Si no hay ninguna, no se puede pegar el siguiente.
+    private func sitioPreferido(_ i: Int) -> (x: Int, y: Int)? {
+        for j in colocados.filter({ $0 < i }).sorted(by: >) {
+            let p = pos(j)!
+            for l in puertasActivas(j) {
+                let x = p.0 + l.vector.0, y = p.1 + l.vector.1
+                if !ocupada(x, y, salvo: i) { return (x, y) }
+            }
+        }
+        return nil
+    }
 
     private func nombre(_ i: Int) -> String {
         let n = datos.tableroDe(entidad, i)?.nombre ?? ""
         return "Tablero \(i + 1)" + (n.isEmpty ? "" : " · " + n)
     }
 
-    private func preparar() { datos.prepararMapa(entidad) }
+    private func preparar() {
+        if entidad == .yo { datos.asegurarTableros(maximo) }
+        guard datos.tableroDe(entidad, 0) != nil else { return }
+        datos.modificarTablero(entidad, 0) { t in
+            if t.mapaX == nil || t.mapaY == nil { t.mapaX = 0; t.mapaY = 0 }
+            let c = datos.claseDe(entidad: entidad)
+            if t.planoID == nil && (Planos.buscar(t.nombre, clase: c) == nil) { t.planoID = Planos.de(c).first?.id }
+            t.giro = 0     // el inicial no se gira
+        }
+        pegarSolos()
+    }
+
+    /// Las builds importadas traen los nodos marcados pero a veces no el sitio de cada tablero: se pegan
+    /// en orden junto a la puerta activa del anterior. Solo se colocan los que no tienen sitio y tienen nodos.
+    private func pegarSolos() {
+        for i in 1..<total where datos.tableroDe(entidad, i) != nil && pos(i) == nil {
+            guard !datos.marcasDe(entidad, i).isEmpty, let s = sitioPreferido(i) else { break }
+            datos.modificarTablero(entidad, i) { $0.mapaX = s.x; $0.mapaY = s.y }
+        }
+    }
 
     private func colocar(_ i: Int, _ x: Int, _ y: Int) {
         datos.modificarTablero(entidad, i) { $0.mapaX = x; $0.mapaY = y }

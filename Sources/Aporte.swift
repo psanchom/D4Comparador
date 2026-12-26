@@ -13,6 +13,7 @@ struct AporteFila: Identifiable {
 
 struct AporteTablero: Identifiable {
     let id = UUID()
+    let indice: Int        // posición del tablero (0 = el 1)
     let nombre: String
     let activos: Int
     let total: [String: Double]
@@ -34,7 +35,7 @@ enum Aporte {
                 pct = (sin / base - 1) * 100
             }
             let nom = datos.miParagon.tableros[i].nombre
-            res.append(AporteTablero(nombre: nom.isEmpty ? (plano.es.isEmpty ? plano.en : plano.es) : nom,
+            res.append(AporteTablero(indice: i, nombre: nom.isEmpty ? (plano.es.isEmpty ? plano.en : plano.es) : nom,
                                      activos: activos.count, total: tot, golpe: pct))
         }
         return res.sorted { $0.golpe < $1.golpe }
