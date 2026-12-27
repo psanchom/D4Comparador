@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.81)
+# D4 Comparador (versión 0.82)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,12 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.82
+- Nodos legendarios de las 7 clases sin Bárbaro rehechos con las cifras del juego 3.3.1. Varios habían cambiado con el parche 3.3 y la app llevaba los de antes.
+- Los que dependen de bloqueo, armadura, barrera, Fervor, Dominio o acumulaciones ya se calculan: escribe la cifra en Daño → «En combate».
+- Revisa las casillas marcadas: algunas condiciones son nuevas.
+- Las descripciones en español de esos nodos pueden seguir siendo las antiguas.
 
 ## Novedades 0.81
 - Las mejoras del árbol que cambian el daño cuentan en el cálculo, en las 8 clases (antes solo dos de Torbellino). Cuentan las de la habilidad que estás calculando y las que te potencian desde otra habilidad de la barra.

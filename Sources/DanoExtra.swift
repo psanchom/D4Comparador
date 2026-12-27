@@ -70,29 +70,17 @@ enum DanoExtra {
                 return (ok, ok ? "la habilidad es de terremoto o tolvanera" : "«\(d.habilidad.nombre)» no es de terremoto ni tolvanera")
             })]
         default:
-            return LegendariosClases.reglas(tablero).map { regla($0, tablero: tablero) }
+            return []
         }
-    }
-
-    private static func regla(_ r: LegendariosClases.Regla, tablero: String) -> ReglaLegendario {
-        let campo: Campo? = r.tipo == .probCritico ? .probCritico : (r.tipo == .velAtaque ? .velAtaque : nil)
-        return ReglaLegendario(texto: r.texto, valor: r.valor, critico: r.tipo == .critico, cumple: { d in
-            if r.vulnerable && !d.vulnerable { return (false, "«El enemigo está vulnerable» está desactivado") }
-            if let c = r.categoria, CatalogoHabilidades.buscar(d.habilidad.nombre)?.categoria != c {
-                return (false, "«\(d.habilidad.nombre)» no es de la categoría \(c)")
-            }
-            if let c = r.condicion {
-                let ok = d.legendariosCumplidos?.contains(tablero) == true
-                return (ok, ok ? "marcado en «En combate»: \(c)" : "márcalo en Daño → En combate si: \(c)")
-            }
-            return (true, r.vulnerable ? "el enemigo está vulnerable" : (r.categoria.map { "habilidad de la categoría \($0)" } ?? "sin condiciones"))
-        }, campo: campo)
     }
 
     static func efectoLegendario(tablero: String, d: DatosDano) -> EfectoGlifoDano {
         var e = EfectoGlifoDano()
         // El nombre del legendario: el de la guía (Bárbaro) o el del tablero, que se llama igual.
         guard let nombre = GuiaNodos.legendario(tablero)?.nombre ?? ParagonES.tablero(tablero)?.es else { return e }
+        if !tablero.hasPrefix("Paragon_Barb_") {
+            return LegendariosClases.efecto(tablero: tablero, nombre: nombre, d: d)
+        }
         let reg = reglas(tablero)
         if reg.isEmpty {
             e.lineas.append(LineaGlifoDano(glifo: "Nodo legendario · \(nombre)", texto: "bono [x]",

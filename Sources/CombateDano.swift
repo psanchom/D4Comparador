@@ -177,8 +177,14 @@ struct CombateSeccion: View {
                 Toggle("Tengo vesania activa en combate", isOn: Binding(
                     get: { datos.dano.vesaniaCombate == true },
                     set: { datos.dano.vesaniaCombate = $0 ? true : nil }))
-                ForEach(datos.legendariosConCondicion, id: \.tablero) { l in
-                    Toggle("\(l.nombre): \(l.condicion)", isOn: cumple(l.tablero))
+                ForEach(datos.legendariosConCondicion, id: \.clave) { l in
+                    Toggle(l.titulo, isOn: cumple(l.clave))
+                }
+                ForEach(datos.legendariosConEntrada, id: \.clave) { l in
+                    LabeledContent(l.titulo) {
+                        TextField("0", value: cifra(l.clave), format: .number)
+                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+                    }
                 }
                 ForEach(casillas, id: \.clave) { g in
                     Toggle(g.titulo, isOn: cumple(g.clave))
@@ -205,8 +211,17 @@ struct CombateSeccion: View {
         } footer: {
             Text(esBarbaro
                  ? "La vesania se activa en «Qué bonus cuentan». Cuentan las habilidades marcadas «En la barra», los conjuntos de tu clase y los genéricos. Marca las casillas de los bonos de conjunto que cumpla tu build. Cifras de webs de la comunidad y de los textos de la app."
-                 : "Marca aquí la vesania si tu build la consigue (suma su 25%[x] base) y las condiciones de los conjuntos de tu clase y de los genéricos que cumpla tu build; los conjuntos de otra clase no cuentan. Los bonos con acumulaciones cuentan al máximo. Los que dependen de tu armadura, barrera, bloqueo u otros datos no se calculan.")
+                 : "Marca aquí la vesania si tu build la consigue (suma su 25%[x] base) y las condiciones de los conjuntos de tu clase y de los genéricos que cumpla tu build; los conjuntos de otra clase no cuentan. Los bonos con acumulaciones cuentan al máximo. En los legendarios que dependen de armadura, bloqueo, barrera o acumulaciones, escribe la cifra en su casilla.")
         }.listRowBackground(Color.clear)
+    }
+
+    private func cifra(_ clave: String) -> Binding<Double?> {
+        Binding(get: { datos.dano.bonosLegendarios?[clave] },
+                set: { v in
+                    var b = datos.dano.bonosLegendarios ?? [:]
+                    b[clave] = v
+                    datos.dano.bonosLegendarios = b.isEmpty ? nil : b
+                })
     }
 
     private func cumple(_ tablero: String) -> Binding<Bool> {
