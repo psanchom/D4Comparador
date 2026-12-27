@@ -82,10 +82,10 @@ enum DanoTotal {
         res.append(FuenteDano(nombre: "Gemas y canalización",
                               detalle: gm == nil ? "Sin gemas de multiplicador en tus piezas" : "Gemas [x] y aspecto de canalizar, leídos de tus piezas",
                               porcentaje: gm, calculada: gm != nil))
-        let mt = pct(datos, datos.efectosMejorasTorbellino())
+        let mt = pct(datos, datos.efectosMejorasArbol())
         if let mt {
-            res.append(FuenteDano(nombre: "Mejoras de Torbellino",
-                                  detalle: "Las que tienes elegidas en el árbol",
+            res.append(FuenteDano(nombre: "Mejoras del árbol",
+                                  detalle: "Las de daño que tienes elegidas para la habilidad calculada",
                                   porcentaje: mt, calculada: true))
         }
         let cb = pct(datos, datos.efectosCombate())

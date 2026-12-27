@@ -183,23 +183,6 @@ extension Datos {
         return e
     }
 
-    /// Mejoras de daño que tienes elegidas en el árbol para Torbellino (no afectan a las tolvaneras).
-    func efectosMejorasTorbellino() -> EfectoGlifoDano {
-        guard clase == .barbaro else { return EfectoGlifoDano() }
-        var e = EfectoGlifoDano()
-        guard usaTorbellino, let h = dano.misHabilidades?["Torbellino"],
-              h.usa || h.puntos > 0 else { return e }
-        if h.modA == 1 {
-            e.mult.append(25)
-            e.lineas.append(LineaGlifoDano(glifo: "Torbellino · canalización", texto: "+25%[x]", simbolo: "✓", motivo: "con las 25 acumulaciones"))
-        }
-        if h.modB == 0 {
-            e.mult.append(40)
-            e.lineas.append(LineaGlifoDano(glifo: "Torbellino · daño de coste", texto: "+40%[x]", simbolo: "✓", motivo: "mejora elegida en el árbol"))
-        }
-        return e
-    }
-
     /// Todo lo que se suma al cálculo además de la hoja: glifos, nodos legendarios, equipo, gemas y mejoras.
     func efectosTodos(excepto: Int? = nil, conMejoras: Bool = true, equipo otro: [Ranura: Objeto]? = nil) -> EfectoGlifoDano {
         var t = efectosGlifos(excepto: excepto)
@@ -209,7 +192,7 @@ extension Datos {
         t.unir(efectosTextoAspectos(equipo: otro, conHabilidad: conMejoras))
         t.unir(efectosCombate(equipo: otro))
         t.unir(efectosMecanica())
-        if conMejoras { t.unir(efectosMejorasTorbellino()) }
+        if conMejoras { t.unir(efectosMejorasArbol()) }
         return t
     }
 }

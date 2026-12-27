@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.80)
+# D4 Comparador (versión 0.81)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,13 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.81
+- Las mejoras del árbol que cambian el daño cuentan en el cálculo, en las 8 clases (antes solo dos de Torbellino). Cuentan las de la habilidad que estás calculando y las que te potencian desde otra habilidad de la barra.
+- Las que piden una condición salen como casillas en Daño → «En combate». Las acumulaciones cuentan al máximo.
+- Las que dependen de cuántos golpes, segundos, recursos o enemigos sin tope salen con ≡ y no se calculan.
+- Se toma la opción que el árbol muestra elegida en cada grupo: revísala en las habilidades que uses.
+- La tabla está en Herramientas/generar_mejoras_dano.py.
 
 ## Novedades 0.80
 - Conjuntos de talismán de las ocho clases (Sources/ConjuntosTalisman.swift): 45 conjuntos en total, 5 por clase (Bárbaro, Druida, Nigromante, Pícaro, Hechicero, Espiritista, Paladín y Brujo) y 5 genéricos que sirven a todas (Matanza, Técnica practicada, Supervivencia, Pacto oscuro y Maestría). Textos de d4guides.gg en español (parche 3.3.0).

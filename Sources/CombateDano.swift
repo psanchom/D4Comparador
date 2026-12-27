@@ -162,6 +162,7 @@ struct CombateSeccion: View {
         // En las clases sin Bárbaro se suman aquí los legendarios y la mecánica de clase marcados.
         let lineas: [LineaGlifoDano] = datos.efectosCombate().lineas
             + (esBarbaro ? [] : datos.efectosLegendarios().lineas + datos.efectosMecanica().lineas)
+            + datos.efectosMejorasArbol().lineas
         let casillas: [(clave: String, titulo: String)] = esBarbaro ? [] : datos.glifosConCondicion + datos.mecanicaConCondicion
         let conjuntos = datos.conjuntosConCondicion
         Section {
@@ -182,6 +183,10 @@ struct CombateSeccion: View {
                 ForEach(casillas, id: \.clave) { g in
                     Toggle(g.titulo, isOn: cumple(g.clave))
                 }
+            }
+            // Mejoras del árbol que piden una condición.
+            ForEach(datos.mejorasConCondicion, id: \.clave) { m in
+                Toggle(m.titulo, isOn: cumple(m.clave))
             }
             // Bonos de conjunto que piden una condición (de los conjuntos de tu clase y los genéricos).
             ForEach(conjuntos, id: \.clave) { s in
