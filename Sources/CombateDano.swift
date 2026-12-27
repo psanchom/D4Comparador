@@ -95,6 +95,41 @@ struct CombateSeccion: View {
             } footer: {
                 Text("La vesania se activa en «Qué bonus cuentan». Cuentan las habilidades marcadas «En la barra». Cifras de webs de la comunidad y de los textos de la app.")
             }.listRowBackground(Color.clear)
+        } else {
+            legendarios
         }
+    }
+
+    /// Los legendarios marcados en tus tableros (clases sin Bárbaro): los que piden algo se activan a mano.
+    @ViewBuilder private var legendarios: some View {
+        let lineas = datos.efectosLegendarios().lineas
+        if !lineas.isEmpty {
+            Section {
+                ForEach(datos.legendariosConCondicion, id: \.tablero) { l in
+                    Toggle("\(l.nombre): \(l.condicion)", isOn: cumple(l.tablero))
+                }
+                ForEach(lineas) { l in
+                    LabeledContent(l.glifo) {
+                        VStack(alignment: .trailing) {
+                            Text("\(l.simbolo) \(l.texto)").bold()
+                            Text(l.motivo).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                Text("En combate")
+            } footer: {
+                Text("Los bonos con acumulaciones cuentan al máximo. Los que dependen de tu armadura, barrera, bloqueo u otros datos no se calculan.")
+            }.listRowBackground(Color.clear)
+        }
+    }
+
+    private func cumple(_ tablero: String) -> Binding<Bool> {
+        Binding(get: { datos.dano.legendariosCumplidos?.contains(tablero) == true },
+                set: { si in
+                    var l = (datos.dano.legendariosCumplidos ?? []).filter { $0 != tablero }
+                    if si { l.append(tablero) }
+                    datos.dano.legendariosCumplidos = l.isEmpty ? nil : l
+                })
     }
 }

@@ -181,6 +181,7 @@ struct DatosDano: Codable {
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
     var sinArrollamiento: Bool? // true = calcular sin cargas de arrollamiento
     var danoEnTiempo: Bool?     // true = el daño que se calcula es en el tiempo (sangrado…)
+    var legendariosCumplidos: [String]?   // tableros cuyo legendario cumple su condición (clases sin Bárbaro)
     var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     /// Verdadero si se usa la fórmula de la guía (InfinityBuilds), falso si la antigua.
     var usaFormulaGuia: Bool { modeloDano == .infinity }
@@ -502,5 +503,6 @@ extension DatosDano {
         try leer(.sinArrollamiento, &sinArrollamiento)
         try leer(.danoEnTiempo, &danoEnTiempo)
         try leer(.automatico, &automatico)
+        try leer(.legendariosCumplidos, &legendariosCumplidos)
     }
 }

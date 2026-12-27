@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.75)
+# D4 Comparador (versión 0.76)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,9 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.76
+- Los nodos legendarios de las otras siete clases cuentan en el daño (Sources/LegendariosClases.swift, archivo NUEVO). Los que piden una condición se activan en Daño → «En combate»; los que tienen acumulaciones cuentan al máximo; los que dependen de armadura, bloqueo, barrera o dominio no se calculan.
 
 ## Novedades 0.75
 - Bonos por umbral de los nodos raros de las otras siete clases (Recursos/umbrales_clases.json, archivo NUEVO; se genera con Herramientas/extraer_umbrales.py a partir de d4data). Cuentan en los totales del tablero, «Qué aporta cada pieza» y Comparar → Paragon, igual que los del Bárbaro. En la ficha de cada nodo raro sale el requisito de su hueco.
