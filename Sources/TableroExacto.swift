@@ -409,6 +409,12 @@ struct TableroExacto: View {
                 // fuera del Bárbaro no hay guía: el texto lo trae Wowhead en español.
                 Text(d).font(.footnote).foregroundStyle(.secondary)
             }
+            if let u = UmbralesClases.nodo(p.id, n.nombre) {
+                // Cifras del juego para el hueco que ocupa este tablero.
+                let bonos = u.bonos.map(\.texto).joined(separator: " · ")
+                let pide = u.req.map { "\($0.minimo(posicion: indice)) de \($0.atributo)" }.joined(separator: " y ")
+                Text("Bono adicional: \(bonos) · pide \(pide)").font(.footnote)
+            }
         case .legendario:
             FichaLegendario(tablero: p.id)
             if GuiaNodos.legendario(p.id) == nil, let d = DatosES.nodoDescripcion(p.nombreEs(n)) {

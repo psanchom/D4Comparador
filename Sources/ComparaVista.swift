@@ -541,7 +541,7 @@ struct ParagonComparado: View {
                                      "danoTerremoto", "danoTolvanera", "vida", "armadura", "resall", "curacion",
                                      "fortificar", "regen"]
     /// Los que van en unidades, no en porcentaje.
-    private static let sinPorciento: Set<String> = ["Str", "Dex", "Int", "Will", "recurso", "recursoMatar",
+    private static let sinPorciento: Set<String> = ["Str", "Dex", "Int", "Will", "recurso", "recursoMatar", "recursoMax", "espinas",
                                                     "regen", "velEliteDur", "durTerremoto"]
 
     /// Todo lo que da el tablero, una línea por bono.

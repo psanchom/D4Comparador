@@ -164,3 +164,9 @@ Sin compilador Swift ni Xcode en este entorno; los cambios est?n en disco y pasa
 6. **`Sources/App.swift`**: creado `struct ElegirPuesto: View` (adaptado de `ElegirObjetoEquipado` de `dee26c95`, con `NavigationStack`, Cancelar y `@Environment(\.dismiss)`) para la hoja de `CompararVista` que espera el closure `(Ranura, Objeto) -> Void`.
 7. **`Sources/Sprites.swift`**: la descarga guarda el resultado en una `let bajada: (imagen: UIImage, datos: Data)?` antes de `MainActor.run`, en vez de capturar las variables mutables `imagen`/`datos`; elimina los avisos `[#SendableClosureCaptures]` de la l?nea 84.
 - **Pendiente**: recompilar en macOS/Xcode 27.2 e iOS SDK 27.2.7; no hay compilador Swift en este entorno. Si aparecen errores nuevos, adjuntar el log.
+
+## Bonos por umbral de los nodos raros (0.75)
+- Hecho para las 7 clases: Recursos/umbrales_clases.json (Herramientas/extraer_umbrales.py, d4data 3.3.1.74542). Sin compilar todavía.
+- Revisar en el juego: 11 nodos con dos requisitos posibles (los lista el script) y los nombres puestos a mano (A_MANO y GENERICAS).
+- Posibles erratas en la guía del Bárbaro (GuiaNodos.swift), sin tocar: 8 requisitos no coinciden con d4data (Tenacidad en tableros 00, 05 y 10; Fuerza interior 05; Fugaz 01; Pillaje 04; Postura defensiva y Asesino 06, o sus nombres equivalentes).
+- Pendiente en las demás clases: nombre y efecto de los legendarios en el cálculo de daño, y glifos en el daño.

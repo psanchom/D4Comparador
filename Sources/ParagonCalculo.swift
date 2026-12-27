@@ -25,7 +25,7 @@ enum ParagonCalculo {
         "ccr": "Reducción de control de masas", "esquiva": "Probabilidad de esquivar",
         "velElite": "Velocidad de movimiento al matar élites",
         "velEliteDur": "Duración de velocidad al matar élites (s)",
-        "recurso": "Furia máxima", "recursoMatar": "Furia al matar", "regen": "Vida cada 5 s",
+        "recurso": "Furia máxima", "recursoMax": "Recurso máximo", "espinas": "Espinas", "recursoMatar": "Furia al matar", "regen": "Vida cada 5 s",
         "poder": "Daño de poder", "duracion": "Duración de poder", "area": "Tamaño de área",
         "danoTerremoto": "Daño de Terremoto", "danoTolvanera": "Daño de Tolvanera",
         "durTerremoto": "Duración de Terremoto", "areaTolvanera": "Tamaño de Tolvanera",
