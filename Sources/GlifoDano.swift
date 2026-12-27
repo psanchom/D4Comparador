@@ -78,6 +78,8 @@ struct ReglaGlifo {
         case situacion(Campo)
         case categoria(String)
         case nada(String)
+        case cualquiera([Campo])
+        case manual(clave: String, texto: String)   // lo marcas tú en «En combate»
     }
     let origen: Origen
     let valor: Double
@@ -112,7 +114,7 @@ enum GlifoDano {
         case "verdugo": return [adi(15, .arma([.asta])), leg(10.4)]
         case "zampasangre": return [adi(10, .situacion(.sangrado)), leg(10.4)]
         case "remolino": return [adi(13, .nada("depende de crear Tolvaneras: no se calcula"))]
-        default: return []
+        default: return GlifosDanoClases.reglas(id)
         }
     }
 
@@ -157,6 +159,12 @@ enum GlifoDano {
             return (c0 == cat, c0 == cat ? "la habilidad es de \(cat)" : "«\(d.habilidad.nombre)» es \(c0), no \(cat)")
         case .nada(let motivo):
             return (false, motivo)
+        case .cualquiera(let campos):
+            let ok = campos.contains { d.aplican.contains($0) }
+            return (ok, ok ? "activado en «Qué bonus cuentan»" : "desactivado en «Qué bonus cuentan»")
+        case .manual(let clave, let texto):
+            let ok = d.legendariosCumplidos?.contains(clave) == true
+            return (ok, ok ? "marcado en «En combate»: \(texto)" : "márcalo en Daño → En combate si: \(texto)")
         }
     }
 
@@ -176,7 +184,18 @@ enum GlifoDano {
                     glifo: g.nombre,
                     texto: "+\(f(total))% \(que) (\(Int(veces)) × \(f(r.valorBase))%)",
                     simbolo: ok ? "✓" : "✗", motivo: motivo))
-            } else if baseEnHoja.contains(g.id) {
+            } else if let clase = GlifosDanoClases.base(g.id), clase != "hoja", clase != "no" {
+                // Otras clases: el bono por cada 5 puntos que no sale en la hoja suma a «Todo el daño».
+                let veces = (r.puntos / 5).rounded(.down)
+                let total = veces * r.valorBase
+                let cond: ReglaGlifo.Cond = clase == "siempre" ? .siempre : .manual(clave: "gl:\(g.id):base", texto: clase)
+                let (ok, motivo) = cumple(cond, armas: armas, d: d, categoria: categoria)
+                if ok { e.suma += total }
+                e.lineas.append(LineaGlifoDano(
+                    glifo: g.nombre,
+                    texto: "+\(f(total))% \(que) (\(Int(veces)) × \(f(r.valorBase))%)",
+                    simbolo: ok ? "✓" : "✗", motivo: motivo))
+            } else if baseEnHoja.contains(g.id) || GlifosDanoClases.base(g.id) == "hoja" {
                 e.lineas.append(LineaGlifoDano(
                     glifo: g.nombre, texto: "bono base: \(que)", simbolo: "≡",
                     motivo: "se supone ya incluido en los valores de tu hoja"))

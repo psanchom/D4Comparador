@@ -103,10 +103,14 @@ struct CombateSeccion: View {
     /// Los legendarios marcados en tus tableros (clases sin Bárbaro): los que piden algo se activan a mano.
     @ViewBuilder private var legendarios: some View {
         let lineas = datos.efectosLegendarios().lineas
-        if !lineas.isEmpty {
+        let glifos = datos.glifosConCondicion
+        if !lineas.isEmpty || !glifos.isEmpty {
             Section {
                 ForEach(datos.legendariosConCondicion, id: \.tablero) { l in
                     Toggle("\(l.nombre): \(l.condicion)", isOn: cumple(l.tablero))
+                }
+                ForEach(glifos, id: \.clave) { g in
+                    Toggle(g.titulo, isOn: cumple(g.clave))
                 }
                 ForEach(lineas) { l in
                     LabeledContent(l.glifo) {
