@@ -29,7 +29,7 @@ extension Datos {
             apunta(d.nombre.isEmpty ? (d.esSello ? "Sello" : "Dije") : d.nombre,
                    RangosEquipo.de(texto: ConjuntosTalisman.sinBonificacion(d.texto), h))
         }
-        for c in ConjuntosTalisman.cuentas(dijes: misDijes, equipo: items) {
+        for c in ConjuntosTalisman.cuentas(dijes: misDijes, equipo: items, clase: clase) {
             for t in c.info?.tramos ?? [] where c.total >= t.piezas {
                 apunta("\(c.nombre) (\(t.piezas) piezas)", RangosEquipo.de(texto: t.texto, h))
             }

@@ -89,11 +89,14 @@ enum DanoTotal {
                                   porcentaje: mt, calculada: true))
         }
         let cb = pct(datos, datos.efectosCombate())
+        let detalleCombate = datos.clase == .barbaro
+            ? "Vesania, conjuntos de tu clase y genéricos, gritos, definitiva y pericia seleccionada"
+            : "Vesania, conjuntos de tu clase y genéricos, y condiciones marcadas en «En combate»"
         res.append(FuenteDano(nombre: "En combate",
-                              detalle: "Vesania, conjuntos, gritos, definitiva y pericia seleccionada",
+                              detalle: detalleCombate,
                               porcentaje: cb, calculada: cb != nil))
         res.append(FuenteDano(nombre: "Dijes y sello",
-                              detalle: "Cuentan sus bonus de conjunto; sus atributos ya van en tu hoja",
+                              detalle: "Sus atributos ya van en tu hoja; los bonos de tus conjuntos se cuentan en «En combate»",
                               porcentaje: nil, calculada: true))
         res.append(FuenteDano(nombre: "Habilidades",
                               detalle: "De la elegida cuentan el % y, en Torbellino, sus mejoras; las demás, si son gritos o Cólera",

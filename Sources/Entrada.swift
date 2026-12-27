@@ -216,20 +216,33 @@ struct EditarNodoHoja: View {
     let alGuardar: (Nodo) -> Void
     var alEliminar: (() -> Void)? = nil
     var conConjunto = false
+    var clase: Clase? = nil
     @Environment(\.dismiss) private var cerrar
     @State private var nombre: String
     @State private var texto: String
     @State private var conjunto: String
     @State private var recordar = true
 
-    init(_ n: Nodo, conConjunto: Bool = false, alEliminar: (() -> Void)? = nil, alGuardar: @escaping (Nodo) -> Void) {
+    init(_ n: Nodo, conConjunto: Bool = false, clase: Clase? = nil, alEliminar: (() -> Void)? = nil, alGuardar: @escaping (Nodo) -> Void) {
         original = n
         self.conConjunto = conConjunto
+        self.clase = clase
         self.alEliminar = alEliminar
         self.alGuardar = alGuardar
         _nombre = State(initialValue: n.nombre)
         _texto = State(initialValue: n.texto)
         _conjunto = State(initialValue: n.conjunto ?? "")
+    }
+
+    /// Conjuntos que se pueden elegir: los de tu clase y los genéricos (más el que ya tuviera el dije guardado).
+    private var opcionesConjunto: [ConjuntoTalisman] {
+        var l = ConjuntosTalisman.para(clase)
+        if !conjunto.isEmpty, !l.contains(where: { $0.nombreEs == conjunto }) {
+            if let actual = ConjuntosTalisman.todos.first(where: { $0.nombreEs == conjunto }) ?? ConjuntosTalisman.buscar(conjunto) {
+                l.append(actual)
+            }
+        }
+        return l
     }
 
     var body: some View {
@@ -243,10 +256,13 @@ struct EditarNodoHoja: View {
                     Section {
                         Picker("Conjunto", selection: $conjunto) {
                             Text("Automático").tag("")
-                            ForEach(ConjuntosTalisman.todos, id: \.nombreEs) { Text($0.nombreEs).tag($0.nombreEs) }
+                            ForEach(opcionesConjunto, id: \.nombreEs) { Text($0.nombreEs).tag($0.nombreEs) }
+                            if !conjunto.isEmpty && !opcionesConjunto.contains(where: { $0.nombreEs == conjunto }) {
+                                Text(conjunto).tag(conjunto)
+                            }
                         }
                     } footer: {
-                        Text("Si la lectura no detecta a qué conjunto pertenece el dije, elígelo aquí.")
+                        Text("Si la lectura no detecta a qué conjunto pertenece el dije, elígelo aquí. Solo salen los conjuntos de tu clase y los genéricos.")
                     }.listRowBackground(Color.clear)
                 }
                 Section {

@@ -512,7 +512,7 @@ struct CompararVista: View {
         if referencia(ranura) != nil {
             ForEach(datos.builds) { b in
                 if let v = Comparador.comparar(nuevo: o, ranura: ranura, equipo: equipoConReferencia(ranura),
-                                               meta: datos.meta(ranura, en: b)) {
+                                               meta: datos.meta(ranura, en: b), clase: datos.clase) {
                     Section("Según \(b.nombre)") {
                         Text(v.titulo).font(.title2.bold())
                             .foregroundStyle(v.titulo == "CÁMBIALO" ? .green : (v.titulo == "DUDOSO" ? .orange : .red))

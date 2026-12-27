@@ -185,8 +185,9 @@ extension Datos {
 
     /// Mejoras de daño que tienes elegidas en el árbol para Torbellino (no afectan a las tolvaneras).
     func efectosMejorasTorbellino() -> EfectoGlifoDano {
+        guard clase == .barbaro else { return EfectoGlifoDano() }
         var e = EfectoGlifoDano()
-        guard clase == .barbaro, usaTorbellino, let h = dano.misHabilidades?["Torbellino"],
+        guard usaTorbellino, let h = dano.misHabilidades?["Torbellino"],
               h.usa || h.puntos > 0 else { return e }
         if h.modA == 1 {
             e.mult.append(25)

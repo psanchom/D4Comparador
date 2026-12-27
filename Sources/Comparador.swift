@@ -10,9 +10,9 @@ struct Veredicto {
 enum Comparador {
     static func clave(_ s: String) -> String { Lector.normaliza(s).filter { $0.isLetter } }
 
-    static func contarConjuntos(_ equipo: [Ranura: Objeto]) -> [String: Int] {
+    static func contarConjuntos(_ equipo: [Ranura: Objeto], clase: Clase? = nil) -> [String: Int] {
         var r: [String: Int] = [:]
-        for c in ConjuntosTalisman.cuentas(dijes: [], equipo: equipo) {
+        for c in ConjuntosTalisman.cuentas(dijes: [], equipo: equipo, clase: clase) {
             r[c.nombre] = c.total
         }
         return r
@@ -26,7 +26,7 @@ enum Comparador {
         return !b.isEmpty && clave(o.nombre + o.aspecto + o.poderUnico).contains(b)
     }
 
-    static func comparar(nuevo: Objeto, ranura: Ranura, equipo: [Ranura: Objeto], meta: Meta) -> Veredicto? {
+    static func comparar(nuevo: Objeto, ranura: Ranura, equipo: [Ranura: Objeto], meta: Meta, clase: Clase? = nil) -> Veredicto? {
         guard let actual = equipo[ranura] else { return nil }
         var ganas: [String] = [], pierdes: [String] = [], notas: [String] = []
 
@@ -63,7 +63,7 @@ enum Comparador {
 
         var despues = equipo
         despues[ranura] = nuevo
-        let antes = contarConjuntos(equipo), ahora = contarConjuntos(despues)
+        let antes = contarConjuntos(equipo, clase: clase), ahora = contarConjuntos(despues, clase: clase)
         for c in Set(antes.keys).union(ahora.keys).sorted() {
             let a = antes[c] ?? 0, b = ahora[c] ?? 0
             if a == b { continue }

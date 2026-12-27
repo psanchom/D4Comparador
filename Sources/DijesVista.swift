@@ -38,9 +38,10 @@ struct DijesVista: View {
     /// Huecos que se dibujan en la lista: siempre los seis (los que no da el sello, con candado).
     private let huecosVisibles = 6
 
-    /// Cuenta los conjuntos con los dijes (y el sello): dijes del conjunto, «+N contador del conjunto» de dijes/sello y equipo.
+    /// Cuenta los conjuntos de tu clase (y los genéricos) con los dijes y el sello: dijes del conjunto,
+    /// «+N contador del conjunto» de dijes/sello y equipo. Los de otra clase no cuentan.
     private var conjuntos: [CuentaConjunto] {
-        ConjuntosTalisman.cuentas(dijes: datos.misDijes, equipo: datos.equipo)
+        ConjuntosTalisman.cuentas(dijes: datos.misDijes, equipo: datos.equipo, clase: datos.clase)
     }
 
     /// Dijes y sellos guardados que ahora no están puestos.
@@ -120,7 +121,12 @@ struct DijesVista: View {
                 Text("◆ " + TextoDije.linea(l)).font(.footnote)
             }
             if let c = ConjuntosTalisman.de(d) {
-                Text("Conjunto: \(c.nombreEs)").font(.footnote.bold()).foregroundStyle(Color.green)
+                if c.sirve(para: datos.clase) {
+                    Text("Conjunto: \(c.nombreEs)").font(.footnote.bold()).foregroundStyle(Color.green)
+                } else {
+                    Text("Conjunto: \(c.nombreEs) (es de \(c.clase?.nombre ?? "otra clase"), no de \(datos.clase.nombre): no cuenta)")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -367,7 +373,7 @@ struct DijesVista: View {
             Text("Bonificación")
         } footer: {
             if !conjuntos.isEmpty {
-                Text("Verde = tramo activo. La bonificación del conjunto se muestra aquí, no en la ficha de cada dije.")
+                Text("Verde = tramo activo. La bonificación del conjunto se muestra aquí, no en la ficha de cada dije. Solo cuentan los conjuntos de \(datos.clase.nombre) y los genéricos.")
             }
         }.listRowBackground(Color.clear)
         Section {
@@ -415,7 +421,7 @@ struct DijesVista: View {
         .navigationTitle("Sellos y dijes")
         .onAppear { datos.ordenarHuecos() }
         .sheet(item: $editandoMio) { n in
-            EditarNodoHoja(n.limpiandoBonificacion(), conConjunto: true, alEliminar: {
+            EditarNodoHoja(n.limpiandoBonificacion(), conConjunto: true, clase: datos.clase, alEliminar: {
                 quitar(n)
             }) { datos.cambiarDijeMio($0.limpiandoBonificacion()) }
         }

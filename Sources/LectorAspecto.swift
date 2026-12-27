@@ -19,7 +19,8 @@ extension Datos {
             let p = NSRegularExpression.escapedPattern(for: habilidad) + " inflige un " + n + " mas de dano"
             for v in Lector.numeros(p, en: texto) { r.append((v, "solo \(nombreHabilidad)")) }
         }
-        if !(dano.sinFuria ?? false) {
+        // La furia solo es del Bárbaro: en las demás clases no hay casilla de furia y estos aspectos no salen.
+        if clase == .barbaro, !(dano.sinFuria ?? false) {
             for v in Lector.numeros("infligen un " + n + " mas de dano por cada punto de furia", en: texto) {
                 r.append((v * 100, "con 100 de furia"))
             }
@@ -27,7 +28,9 @@ extension Datos {
         for v in Lector.numeros(#"aumenta tu dano un [0-9][0-9.,]*\s*% durante [^.]*?maximo de un "# + n, en: texto) {
             r.append((v, "con las acumulaciones al máximo"))
         }
-        if !(dano.sinGritos ?? false) {
+        // «Cuando obtienes vesania…»: en el Bárbaro depende de los gritos/Cólera; en las demás clases, de «Tengo vesania».
+        let conVesania = clase == .barbaro ? dano.sinGritos != true : dano.vesaniaCombate == true
+        if conVesania {
             for v in Lector.numeros(#"cuando obtienes vesania[^.]*?otorga un "# + n + " mas de dano", en: texto) {
                 r.append((v, "con vesanía activa"))
             }

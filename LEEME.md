@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.78)
+# D4 Comparador (versión 0.80)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,19 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.80
+- Conjuntos de talismán de las ocho clases (Sources/ConjuntosTalisman.swift): 45 conjuntos en total, 5 por clase (Bárbaro, Druida, Nigromante, Pícaro, Hechicero, Espiritista, Paladín y Brujo) y 5 genéricos que sirven a todas (Matanza, Técnica practicada, Supervivencia, Pacto oscuro y Maestría). Textos de d4guides.gg en español (parche 3.3.0).
+- Cada clase solo ve y cuenta sus 5 conjuntos y los 5 genéricos: los dijes de conjuntos de otra clase no suman ni salen como sueltos (aparecen aparte como «no cuentan»), y el desplegable «Conjunto» al editar un dije solo ofrece los de tu clase y los genéricos.
+- Los bonos de los conjuntos de tu clase y de los genéricos se calculan en Daño → «En combate» (Sources/ConjuntosBonos.swift, archivo NUEVO): lo que se puede saber entra en el golpe (multiplicadores [x] según los textos en inglés de d4guides; lo que dice «% de daño» sin [x] va a «Todo el daño») y lo que depende de condiciones se marca con una casilla. Lo que depende de armadura, barrera, bloqueo, acumulaciones sin tope o daño en el tiempo sale como «≡» y no cambia las cifras.
+- Crisol de vesania y Furia de Sescheron son solo del Bárbaro. En las demás clases la vesania sigue disponible con su 25%[x] base en la casilla «Tengo vesania activa en combate», pero sin el Crisol ni Sescheron.
+- También se actualizan Comparar, «Qué aporta cada pieza» (Mejoras), el resumen del equipo y el detalle de «En combate» en Daño total para usar solo los conjuntos de tu clase.
+- Sin compilar aquí: si Xcode o Codemagic da algún error, pégalo en el chat.
+
+## Novedades 0.79
+- La sección «En combate» de Daño (vesania, furia y conjuntos de talismán) cuenta para las ocho clases (Sources/CombateDano.swift). La vesania suma su 25%[x] base, ×1,5 con 2 piezas del Crisol de vesania y +200%[x] (+10%[x] a élites) con 5 piezas; Furia de Sescheron suma +80%[x] con 2 piezas y 100 o más de furia. Gritos, Cólera de berserker y Pericia con armas siguen siendo solo del Bárbaro.
+- Los aspectos «cuando obtienes vesania…» solo cuentan en las clases sin Bárbaro si marcas «Tengo vesania activa en combate».
+- Sin compilar aquí: si Xcode o Codemagic da algún error, pégalo en el chat.
 
 ## Novedades 0.78
 - La mecánica de clase cuenta en el daño (Sources/MecanicaDano.swift, archivo NUEVO): favores del Druida, sacrificios del Nigromante, Vista interior, Jaguar, juramentos del Paladín y esquirlas/fragmentos del Brujo. Los encantamientos del Hechicero no se calculan.

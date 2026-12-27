@@ -62,10 +62,11 @@ extension Datos {
         guard antes.golpe > 0 else { return nil }
         let despues = calculo(con: b, ajuste: ajusteHoja(b))
         var notas: [String] = []
-        let conjuntos = [("Berserker's Crucible", "Crisol de vesania"), ("Sescheron's Fury", "Furia de Sescheron")]
-        for (en, es) in conjuntos {
-            let x = piezasConjunto(en, equipo: a), y = piezasConjunto(en, equipo: b)
-            if x != y { notas.append("\(es): pasas de \(x) a \(y) piezas.") }
+        // Conjuntos que cuentan para tu clase (y los genéricos) y que la app sabe calcular.
+        let conjuntos = ConjuntosTalisman.para(clase).filter { !ConjuntosBonos.bonos($0).isEmpty }
+        for c in conjuntos {
+            let x = piezasConjunto(c.nombreEn, equipo: a), y = piezasConjunto(c.nombreEn, equipo: b)
+            if x != y { notas.append("\(c.nombreEs): pasas de \(x) a \(y) piezas.") }
         }
         return CambioDano(golpe: (despues.golpe / antes.golpe - 1) * 100,
                           dps: antes.dps > 0 ? (despues.dps / antes.dps - 1) * 100 : 0, notas: notas)
@@ -145,9 +146,9 @@ extension Datos {
                                    destino: .tablero(i), icono: "diamond"))
             }
         }
-        if clase == .barbaro, dano.misHabilidades?["Torbellino"]?.usa == true,
+        if datos.clase == .barbaro && datos.misHabilidades?["Torbellino"]?.usa == true,
            !Lector.normaliza(base.habilidad.nombre).contains("torbellino") {
-            r.append(AvisoDato(texto: "Usas Torbellino, pero el daño se calcula con «\(base.habilidad.nombre)». Toca para corregirlo.",
+            r.append(AvisoDato(texto: "Usa Torbellino, pero el daño se calcula con «\(base.habilidad.nombre)». Toca para corregirlo.",
                                destino: .habilidad, icono: "exclamationmark.triangle"))
         }
         for ran in Ranura.de(clase) where equipo[ran] != nil {

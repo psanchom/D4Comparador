@@ -11,12 +11,22 @@ struct ResumenEquipo: View {
     }
 
     /// Dijes del conjunto, «+N contador del conjunto» de dijes/sello y equipo, y piezas de equipo.
+    /// Solo los conjuntos de tu clase y los genéricos (los de otra clase no cuentan).
     private var conjuntos: [CuentaConjunto] {
-        ConjuntosTalisman.cuentas(dijes: datos.misDijes, equipo: datos.equipo)
+        ConjuntosTalisman.cuentas(dijes: datos.misDijes, equipo: datos.equipo, clase: datos.clase)
     }
 
+    /// Dijes que no son de ningún conjunto conocido (los de un conjunto salen arriba, en su conjunto).
     private var dijesSueltos: [Nodo] {
         datos.misDijes.filter { !$0.esSello && ConjuntosTalisman.de($0) == nil }
+    }
+
+    /// Dijes de conjuntos de otra clase: no suman para la tuya.
+    private var dijesDeOtraClase: [Nodo] {
+        datos.misDijes.filter { d in
+            guard !d.esSello, let c = ConjuntosTalisman.de(d) else { return false }
+            return !c.sirve(para: datos.clase)
+        }
     }
 
     private var poderes: [Poder] {
@@ -96,10 +106,24 @@ struct ResumenEquipo: View {
                     }
                 }
                 if !conjuntos.isEmpty {
-                    Text("Verde = tramo activo. Los textos son un resumen de la web (parche 3.3.0) y solo los tengo de dos conjuntos. Algunos sellos reducen en 1 las piezas necesarias.")
+                    Text("Verde = tramo activo. Textos de d4guides.gg en español (parche 3.3.0): los 5 conjuntos de tu clase y los 5 genéricos que sirven a todas. Los conjuntos de otra clase no cuentan. Algunos sellos reducen en 1 las piezas necesarias.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }.listRowBackground(Color.clear)
+            if !dijesDeOtraClase.isEmpty {
+                Section("Dijes de otra clase (no cuentan)") {
+                    ForEach(dijesDeOtraClase) { d in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(TextoDije.nombre(d.nombre)).bold()
+                            if let c = ConjuntosTalisman.de(d) {
+                                let deQuien = c.clase.map { "es de \($0.nombre)" } ?? "es genérico"
+                                Text("Conjunto: \(c.nombreEs) (\(deQuien); tu clase es \(datos.clase.nombre), así que no cuenta)")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }.listRowBackground(Color.clear)
+            }
             Section("Dijes sueltos (sin conjunto)") {
                 if dijesSueltos.isEmpty { Text("Ninguno.").font(.footnote) }
                 ForEach(dijesSueltos) { d in
@@ -135,7 +159,7 @@ struct ResumenEquipo: View {
                 ForEach(Stat.allCases.filter { total($0) != nil }) { s in
                     LabeledContent(s.rawValue, value: s.conUnidad(total(s) ?? 0))
                 }
-                Text("Orientativo: los multiplicadores (x%) se multiplican entre sí. Incluye los afijos de tus dijes. No incluye gemas, paragon ni aspectos.")
+                Text("Orientativo: los multiplicadores (x%) se multiplican entre sí. Incluye los afijos de tus dijes (también de los de otra clase: sus atributos sí van con ellos; lo que no cuenta es el bono de su conjunto). No incluye gemas, paragon ni aspectos.")
                     .font(.footnote).foregroundStyle(.secondary)
             }.listRowBackground(Color.clear)
         }

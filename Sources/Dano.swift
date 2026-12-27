@@ -181,7 +181,8 @@ struct DatosDano: Codable {
     var sinFuria: Bool?         // true = calcular sin llegar a 100 de furia
     var sinArrollamiento: Bool? // true = calcular sin cargas de arrollamiento
     var danoEnTiempo: Bool?     // true = el daño que se calcula es en el tiempo (sangrado…)
-    var legendariosCumplidos: [String]?   // condiciones marcadas de legendarios y glifos (clases sin Bárbaro)
+    var vesaniaCombate: Bool?   // clases sin Bárbaro: true = tiene vesania activa en combate (se marca en «En combate»)
+    var legendariosCumplidos: [String]?   // condiciones marcadas en «En combate» (legendarios, glifos, mecánica y bonos de conjunto)
     var automatico: Bool?       // nil = sí: completar solos los valores que falten en la hoja
     /// Verdadero si se usa la fórmula de la guía (InfinityBuilds), falso si la antigua.
     var usaFormulaGuia: Bool { modeloDano == .infinity }
@@ -502,6 +503,7 @@ extension DatosDano {
         try leer(.sinFuria, &sinFuria)
         try leer(.sinArrollamiento, &sinArrollamiento)
         try leer(.danoEnTiempo, &danoEnTiempo)
+        try leer(.vesaniaCombate, &vesaniaCombate)
         try leer(.automatico, &automatico)
         try leer(.legendariosCumplidos, &legendariosCumplidos)
     }
