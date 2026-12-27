@@ -146,9 +146,9 @@ extension Datos {
                                    destino: .tablero(i), icono: "diamond"))
             }
         }
-        if datos.clase == .barbaro && datos.misHabilidades?["Torbellino"]?.usa == true,
+        if clase == .barbaro, dano.misHabilidades?["Torbellino"]?.usa == true,
            !Lector.normaliza(base.habilidad.nombre).contains("torbellino") {
-            r.append(AvisoDato(texto: "Usa Torbellino, pero el daño se calcula con «\(base.habilidad.nombre)». Toca para corregirlo.",
+            r.append(AvisoDato(texto: "Usas Torbellino, pero el daño se calcula con «\(base.habilidad.nombre)». Toca para corregirlo.",
                                destino: .habilidad, icono: "exclamationmark.triangle"))
         }
         for ran in Ranura.de(clase) where equipo[ran] != nil {
