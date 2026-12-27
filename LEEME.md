@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.77)
+# D4 Comparador (versión 0.78)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,9 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.78
+- La mecánica de clase cuenta en el daño (Sources/MecanicaDano.swift, archivo NUEVO): favores del Druida, sacrificios del Nigromante, Vista interior, Jaguar, juramentos del Paladín y esquirlas/fragmentos del Brujo. Los encantamientos del Hechicero no se calculan.
 
 ## Novedades 0.77
 - Los glifos de las otras siete clases cuentan en el daño (Sources/GlifosDanoClases.swift y Recursos/glifos_dano.json, NUEVOS; generados con Herramientas/generar_glifos_dano.py). Las condiciones que la app no puede saber se activan en Daño → «En combate»; las acumulaciones cuentan al máximo. No se calculan los de probabilidad de crítico del bono adicional ni los que dependen de acumulaciones sin tope.

@@ -79,7 +79,7 @@ struct MecanicaVista: View {
             if let m {
                 Section {
                     Text(m.intro).font(.footnote).foregroundStyle(.secondary)
-                    Text("Tu elección se guarda en este personaje. Todavía no cambia el cálculo de daño.")
+                    Text("Tu elección se guarda en este personaje. Lo que multiplica el daño se ve en Daño → En combate.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } header: { RotuloD4(texto: m.nombre) }.listRowBackground(Color.clear)
                 switch datos.clase {

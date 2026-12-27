@@ -57,6 +57,7 @@ struct EfectoGlifoDano {
     var factorCritico = 1.0         // [x]% solo sobre el daño de golpe crítico
     var probCritico = 0.0           // se suma a la probabilidad de crítico
     var velAtaque = 0.0             // se suma a la velocidad de ataque (solo cambia el DPS)
+    var danoCritico = 0.0           // se suma al daño de golpe crítico
     var lineas: [LineaGlifoDano] = []
 
     mutating func unir(_ o: EfectoGlifoDano) {
@@ -65,6 +66,7 @@ struct EfectoGlifoDano {
         factorCritico *= o.factorCritico
         probCritico += o.probCritico
         velAtaque += o.velAtaque
+        danoCritico += o.danoCritico
         lineas += o.lineas
     }
 }
@@ -263,6 +265,7 @@ extension Datos {
         x.valores[.todo, default: 0] += e.suma
         x.valores[.probCritico, default: 0] += e.probCritico
         x.valores[.velAtaque, default: 0] += e.velAtaque
+        x.valores[.danoCritico, default: 0] += e.danoCritico
         x.multiplicadores += e.mult
         if e.factorCritico != 1 { x.mCrit = (e.factorCritico - 1) * 100 }
         if let h = CatalogoHabilidades.buscar(x.habilidad.nombre) {
