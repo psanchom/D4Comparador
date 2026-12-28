@@ -34,7 +34,7 @@ Si falla la compilación, pega el error en el chat.
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
 
 ## Novedades 0.83
-- Mejoras del árbol de las 7 clases sin Bárbaro puestas al día con el juego 3.3.1: cambian cifras (p. ej. las de forma del Druida, ahora 10 %) y se añaden las que faltaban, sobre todo de probabilidad de crítico.
+- Mejoras del árbol de las 7 clases sin Bárbaro puestas al día con el juego 3.3.1: cambian cifras (p. ej. varias de forma del Druida pasan del 5 al 10 %) y se añaden las que faltaban, sobre todo de probabilidad de crítico.
 - Las del Bárbaro ya coincidían.
 - El texto en español de cada mejora en el árbol puede seguir mostrando la cifra antigua.
 
