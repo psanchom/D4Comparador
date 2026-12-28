@@ -70,18 +70,18 @@ enum MejorasDano {
     private static let druida: [ReglaMejora] = [
         r("Aguja de tierra", "c", 0, 10, .mult, .siempre, "Humano"),
         r("Alud", "c", 0, 10, .mult, .siempre, "Humano"),
-        r("Armadura de ciclón", "b", 0, 5, .mult, .siempre, "Versátil"),
+        r("Armadura de ciclón", "c", 0, 5, .mult, .siempre, "Versátil"),
         r("Atropellar", "c", 0, 5, .mult, .siempre, "Forma"),
         r("Cataclismo", "c", 0, 10, .mult, .siempre, "Forma"),
         r("Cortante de viento", "c", 0, 10, .mult, .siempre, "Forma"),
-        r("Cuervos", "b", 0, 5, .mult, .siempre, "Forma"),
+        r("Cuervos", "c", 0, 5, .mult, .siempre, "Forma"),
         r("Desgarrar", "c", 1, 5, .mult, .siempre, "Forma"),
         r("Despedazar", "c", 0, 5, .mult, .siempre, "Forma"),
-        r("Enredadera venenosa", "b", 0, 5, .mult, .siempre, "Forma"),
+        r("Enredadera venenosa", "c", 0, 5, .mult, .siempre, "Forma"),
         r("Estallido de piedras", "c", 0, 10, .mult, .siempre, "Forma"),
         r("Golpe de tormenta", "c", 0, 10, .mult, .siempre, "Forma"),
-        r("Huracán", "b", 0, 5, .mult, .siempre, "Forma"),
-        r("Lobos", "b", 0, 5, .mult, .siempre, "Forma"),
+        r("Huracán", "c", 0, 5, .mult, .siempre, "Forma"),
+        r("Lobos", "c", 0, 5, .mult, .siempre, "Forma"),
         r("Peñasco", "c", 0, 10, .mult, .siempre, "Forma"),
         r("Pulverizar", "c", 0, 5, .mult, .siempre, "Forma"),
         r("Rabia", "c", 1, 5, .mult, .siempre, "Forma"),
@@ -129,6 +129,9 @@ enum MejorasDano {
         r("Peñasco", "a", 0, 12, .probCritico, .siempre, "Crítico"),
         r("Pulverizar", "v", 0, 400, .mult, .manual("golpeas a un solo enemigo"), "Daño repartido"),
         r("Tornado", "v", 2, 100, .mult, .manual("tornado mayor"), "Tornado mayor"),
+        r("Aguja de tierra", "v", 2, 75, .mult, .manual("3 acumulaciones sobre el mismo enemigo"), "Megalito"),
+        r("Cortante de viento", "v", 2, 150, .mult, .manual("el enemigo ya ha sido golpeado"), "Bumerán"),
+        r("Despedazar", "v", 2, 80, .mult, .siempre, "Despedazar de tormenta"),
     ]
 
     private static let nigromante: [ReglaMejora] = [
@@ -159,6 +162,11 @@ enum MejorasDano {
         r("Mago esqueleto", "a", 1, 5, .probCritico, .manual("enemigo dañado por tus magos esqueletos"), "Crítico", potencia: true),
         r("Tormenta de hueso", "v", 1, 15, .probCritico, .manual("Tormenta de hueso activa"), "Crítico, base", potencia: true),
         r("Zarcillos cadavéricos", "a", 0, 5, .probCritico, .manual("enemigo dañado por Zarcillos en los últimos 6 s"), "Crítico", potencia: true),
+        r("Andanada de sangre", "a", 1, 25, .mult, .manual("estás saludable"), "Aumento de daño"),
+        r("Bruma de sangre", "a", 1, 5, .probCritico, .manual("acaba de terminar Bruma de sangre"), "Golpe crítico"),
+        r("Hemorragia", "b", 1, 20, .velAtaque, .siempre, "Velocidad de lanzamiento"),
+        r("Lanza de hueso", "b", 0, 10, .probCritico, .siempre, "Golpe crítico"),
+        r("Peste", "v", 2, 75, .mult, .manual("contra un jefe"), "Oscuridad perforante"),
     ]
 
     private static let paladin: [ReglaMejora] = [
@@ -193,6 +201,7 @@ enum MejorasDano {
         r("Lanza divina", "a", 0, 30, .mult, .manual("golpes seguidos al mismo enemigo, al máximo"), "Golpes seguidos"),
         r("Reunir", "a", 0, 5, .probCritico, .manual("Reunir activo"), "Crítico", potencia: true),
         r("Árbitro justiciero", "v", 0, 200, .mult, .manual("calculas los golpes de ala"), "Serafín"),
+        r("Saeta sagrada", "b", 0, 20, .mult, .siempre, "Aumento de daño"),
     ]
 
     private static let picaro: [ReglaMejora] = [
@@ -223,6 +232,7 @@ enum MejorasDano {
         r("Fuego rápido", "a", 0, 5, .probCritico, .siempre, "Crítico"),
         r("Ocultación", "v", 0, 10, .probCritico, .manual("acabas de salir de Ocultación"), "Crítico, base", potencia: true),
         r("Traslación eviscerante", "v", 0, 75, .mult, .manual("has atravesado a un enemigo"), "Potenciada"),
+        r("Buscacorazones", "v", 2, 40, .mult, .manual("acumulaciones al máximo"), "Flecha devoradora"),
     ]
 
     private static let hechicero: [ReglaMejora] = [
@@ -258,6 +268,9 @@ enum MejorasDano {
         r("Chispa", "b", 1, 10, .probCritico, .siempre, "Crítico"),
         r("Esquirlas de hielo", "v", 0, 50, .mult, .siempre, "Perforación mejorada"),
         r("Lanza de rayos", "b", 1, 10, .probCritico, .siempre, "Crítico"),
+        r("Averno", "a", 0, 20, .mult, .siempre, "Aumento de daño"),
+        r("Cadena de rayos", "b", 0, 25, .mult, .manual("bonus al máximo"), "Daño creciente"),
+        r("Esquirlas de hielo", "v", 2, 10, .mult, .info("+10 % más por cada esquirla"), "Pincho glacial"),
     ]
 
     private static let espiritista: [ReglaMejora] = [
@@ -293,6 +306,11 @@ enum MejorasDano {
         r("Salva de cálamos", "b", 1, 20, .mult, .manual("has esquivado en los últimos 5 s"), "Tras evadir"),
         r("Trizar", "v", 1, 20, .mult, .manual("tercer ataque lanzado por el primero o segundo"), "Desenfreno"),
         r("Vórtice", "v", 0, 200, .mult, .siempre, "Vórtice mayor"),
+        r("Estragador", "b", 1, 20, .mult, .siempre, "Aumento de daño"),
+        r("Garra rauda", "a", 0, 100, .mult, .manual("bonus al máximo sobre el enemigo"), "Aumento de daño"),
+        r("Mano aplastante", "b", 1, 50, .mult, .siempre, "Más coste y daño"),
+        r("Resarcimiento", "a", 1, 50, .mult, .manual("bonus al máximo"), "Aumento de daño"),
+        r("Salva de cálamos", "a", 1, 20, .mult, .vulnerable, "Daño a vulnerables"),
     ]
 
     private static let brujo: [ReglaMejora] = [
@@ -305,7 +323,7 @@ enum MejorasDano {
         r("Apocalipsis", "a", 0, 80, .mult, .manual("12 acumulaciones de Apocalipsis"), "Superviviente"),
         r("Apocalipsis", "b", 1, 25, .mult, .manual("enemigos en el epicentro"), "Epicentro"),
         r("Bomba fundida", "a", 0, 30, .mult, .manual("enemigos en el centro"), "Área"),
-        r("Bomba fundida", "b", 1, 40, .mult, .manual("a la distancia máxima"), "A distancia"),
+        r("Bomba fundida", "b", 1, 36, .mult, .manual("a la distancia máxima"), "A distancia"),
         r("Cadenas umbrías", "a", 0, 20, .mult, .manual("primera captura o enemigo embrujado"), "Captura"),
         r("Cadenas umbrías", "b", 1, 50, .mult, .siempre, "Arpón pesado"),
         r("Centinela profano", "a", 0, 30, .mult, .manual("golpea a un solo objetivo"), "Objetivo único"),

@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.83)
+# D4 Comparador (versión 0.84)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,12 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.84
+- Árbol de habilidades de las 7 clases sin Bárbaro puesto al día con el juego 3.3.1: se añaden 84 mejoras y se quitan las que ya no existen. Conviene repasar las que tenías elegidas.
+- Textos en español de las mejoras actualizados. Están traducidos del inglés, así que pueden no coincidir palabra por palabra con los del juego.
+- Daño: las mejoras nuevas que suben daño, crítico o velocidad ya cuentan.
+- Sin cambios: las descripciones base de las habilidades y el árbol del Bárbaro (falta su habilidad nueva de lanzar arma).
 
 ## Novedades 0.83
 - Mejoras del árbol de las 7 clases sin Bárbaro puestas al día con el juego 3.3.1: cambian cifras (p. ej. varias de forma del Druida pasan del 5 al 10 %) y se añaden las que faltaban, sobre todo de probabilidad de crítico.

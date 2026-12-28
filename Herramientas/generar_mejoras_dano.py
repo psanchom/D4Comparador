@@ -42,18 +42,18 @@ Vorágine de hierro|v2|0|i|el efecto depende del arma|Efecto adicional
 T['druida'] = '''
 Aguja de tierra|c0|10|m||Humano
 Alud|c0|10|m||Humano
-Armadura de ciclón|b0|5|m||Versátil
+Armadura de ciclón|c0|5|m||Versátil
 Atropellar|c0|5|m||Forma
 Cataclismo|c0|10|m||Forma
 Cortante de viento|c0|10|m||Forma
-Cuervos|b0|5|m||Forma
+Cuervos|c0|5|m||Forma
 Desgarrar|c1|5|m||Forma
 Despedazar|c0|5|m||Forma
-Enredadera venenosa|b0|5|m||Forma
+Enredadera venenosa|c0|5|m||Forma
 Estallido de piedras|c0|10|m||Forma
 Golpe de tormenta|c0|10|m||Forma
-Huracán|b0|5|m||Forma
-Lobos|b0|5|m||Forma
+Huracán|c0|5|m||Forma
+Lobos|c0|5|m||Forma
 Peñasco|c0|10|m||Forma
 Pulverizar|c0|5|m||Forma
 Rabia|c1|5|m||Forma
@@ -101,6 +101,9 @@ Peñasco|v2|200|m|enemigo sobre el que cae|Caída
 Peñasco|a0|12|p||Crítico
 Pulverizar|v0|400|m|golpeas a un solo enemigo|Daño repartido
 Tornado|v2|100|m|tornado mayor|Tornado mayor
+Aguja de tierra|v2|75|m|3 acumulaciones sobre el mismo enemigo|Megalito
+Cortante de viento|v2|150|m|el enemigo ya ha sido golpeado|Bumerán
+Despedazar|v2|80|m||Despedazar de tormenta
 '''
 T['nigromante'] = '''
 Andanada de sangre|b1|50|m|consumes 2 acumulaciones de arrollamiento|Arrollamiento
@@ -130,6 +133,11 @@ Cosechar|a1|10|p||Crítico
 *Mago esqueleto|a1|5|p|enemigo dañado por tus magos esqueletos|Crítico
 *Tormenta de hueso|v1|15|p|Tormenta de hueso activa|Crítico, base
 *Zarcillos cadavéricos|a0|5|p|enemigo dañado por Zarcillos en los últimos 6 s|Crítico
+Andanada de sangre|a1|25|m|estás saludable|Aumento de daño
+Bruma de sangre|a1|5|p|acaba de terminar Bruma de sangre|Golpe crítico
+Hemorragia|b1|20|s||Velocidad de lanzamiento
+Lanza de hueso|b0|10|p||Golpe crítico
+Peste|v2|75|m|contra un jefe|Oscuridad perforante
 '''
 T['paladin'] = '''
 Ahínco|v1|70|m|has perdido vida en los últimos 6 s|Muerte o gloria
@@ -163,6 +171,7 @@ Golpe de escudo|b0|100|m|objetivo principal|Objetivo principal
 Lanza divina|a0|30|m|golpes seguidos al mismo enemigo, al máximo|Golpes seguidos
 *Reunir|a0|5|p|Reunir activo|Crítico
 Árbitro justiciero|v0|200|m|calculas los golpes de ala|Serafín
+Saeta sagrada|b0|20|m||Aumento de daño
 '''
 T['picaro'] = '''
 Aluvión|v1|75|m||Transportador
@@ -192,6 +201,7 @@ Buscacorazones|a0|5|p|5 golpes al mismo enemigo|Crítico
 Fuego rápido|a0|5|p||Crítico
 *Ocultación|v0|10|p|acabas de salir de Ocultación|Crítico, base
 Traslación eviscerante|v0|75|m|has atravesado a un enemigo|Potenciada
+Buscacorazones|v2|40|m|acumulaciones al máximo|Flecha devoradora
 '''
 T['hechicero'] = '''
 Arco eléctrico|v1|150|m|a la distancia máxima|Alcance ineludible
@@ -226,6 +236,9 @@ Cadena de rayos|b1|5|p||Crítico
 Chispa|b1|10|p||Crítico
 Esquirlas de hielo|v0|50|m||Perforación mejorada
 Lanza de rayos|b1|10|p||Crítico
+Averno|a0|20|m||Aumento de daño
+Cadena de rayos|b0|25|m|bonus al máximo|Daño creciente
+Esquirlas de hielo|v2|10|i|+10 % más por cada esquirla|Pincho glacial
 '''
 T['espiritista'] = '''
 Aguijón|v0|50|m|enemigo envenenado|Punzada poderosa
@@ -260,6 +273,11 @@ Puño marchitador|v1|600|m|daño de veneno del tercer ataque|Tercer ataque
 Salva de cálamos|b1|20|m|has esquivado en los últimos 5 s|Tras evadir
 Trizar|v1|20|m|tercer ataque lanzado por el primero o segundo|Desenfreno
 Vórtice|v0|200|m||Vórtice mayor
+Estragador|b1|20|m||Aumento de daño
+Garra rauda|a0|100|m|bonus al máximo sobre el enemigo|Aumento de daño
+Mano aplastante|b1|50|m||Más coste y daño
+Resarcimiento|a1|50|m|bonus al máximo|Aumento de daño
+Salva de cálamos|a1|20|m|V|Daño a vulnerables
 '''
 T['brujo'] = '''
 Agarre de tirano|a1|100|m|enemigo imparable|Daño imparable
@@ -271,7 +289,7 @@ Aliento infernal|b1|140|m||Daño intenso
 Apocalipsis|a0|80|m|12 acumulaciones de Apocalipsis|Superviviente
 Apocalipsis|b1|25|m|enemigos en el epicentro|Epicentro
 Bomba fundida|a0|30|m|enemigos en el centro|Área
-Bomba fundida|b1|40|m|a la distancia máxima|A distancia
+Bomba fundida|b1|36|m|a la distancia máxima|A distancia
 Cadenas umbrías|a0|20|m|primera captura o enemigo embrujado|Captura
 Cadenas umbrías|b1|50|m||Arpón pesado
 Centinela profano|a0|30|m|golpea a un solo objetivo|Objetivo único

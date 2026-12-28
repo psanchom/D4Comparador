@@ -974,7 +974,7 @@
   },
   "druid|agujadetierra|human": {
    "n": "Humano",
-   "d": "El daño de Aguja de tierra aumenta un 5%[x]."
+   "d": "El daño de Aguja de tierra aumenta un 10%[x]."
   },
   "druid|agujadetierra|werebear": {
    "n": "Hombre oso",
@@ -1010,7 +1010,7 @@
   },
   "druid|alud|human": {
    "n": "Humano",
-   "d": "El daño de Alud aumenta un 5%[x]."
+   "d": "El daño de Alud aumenta un 10%[x]."
   },
   "druid|alud|werebear": {
    "n": "Hombre oso",
@@ -1049,8 +1049,8 @@
    "d": "Pasiva: Obtienes un 20%[+] adicional a todas las resistencias."
   },
   "druid|atropellar|bruntforce": {
-   "n": "Fuerza de colisión",
-   "d": "Atropellar inflige un 500% de daño adicional al primer objetivo. Este bonus se reduce un 50% por cada objetivo posterior golpeado."
+   "n": "Fuerza bruta",
+   "d": "Atropellar inflige un 500% más de daño al primer objetivo golpeado. Cada objetivo posterior reduce este bonus un 50%."
   },
   "druid|atropellar|trampledearth": {
    "n": "Tierra removida",
@@ -1126,7 +1126,7 @@
   },
   "druid|baluartedetierra|travertinebulwark": {
    "n": "Baluarte travertino",
-   "d": "Baluarte de tierra otorga 3 acumulaciones de Resolución. Además, Baluarte de tierra invoca agujas tectónicas que infligen 150% de daño total a los enemigos a tu alrededor."
+   "d": "Aumenta 6 s la duración de la barrera. Además, Baluarte de tierra invoca agujas tectónicas que infligen daño a los enemigos a tu alrededor."
   },
   "druid|baluartedetierra|fortifyandhealing": {
    "n": "Fortificación y curación",
@@ -1178,7 +1178,7 @@
   },
   "druid|cataclismo|human": {
    "n": "Humano",
-   "d": "El daño de Cataclismo aumenta un 5%[x]."
+   "d": "El daño de Cataclismo aumenta un 10%[x]."
   },
   "druid|cataclismo|werewolf": {
    "n": "Hombre lobo",
@@ -1210,7 +1210,7 @@
   },
   "druid|cortantedeviento|human": {
    "n": "Humano",
-   "d": "El daño de Cortante de viento aumenta un 5%[x]."
+   "d": "El daño de Cortante de viento aumenta un 10%[x]."
   },
   "druid|cortantedeviento|werebear": {
    "n": "Hombre oso",
@@ -1254,7 +1254,7 @@
   },
   "druid|desgarrar|lightningclaw": {
    "n": "Desgarro eléctrico",
-   "d": "Desgarrar también es una habilidad de tormenta.Desgarrar inflige 120% de daño de rayos y los enemigos tienen un 20% de probabilidad de generar 3 Descargas danzantes que infligen 35% de daño cada una."
+   "d": "Desgarrar también es una habilidad de tormenta. Inflige daño de rayos y los enemigos tienen un 50% de probabilidad de generar 3 rayos danzarines."
   },
   "druid|desgarrar|dash": {
    "n": "Carrera",
@@ -1354,7 +1354,7 @@
   },
   "druid|estallidodepiedras|livingstones": {
    "n": "Piedras vivientes",
-   "d": "Estallido de piedras se lanza en la ubicación seleccionada, crece por su cuenta y estalla al cabo de 3 s. Solo se puede tener 1 Estallido de piedras activo a la vez."
+   "d": "Estallido de piedras se lanza en el lugar elegido, crece por sí solo y detona al cabo de unos segundos. Solo puede haber 1 activo a la vez."
   },
   "druid|estallidodepiedras|growthspeed": {
    "n": "Velocidad de crecimiento",
@@ -1366,7 +1366,7 @@
   },
   "druid|estallidodepiedras|armor": {
    "n": "Armadura",
-   "d": "Obtienes un 20% de armadura mientras canalizas Estallido de piedras. Además, obtienes un 5% de armadura adicional por cada acumulación de Resolución."
+   "d": "Obtienes un 30% de armadura mientras canalizas Estallido de piedras."
   },
   "druid|estallidodepiedras|fortify": {
    "n": "Fortificación",
@@ -1374,7 +1374,7 @@
   },
   "druid|estallidodepiedras|human": {
    "n": "Humano",
-   "d": "El daño de Estallido de piedras aumenta un 5%[x]."
+   "d": "El daño de Estallido de piedras aumenta un 10%[x]."
   },
   "druid|estallidodepiedras|werebear": {
    "n": "Hombre oso",
@@ -1410,7 +1410,7 @@
   },
   "druid|golpedetormenta|human": {
    "n": "Humano",
-   "d": "El daño de Golpe de tormenta aumenta un 5%[x]."
+   "d": "El daño de Golpe de tormenta aumenta un 10%[x]."
   },
   "druid|golpedetormenta|werebear": {
    "n": "Hombre oso",
@@ -1446,7 +1446,7 @@
   },
   "druid|huracan|slow": {
    "n": "Ralentización",
-   "d": "Huracán ralentiza a los enemigos un 50% durante 2 s."
+   "d": "Huracán ralentiza a los enemigos un 50%."
   },
   "druid|huracan|weaken": {
    "n": "Debilitar",
@@ -1454,7 +1454,7 @@
   },
   "druid|iradeosopardo|avatarofnature": {
    "n": "Avatar de la naturaleza",
-   "d": "Las habilidades de tierra y de tormenta se pueden lanzar como hombre oso para infligir un 35%[x] de daño adicional mientras Ira de oso pardo dure."
+   "d": "Las habilidades de tierra y de tormenta se pueden lanzar como hombre oso e infligen un 35%[x] más de daño mientras dure Ira de oso pardo."
   },
   "druid|iradeosopardo|immunity": {
    "n": "Inmunidad",
@@ -1462,7 +1462,7 @@
   },
   "druid|iradeosopardo|corneredbeast": {
    "n": "Bestia acorralada",
-   "d": "El daño que infliges aumenta un 5%[x], hasta un máximo del 200%[x], cada vez que recibes o infliges daño de una habilidad mientras Ira de oso pardo dure."
+   "d": "Aumenta otro 50% la cantidad máxima de daño adicional."
   },
   "druid|iradeosopardo|armorbonus": {
    "n": "Bonus de armadura",
@@ -1562,7 +1562,7 @@
   },
   "druid|petrificar|duration": {
    "n": "Duración",
-   "d": "La duración de Petrificar aumenta 1 s."
+   "d": "La duración de Petrificar aumenta 5 s."
   },
   "druid|petrificar|fortify": {
    "n": "Fortificación",
@@ -1574,7 +1574,7 @@
   },
   "druid|petrificar|human": {
    "n": "Humano",
-   "d": "Obtienes un 5%[+] de daño de golpe crítico adicional cuando los enemigos están petrificados."
+   "d": "Obtienes un 10%[+] de daño de golpe crítico adicional cuando hay enemigos petrificados."
   },
   "druid|petrificar|werebear": {
    "n": "Hombre oso",
@@ -1586,7 +1586,7 @@
   },
   "druid|penasco|dolmenswill": {
    "n": "Voluntad del dolmen",
-   "d": "Peñasco se convierte en una habilidad principal que cuesta 60 de espíritu, no tiene tiempo de reutilización y se puede lanzar en movimiento.Peñasco ahora orbita a tu alrededor. Puedes tener hasta 5 Peñascos orbitando a la vez."
+   "d": "Peñasco se puede lanzar en movimiento y ahora orbita a tu alrededor. Puedes tener hasta 5 Peñascos orbitando a la vez."
   },
   "druid|penasco|landslip": {
    "n": "Deslizamiento de tierra",
@@ -1594,7 +1594,7 @@
   },
   "druid|penasco|criticalstrikechance": {
    "n": "Probabilidad de golpe crítico",
-   "d": "Peñasco obtiene un 5%[+] de probabilidad de golpe crítico. Además, obtiene un 1%[+] más de probabilidad de golpe crítico por cada acumulación de Resolución activa."
+   "d": "Peñasco obtiene un 12%[+] de probabilidad de golpe crítico."
   },
   "druid|penasco|additionalboulder": {
    "n": "Peñasco adicional",
@@ -1610,7 +1610,7 @@
   },
   "druid|penasco|human": {
    "n": "Humano",
-   "d": "El daño de Peñasco aumenta un 5%[x]."
+   "d": "El daño de Peñasco aumenta un 10%[x]."
   },
   "druid|penasco|werebear": {
    "n": "Hombre oso",
@@ -1622,7 +1622,7 @@
   },
   "druid|pulverizar|megabearpunch": {
    "n": "Megapuñetazo de oso",
-   "d": "Pulverizar ejecuta un poderoso puñetazo que inflige 455% de daño a todos los enemigos que tengas delante. El coste de espíritu aumenta en 0."
+   "d": "Pulverizar ejecuta un poderoso puñetazo que inflige daño a todos los enemigos que tengas delante. Aumenta su coste de espíritu."
   },
   "druid|pulverizar|shockwave": {
    "n": "Onda de choque",
@@ -1646,15 +1646,15 @@
   },
   "druid|rabia|malaise": {
    "n": "Malestar",
-   "d": "Después de 0 s, Rabia inflige su daño completo como daño directo al objetivo. Este daño directo obtiene un 150%[+] (un 300%[+] mientras tienes vesania) de daño de golpe crítico adicional."
+   "d": "Rabia inflige todo su daño al cabo de 4 s como daño directo. Ese daño directo obtiene un 150%[+] de daño de golpe crítico adicional (300%[+] con vesania)."
   },
   "druid|rabia|superinfection": {
    "n": "Superinfección",
-   "d": "Rabia se convierte en una habilidad principal, cuesta 30 de espíritu y no tiene tiempo de reutilización.Rabia inflige un 1.500%[x] más de daño, pero solo se propaga a un objetivo por vez."
+   "d": "Rabia se convierte en una habilidad principal, cuesta 30 de espíritu y no tiene tiempo de reutilización. Inflige un 1500%[x] más de daño, pero solo se propaga a un objetivo cada vez."
   },
   "druid|rabia|relapse": {
    "n": "Recaída",
-   "d": "Rabia se convierte en una habilidad principal que cuesta 45 de espíritu y no tiene tiempo de reutilización.Rabia puede volver a contagiar a los enemigos que ya tengan la enfermedad hasta 3 veces por lanzamiento."
+   "d": "Rabia se convierte en una habilidad principal, cuesta 45 de espíritu y no tiene tiempo de reutilización. La propagación puede volver a infectar a enemigos ya enfermos hasta 3 veces por lanzamiento."
   },
   "druid|rabia|poisoningspeed": {
    "n": "Velocidad de envenenamiento",
@@ -1690,7 +1690,7 @@
   },
   "druid|rugidodebilitante|increasedduration": {
    "n": "Duración aumentada",
-   "d": "Aumenta la duración de Rugido debilitante en 1 s o 3 s si tienes fortificación."
+   "d": "La duración de Rugido debilitante aumenta 0,5 s por cada acumulación de Resolución."
   },
   "druid|rugidodebilitante|slow": {
    "n": "Ralentización",
@@ -1738,7 +1738,7 @@
   },
   "druid|tormentaderayos|human": {
    "n": "Humano",
-   "d": "El daño de Tormenta de rayos aumenta un 5%[x]."
+   "d": "El daño de Tormenta de rayos aumenta un 10%[x]."
   },
   "druid|tormentaderayos|werewolf": {
    "n": "Hombre lobo",
@@ -1758,7 +1758,7 @@
   },
   "druid|tornado|increasedduration": {
    "n": "Duración aumentada",
-   "d": "Prolonga la duración de Tornado en 1 s. Además, al golpear a un enemigo vulnerable se amplía la duración en 0.5 s más, hasta un máximo de 2 s."
+   "d": "La duración de Tornado aumenta 1 s. Además, golpear a un enemigo vulnerable la prolonga 0,5 s más, hasta un máximo de 2 s."
   },
   "druid|tornado|castspeed": {
    "n": "Velocidad de lanzamiento",
@@ -1770,7 +1770,7 @@
   },
   "druid|tornado|human": {
    "n": "Humano",
-   "d": "El daño de Tornado aumenta un 5%[x]."
+   "d": "El daño de Tornado aumenta un 10%[x]."
   },
   "druid|tornado|werewolf": {
    "n": "Hombre lobo",
@@ -1822,11 +1822,11 @@
   },
   "necromancer|andanadadesangre|pinsandneedles": {
    "n": "Hormigueo",
-   "d": "Andanada de sangre se vuelve una habilidad de hueso y, en vez de lanzar una nova de sangre, lanza 10 fragmentos de hueso penetrantes que infligen 60% de daño cada uno.En vez de infligir más daño, Andanada de sangre lanza 1 fragmento adicional por cada enemigo del que se ha extraído, hasta un máximo de 5 fragmentos adicionales."
+   "d": "Andanada de sangre se convierte en una habilidad de hueso y, en lugar de una nova de sangre, lanza 10 esquirlas de hueso perforantes. En vez de infligir más daño, lanza 1 esquirla adicional por cada enemigo drenado, hasta 10 adicionales."
   },
   "necromancer|andanadadesangre|fortify": {
    "n": "Fortificación",
-   "d": "Andanada de sangre te fortifica un 2% de tu vida máxima (17) por cada enemigo del que se ha extraído, hasta un máximo de un 10%."
+   "d": "Andanada de sangre te fortifica un 2% de tu vida máxima por cada enemigo drenado, hasta un 10%."
   },
   "necromancer|andanadadesangre|weaken": {
    "n": "Debilitar",
@@ -1862,7 +1862,7 @@
   },
   "necromancer|brumadesangre|bloodtransfusion": {
    "n": "Transfusión",
-   "d": "Bruma de sangre te fortifica un 30% de tu vida máxima (258) mientras dure el efecto y forma un orbe de sangre por segundo."
+   "d": "Bruma de sangre te fortifica un 30% de tu vida máxima mientras dura y forma un orbe de sangre cada segundo."
   },
   "necromancer|brumadesangre|bloodrush": {
    "n": "Transmutación sanguínea",
@@ -1986,7 +1986,7 @@
   },
   "necromancer|doncelladehierro|schadenfreude": {
    "n": "Placer del mal ajeno",
-   "d": "Mientras haya al menos 1 enemigo afectado por Doncella de hierro, obtienes 1.981 espinas.El daño de Doncella de hierro aumenta un 100% en función de tus espinas."
+   "d": "Mientras al menos 1 enemigo sufra Doncella de hierro, obtienes espinas. El daño de Doncella de hierro aumenta en un 100% de tus espinas."
   },
   "necromancer|doncelladehierro|tortureartist": {
    "n": "Artista de tortura",
@@ -2018,7 +2018,7 @@
   },
   "necromancer|ejercitodemuertos|pilethebodies": {
    "n": "Pila de cuerpos",
-   "d": "Ejército de muertos converge en tu objetivo. Cada vez que un esqueleto volátil explota contra un enemigo, recibe un 10%[x] más de daño de Ejército de muertos, hasta un 300%[x]."
+   "d": "Ejército de muertos converge en tu objetivo. Cada vez que un esqueleto volátil explota contra un enemigo, este recibe un 10%[x] más de daño de tu Ejército de muertos, hasta un 300%[x]."
   },
   "necromancer|ejercitodemuertos|damagebonus": {
    "n": "Bonus de daño",
@@ -2034,11 +2034,11 @@
   },
   "necromancer|escisiondealma|distilledanima": {
    "n": "Ánima destilada",
-   "d": "Mientras dura Escisión de alma, eres incontenible y obtienes un 1%[+] más de velocidad de movimiento por cada alma absorbida, hasta un máximo de un 40%[+].Este efecto permanece durante 5 s tras el fin de Escisión de alma."
+   "d": "Mientras Escisión de alma está activa, aumenta tu daño de oscuridad."
   },
   "necromancer|escisiondealma|soulvortex": {
    "n": "Vórtice de almas",
-   "d": "Escisión de alma se lanza en la ubicación seleccionada. Absorberle el alma a un enemigo le inflige 25% de daño y lo atrae."
+   "d": "Escisión de alma se lanza en el lugar elegido y su tiempo de reutilización se reduce 15 s. Absorber el alma de un enemigo le inflige daño y lo atrae."
   },
   "necromancer|escisiondealma|frozenwasteland": {
    "n": "Erial congelado",
@@ -2046,7 +2046,7 @@
   },
   "necromancer|escisiondealma|barrier": {
    "n": "Barrera",
-   "d": "Cada alma que absorbe Escisión de alma otorga una barrera con una vida equivalente al 0.5% de tu vida máxima (4). Esta barrera permanece activa durante 5 s tras finalizar la Escisión de alma."
+   "d": "Cada alma absorbida por Escisión de alma otorga una barrera del 0,5% de tu vida máxima, que dura 5 s tras terminar."
   },
   "necromancer|escisiondealma|ferocity": {
    "n": "Ferocidad",
@@ -2082,7 +2082,7 @@
   },
   "necromancer|explosiondecadaveres|bloodymess": {
    "n": "Carnicería",
-   "d": "El tamaño de Explosión de cadáveres aumenta un 50% y el daño un 50%[x]."
+   "d": "El tamaño de Explosión de cadáveres aumenta un 50% y su daño un 75%[x]."
   },
   "necromancer|explosiondecadaveres|miasma": {
    "n": "Miasma",
@@ -2110,7 +2110,7 @@
   },
   "necromancer|guerreroesqueleto|serviceandsacrifice": {
    "n": "Servicio y sacrificio",
-   "d": "Los guerreros esqueletos pierden un 25% de su vida máxima por segundo en combate y explotan al morir, lo que inflige 150% de daño.Ahora se resucitan guerreros esqueletos de un cadáver cercano cada 0.5 s."
+   "d": "Los guerreros esqueléticos pierden un 25% de su vida máxima por segundo en combate y explotan al morir. Se alzan de un cadáver cercano cada 0,5 s."
   },
   "necromancer|guerreroesqueleto|litanyofdeath": {
    "n": "Letanía de la muerte",
@@ -2122,7 +2122,7 @@
   },
   "necromancer|guerreroesqueleto|healing": {
    "n": "Curación",
-   "d": "Los guerreros esqueletos te curan un 2% de tu vida máxima (17) cuando atacan."
+   "d": "Los guerreros esqueléticos te curan un 1% de tu vida máxima cada vez que atacan."
   },
   "necromancer|guerreroesqueleto|resolve": {
    "n": "Resolución",
@@ -2210,7 +2210,7 @@
   },
   "necromancer|lanzadesangre|bloodseeker": {
    "n": "Buscador de Sangre",
-   "d": "Lanza de sangre inflige un 45%[x] más de daño al objetivo principal por cada enemigo atravesado."
+   "d": "Lanza de sangre inflige un 50%[x] más de daño por cada enemigo atravesado y un 50%[x] adicional al primer enemigo golpeado."
   },
   "necromancer|lanzadesangre|festeringwound": {
    "n": "Herida infecta",
@@ -2270,7 +2270,7 @@
   },
   "necromancer|oladesangre|hematolagnia": {
    "n": "Hematolagnia",
-   "d": "Ola de sangre se vuelve una habilidad principal sin tiempo de reutilización, pero que cuesta 50 de esencia.Ola de sangre conjura una ola más corta que inflige 300% de daño y ya no repele a los enemigos."
+   "d": "Ola de sangre se vuelve una habilidad principal sin tiempo de reutilización, pero que cuesta 70 de esencia.Ola de sangre conjura una ola más corta que inflige 300% de daño y ya no repele a los enemigos."
   },
   "necromancer|oladesangre|damagereduction": {
    "n": "Reducción de daño",
@@ -2278,7 +2278,7 @@
   },
   "necromancer|oladesangre|damagebonus": {
    "n": "Bonus de daño",
-   "d": "Ola de sangre inflige un 30%[x] más de daño mientras tengas fortificación."
+   "d": "Ola de sangre inflige un 20%[x] más de daño mientras tienes fortificación."
   },
   "necromancer|oladesangre|bloodorb": {
    "n": "Orbe de sangre",
@@ -2294,7 +2294,7 @@
   },
   "necromancer|peste|whirlpool": {
    "n": "Remolino",
-   "d": "Peste inflige daño de frío y de hipotermia.Su zona ultrajada atrae a los enemigos y los hiela un 15% por segundo."
+   "d": "Peste inflige daño de frío y de hipotermia y su coste de esencia se reduce 10. Su zona ultrajada atrae a los enemigos y los hiela cada segundo."
   },
   "necromancer|peste|sizebonus": {
    "n": "Bonus de tamaño",
@@ -2370,7 +2370,7 @@
   },
   "necromancer|zarcilloscadavericos|getoverhere": {
    "n": "¡Ven aquí!",
-   "d": "Zarcillos cadavéricos se lanza sobre ti y no sobre un cadáver.Zarcillos cadavéricos te fortifica un 5% de tu vida máxima (43) por cada enemigo al que inflija daño."
+   "d": "Zarcillos cadavéricos ya no se lanza sobre un cadáver, sino sobre ti. Te fortifica un 5% de tu vida máxima por cada enemigo que daña."
   },
   "necromancer|zarcilloscadavericos|jawsofdeath": {
    "n": "Fauces de la muerte",
@@ -2398,7 +2398,7 @@
   },
   "paladin|ahinco|deathorglory": {
    "n": "Muerte o gloria",
-   "d": "Ahínco cuesta un 10%[x] de vida máxima en lugar de fe y golpea con un ataque circular a tu alrededor. Cuando pierdes vida, el daño de Ahínco aumenta un 60% y la probabilidad de golpe crítico un 20% durante 6 s."
+   "d": "Ahínco cuesta un 10%[x] de vida máxima en lugar de fe y golpea en círculo a tu alrededor. Cuando pierdes vida, su daño aumenta un 70% y la probabilidad de golpe crítico un 20% durante 6 s."
   },
   "paladin|ahinco|cullthewicked": {
    "n": "Matanza de los perversos",
@@ -2486,7 +2486,7 @@
   },
   "paladin|auradesafiante|riteofthorns": {
    "n": "Rito de espinas",
-   "d": "La pasiva de Aura desafiante también otorga 912 de espinas y aumenta todo el daño de espinas un 75%[+] para tus aliados y para ti.La activa de Aura desafiante lanza una nova que inflige un 500%[x] de tu daño de espinas."
+   "d": "La pasiva de Aura desafiante también otorga espinas y aumenta las espinas tuyas y de tus aliados. La activa lanza en su lugar una nova que inflige un 500%[x] de tu daño de espinas."
   },
   "paladin|auradesafiante|unstoppable": {
    "n": "Imparable",
@@ -2518,7 +2518,7 @@
   },
   "paladin|avanzar|weaken": {
    "n": "Debilitar",
-   "d": "Avanzar debilita a los enemigos durante 4 s."
+   "d": "Avanzar debilita a los enemigos durante 8 s."
   },
   "paladin|avanzar|criticalstrikechance": {
    "n": "Probabilidad de golpe crítico",
@@ -2530,7 +2530,7 @@
   },
   "paladin|avanzar|unhindered": {
    "n": "Incontenible",
-   "d": "Lanzar Avance te vuelve incontenible durante 2 s."
+   "d": "Avanzar inflige un 100%[x] más de daño y te deja sin trabas durante un tiempo."
   },
   "paladin|blandir|crossstrike": {
    "n": "Impacto cruzado",
@@ -2566,7 +2566,7 @@
   },
   "paladin|cargaconescudo|virtuouscharge": {
    "n": "Carga virtuosa",
-   "d": "Carga con escudo se convierte en una habilidad de judicante y consume Sentencia al impactar, lo que aumenta el daño de la nova final un 20%[+] por cada Sentencia consumida, hasta un 100%.Cuando Carga con escudo termina, desatas una nova sagrada que inflige 90% de daño y aturde a los enemigos durante 3 s."
+   "d": "Carga con escudo pasa a ser una habilidad de judicator y consume Sentencia al impactar; la nova final inflige un 20% más por cada Sentencia consumida, hasta un 100%. Al terminar liberas una nova sagrada que daña y aturde."
   },
   "paladin|cargaconescudo|phalanxcharge": {
    "n": "Carga de falange",
@@ -2590,7 +2590,7 @@
   },
   "paladin|consagracion|hallowedground": {
    "n": "Tierra consagrada",
-   "d": "El tamaño de Consagración aumenta un 56%.Dentro de Consagración, tus aliados y tú infligís un 7%[x] más de daño y consumís un 15%[x] menos de recursos."
+   "d": "El tamaño de Consagración aumenta un 56%. Dentro de ella, tus aliados y tú infligís un 7%[x] más de daño y consumís un 15%[x] menos de recurso."
   },
   "paladin|consagracion|bastion": {
    "n": "Bastión",
@@ -2598,7 +2598,7 @@
   },
   "paladin|consagracion|sanctify": {
    "n": "Santificar",
-   "d": "Consagración dura 3 s y su daño y curación aumentan en 20% cada segundo.Consagración explota cuando expira para infligir 90% de daño a todos los enemigos; os cura a ti y a tus aliados un 15% de la vida máxima. (129)."
+   "d": "Consagración dura 3 s y aumenta su daño y curación un 20% cada segundo. Al expirar detona, daña a todos los enemigos y os cura a ti y a tus aliados un 15% de la vida máxima."
   },
   "paladin|consagracion|weaken": {
    "n": "Debilitar",
@@ -2622,7 +2622,7 @@
   },
   "paladin|cenit|empyreanedge": {
    "n": "Filo empíreo",
-   "d": "Ahora, Cénit también es una habilidad de movilidad que: Se lanza a por los enemigos Obtiene un 25%[x] de daño de golpe crítico"
+   "d": "Cénit también es una habilidad de movilidad que se lanza a por los enemigos y te otorga un 50%[x] de daño de golpe crítico durante 8 s."
   },
   "paladin|cenit|sermonofsteel": {
    "n": "Sermón de acero",
@@ -2638,7 +2638,7 @@
   },
   "paladin|cenit|criticalstrikechance": {
    "n": "Probabilidad de golpe crítico",
-   "d": "Lanzar Cénit aumenta un 5%[+] tu probabilidad de golpe crítico durante 8 s."
+   "d": "Lanzar Cénit aumenta un 5%[+] tu probabilidad de golpe crítico durante un tiempo."
   },
   "paladin|enfrentamiento|skirmish": {
    "n": "Escaramuza",
@@ -2646,7 +2646,7 @@
   },
   "paladin|enfrentamiento|seizethem": {
    "n": "Aprehendedlos",
-   "d": "Tu Resolución potencia Enfrentamiento, que inflige un 8%[x] más de daño por cada acumulación de Resolución.Atrae a los enemigos cada 3 golpes."
+   "d": "Tu Resolución potencia Enfrentamiento, que inflige un 8%[x] más de daño por cada acumulación, hasta 16. Atrae a los enemigos cada 3 golpes."
   },
   "paladin|enfrentamiento|punishment": {
    "n": "Castigo",
@@ -2670,7 +2670,7 @@
   },
   "paladin|escudobendito|shieldofjustice": {
    "n": "Escudo de la justicia",
-   "d": "Escudo bendito detona Sentencia y rebota 5 veces más.Cada vez que Escudo bendito detona Sentencia, potencia tu siguiente lanzamiento para que inflija 40%[x] más de daño, hasta un máximo de 5 veces."
+   "d": "Escudo bendito detona Sentencia y rebota 5 veces más. Cada detonación potencia tu siguiente lanzamiento un 40%[x], hasta 5 veces, y aumenta tu daño de Sentencia un 50%[x] durante 5 s."
   },
   "paladin|escudobendito|shieldoftherevenant": {
    "n": "Escudo del aparecido",
@@ -2750,7 +2750,7 @@
   },
   "paladin|fortaleza|resolvedamagebonus": {
    "n": "Bonus de daño de Resolución",
-   "d": "Mientras estás dentro de tu Fortaleza, obtienes un 4.0%[x] de daño por acumulación de Resolución."
+   "d": "Dentro de tu Fortaleza, tus habilidades de juggernaut obtienen un 2%[x] de daño por cada acumulación de Resolución."
   },
   "paladin|furiaceleste|triplicate": {
    "n": "Triplicar",
@@ -2766,7 +2766,7 @@
   },
   "paladin|furiaceleste|damagebonus": {
    "n": "Bonus de daño",
-   "d": "Los enemigos golpeados por Furia celeste sufren un 20% más de daño de Furia celeste para siempre."
+   "d": "Los enemigos golpeados por Furia celeste reciben para siempre un 30% más de daño de tus habilidades de judicator."
   },
   "paladin|furiaceleste|judgement": {
    "n": "Sentencia",
@@ -3006,7 +3006,7 @@
   },
   "paladin|arbitrojusticiero|seraphswings": {
    "n": "Alas de serafín",
-   "d": "La forma de Árbitro obtiene los siguientes beneficios: Los golpes de ala infligen un 200%[x] más de daño Los golpes de ala aplican vulnerabilidad"
+   "d": "La forma de Árbitro obtiene: los golpes de ala infligen un 200%[x] más de daño y aplican vulnerabilidad."
   },
   "paladin|arbitrojusticiero|reachofthelaw": {
    "n": "Alcance de la ley",
@@ -3030,7 +3030,7 @@
   },
   "paladin|arbitrojusticiero|movementspeed": {
    "n": "Velocidad de movimiento",
-   "d": "Árbitro justiciero otorga 30%[x] de velocidad de movimiento en forma de Árbitro."
+   "d": "Árbitro justiciero otorga 15%[x] de velocidad de movimiento en forma de Árbitro."
   },
   "paladin|egida|stayresolute": {
    "n": "Resolución impertérrita",
@@ -3098,7 +3098,7 @@
   },
   "rogue|aluvion|vehemence": {
    "n": "Vehemencia",
-   "d": "El tamaño de Aluvión aumenta un 50%[x] y su coste de energía se reduce en 15. Aluvión ahora también obtiene un 3%[x] más de daño cada vez que golpea a un enemigo, hasta un máximo de un 75%[x], durante 4 s."
+   "d": "El tamaño de Aluvión aumenta un 50% y su coste de energía baja a 15. Además gana un 3%[x] de daño cada vez que golpea, hasta un 75%[x], durante un tiempo."
   },
   "rogue|aluvion|castspeed": {
    "n": "Velocidad de lanzamiento",
@@ -3110,7 +3110,7 @@
   },
   "rogue|aluvion|damageincrease": {
    "n": "Aumento de daño",
-   "d": "Lanzar Aluvión aumenta su daño un 15%[x], hasta un máximo de un 45%[x]. Este bonus se reinicia al llegar al máximo."
+   "d": "Lanzar Aluvión aumenta su daño un 15%[x], hasta un 45%[x]. El bonus se reinicia al llegar al máximo."
   },
   "rogue|buscacorazones|procession": {
    "n": "Procesión",
@@ -3122,7 +3122,7 @@
   },
   "rogue|buscacorazones|criticalstrikechance": {
    "n": "Probabilidad de golpe crítico",
-   "d": "Cuando Buscacorazones golpea a un enemigo, tu probabilidad de golpe crítico contra este aumenta un 1%[+] durante 4 s, hasta un 5%[+]."
+   "d": "Cuando Buscacorazones golpea a un enemigo, tu probabilidad de golpe crítico contra él aumenta un 1%[+] durante un tiempo, hasta un 5%[+]."
   },
   "rogue|buscacorazones|energy": {
    "n": "Energía",
@@ -3230,7 +3230,7 @@
   },
   "rogue|disparopenetrante|ferocity": {
    "n": "Ferocidad",
-   "d": "Disparo penetrante inflige un 7%[x] más de daño por acumulación de Ferocidad."
+   "d": "Disparo penetrante inflige un 4%[x] más de daño por acumulación de Ferocidad."
   },
   "rogue|embozooscuro|shadowdancer": {
    "n": "Baile de sombras",
@@ -3306,7 +3306,7 @@
   },
   "rogue|fuegorapido|ferocity": {
    "n": "Ferocidad",
-   "d": "Fuego rápido inflige un 7%[x] más de daño por acumulación de Ferocidad."
+   "d": "Fuego rápido inflige un 4%[x] más de daño por acumulación de Ferocidad."
   },
   "rogue|golpevigorizador|accumulatingstrike": {
    "n": "Golpe acumulador",
@@ -3366,7 +3366,7 @@
   },
   "rogue|hojasretorcidas|sleightofhand": {
    "n": "Juego de manos",
-   "d": "Los enemigos empalados por Hojas retorcidas quedan atontados. Cuando vuelven las hojas retorcidas, tus tiempos de reutilización activos se reducen 0.10 s por cada enemigo atravesado, hasta un máximo de 2 s. El daño de Hojas retorcidas aumenta un 75%[x]."
+   "d": "Los enemigos empalados por Hojas retorcidas quedan atontados. Al volver las hojas, tus reutilizaciones activas se reducen por cada enemigo atravesado, hasta 2 s. Su daño aumenta un 75%[x]."
   },
   "rogue|hojasretorcidas|twistedtwin": {
    "n": "Gemelo retorcido",
@@ -3446,7 +3446,7 @@
   },
   "rogue|imbuiciondeveneno|toxictouch": {
    "n": "Toque tóxico",
-   "d": "Imbuición de veneno obtiene un 40%[x] más de potencia. Cada vez consecutiva que Imbuición de veneno envenena a un enemigo, la potencia de Imbuición de veneno contra el enemigo aumenta un 5%[x], hasta un máximo de un 50%[x]."
+   "d": "Imbuición de veneno obtiene un 40%[x] más de potencia. Cada vez consecutiva que envenena a un enemigo, su potencia contra él aumenta un 5%[x], hasta un 50%[x]."
   },
   "rogue|imbuiciondeveneno|sapper": {
    "n": "Zapador",
@@ -3494,7 +3494,7 @@
   },
   "rogue|lluviadeflechas|ferocity": {
    "n": "Ferocidad",
-   "d": "El daño de Lluvia de flechas aumenta un 10%[x] por cada acumulación de Ferocidad que tengas al lanzarla."
+   "d": "El daño de Lluvia de flechas aumenta un 4%[x] por cada acumulación de Ferocidad que tengas al lanzarla."
   },
   "rogue|ocultacion|calculation": {
    "n": "Cálculo",
@@ -3522,7 +3522,7 @@
   },
   "rogue|pasodelassombras|sightunseen": {
    "n": "Vista invisible",
-   "d": "Paso de las sombras tiene una carga más y devuelve una carga al asesinar a un enemigo. Lanzar Paso de las sombras aumenta un 15%[x] su daño durante 5 s, hasta un máximo de un 75%[x]."
+   "d": "Paso de las sombras tiene una carga más y devuelve una al asesinar. Lanzarlo aumenta su daño un 15%[x] durante 5 s, hasta un 75%[x]."
   },
   "rogue|pasodelassombras|safearrival": {
    "n": "Llegada a salvo",
@@ -3586,7 +3586,7 @@
   },
   "rogue|rafaga|succession": {
    "n": "Sucesión",
-   "d": "Ráfaga dispara flechas al aire que infligen 20% de daño al impactar. Cada flecha hace que el enemigo golpeado sufra un 15%[x] más de daño de Ráfaga durante los siguientes 4 s hasta un máximo del 75%[x]. Ahora Ráfaga también crea una tormenta de flechas que inflige 20% de daño."
+   "d": "Ráfaga dispara flechas al aire que dañan al caer. Cada flecha hace que el enemigo sufra un 15%[x] más de daño de Ráfaga durante 4 s, hasta un 75%[x]. Además crea una tormenta de flechas."
   },
   "rogue|rafaga|vulnerableorweakened": {
    "n": "Vulnerabilidad o debilitamiento",
@@ -3638,7 +3638,7 @@
   },
   "rogue|trampamortal|suddendeath": {
    "n": "Muerte súbita",
-   "d": "El tiempo de preparación de Trampa mortal se reduce un 50%, e inflige un 280% de daño en la zona.Lanzar Trampa mortal consume 4 acumulación de arrollamiento para reducir un 100% el tiempo de preparación y aumentar un 50%[x] el daño."
+   "d": "El tiempo de preparación de Trampa mortal se reduce un 50%. Lanzarla consume 4 acumulaciones de arrollamiento para eliminar la preparación y aumentar su daño un 50%[x]."
   },
   "rogue|trampamortal|deathpit": {
    "n": "Foso mortal",
@@ -3658,7 +3658,7 @@
   },
   "rogue|traslacioneviscerante|rangeofmotion": {
    "n": "Rango de movimiento",
-   "d": "El traslado de Traslación eviscerante ahora dura 4 s más y, mientras dure, te otorga un 15%[x] más de velocidad de movimiento. Cuando atravieses a un enemigo, Traslación eviscerante se potencia para infligir un 75%[x] más de daño mientras dure."
+   "d": "El traslado dura 4 s más. Cuando atraviesas a un enemigo, Traslación eviscerante se potencia e inflige un 75%[x] más de daño mientras esté activa."
   },
   "rogue|traslacioneviscerante|impossibleescape": {
    "n": "Huida imposible",
@@ -3722,7 +3722,7 @@
   },
   "sorcerer|armaduradehielo|cooldownreduction": {
    "n": "Reducción de tiempo de reutilización",
-   "d": "El tiempo de reutilización de Armadura de hielo se reduce a 0 s."
+   "d": "Reduce el tiempo de reutilización de Armadura de hielo."
   },
   "sorcerer|armaduradehielo|resourceregeneration": {
    "n": "Generación de recursos",
@@ -3738,7 +3738,7 @@
   },
   "sorcerer|averno|livingbomb": {
    "n": "Bomba viviente",
-   "d": "La duración de la quemadura de Averno aumenta 8 s. Los enemigos asesinados con Averno explotan e infligen 106% de daño."
+   "d": "Averno inflige un 100%[x] más de daño y la quemadura dura 8 s. Los enemigos asesinados por Averno explotan."
   },
   "sorcerer|averno|lifecoil": {
    "n": "Espiral vital",
@@ -3802,7 +3802,7 @@
   },
   "sorcerer|boladerayos|implosion": {
    "n": "Implosión",
-   "d": "Bola de rayos se convierte en una habilidad de piromancia que inflige daño de fuego y tiene 12 s de tiempo de reutilización.Ahora Bola de rayos se lanza en la ubicación seleccionada y atrae continuamente a los enemigos, de forma que inflige 480% de daño durante 2 s."
+   "d": "Bola de rayos se convierte en una habilidad de piromancia que inflige daño de fuego y tiene 10 s de tiempo de reutilización.Ahora Bola de rayos se lanza en la ubicación seleccionada y atrae continuamente a los enemigos, de forma que inflige 480% de daño durante 3 s."
   },
   "sorcerer|boladerayos|multipleprojectiles": {
    "n": "Múltiples proyectiles",
@@ -4026,7 +4026,7 @@
   },
   "sorcerer|escudodellamas|overpower": {
    "n": "Arrollamiento",
-   "d": "Escudo de llamas otorga 1 acumulación de arrollamiento."
+   "d": "Escudo de llamas aumenta tu arrollamiento mínimo durante 2 s."
   },
   "sorcerer|escudodellamas|durationbonus": {
    "n": "Bonus de duración",
@@ -4034,7 +4034,7 @@
   },
   "sorcerer|esquirlasdehielo|piercingcold": {
    "n": "Frío perforante",
-   "d": "Esquirlas de hielo perfora 1 vez más. Además, Esquirlas de hielo perfora hasta a 3 enemigos vulnerables."
+   "d": "Esquirlas de hielo inflige un 50%[x] más de daño y perfora 1 vez más. Perfora además hasta 3 enemigos vulnerables."
   },
   "sorcerer|esquirlasdehielo|thunderbolt": {
    "n": "Relámpago",
@@ -4094,7 +4094,7 @@
   },
   "sorcerer|hidra|behemoth": {
    "n": "Bégimo",
-   "d": "Hidra invoca una hidra enorme de 1 cabeza que escupe fuego explosivo e inflige un 20% más de daño por cada cabeza adicional que tendría que haber tenido. Ahora Hidra tiene un tiempo de reutilización de 15 s."
+   "d": "Hidra invoca una hidra enorme de 1 cabeza que escupe fuego explosivo e inflige un 20% más de daño por cada cabeza adicional que tendría que haber tenido. Ahora Hidra tiene un tiempo de reutilización de 15 s. Ahora puedes tener hasta 10 hidras a la vez."
   },
   "sorcerer|hidra|frigidhydra": {
    "n": "Hidra gélida",
@@ -4102,7 +4102,7 @@
   },
   "sorcerer|hidra|overpower": {
    "n": "Arrollamiento",
-   "d": "Hidra obtiene 1 cabeza por cada 3 de arrollamiento que tengas al lanzar."
+   "d": "Hidra obtiene 1 cabeza por cada 2 de arrollamiento que tengas al lanzar."
   },
   "sorcerer|hidra|healing": {
    "n": "Curación",
@@ -4114,7 +4114,7 @@
   },
   "sorcerer|hidra|castspeed": {
    "n": "Velocidad de lanzamiento",
-   "d": "Hidra obtiene un 50% de velocidad de lanzamiento, pero la duración se reduce a 8 s."
+   "d": "Hidra obtiene un 50% de velocidad de lanzamiento, pero la duración se reduce a 6 s."
   },
   "sorcerer|hojasdehielo|icecrack": {
    "n": "Rotura gélida",
@@ -4126,7 +4126,7 @@
   },
   "sorcerer|hojasdehielo|blazingblades": {
    "n": "Hojas llameantes",
-   "d": "Hojas de hielo se convierte en una habilidad de piromancia que inflige 115% de daño de fuego.Hojas de hielo obtiene un 30% de velocidad de lanzamiento, pero gastan 5 de maná por cada ataque."
+   "d": "Hojas de hielo se convierte en una habilidad de piromancia que inflige 115% de daño de fuego.Hojas de hielo obtiene un 30% de velocidad de lanzamiento, y ya no tiene tiempo de reutilización, pero cuesta 20 de maná."
   },
   "sorcerer|hojasdehielo|areabonus": {
    "n": "Bonus de área",
@@ -4218,19 +4218,19 @@
   },
   "sorcerer|meteorito|damageandsizebonus": {
    "n": "Bonus de tamaño y daño",
-   "d": "Meteorito inflige un 50%[x] más de daño y tiene un 50%[x] más de tamaño, pero ahora tiene un tiempo de reutilización de 15 s."
+   "d": "Meteorito inflige un 50%[x] más de daño y tiene un 50%[x] más de tamaño, pero ahora tiene un tiempo de reutilización de 10 s."
   },
   "sorcerer|meteorito|overpower": {
    "n": "Arrollamiento",
-   "d": "Ahora el daño de impacto de Meteorito otorga 1 acumulación de arrollamiento por cada enemigo golpeado."
+   "d": "Ahora el daño de impacto de Meteorito otorga 1 acumulación de arrollamiento por cada enemigo golpeado, hasta 2 veces."
   },
   "sorcerer|murodefuego|wildfire": {
    "n": "Fuego salvaje",
-   "d": "El tamaño de Muro de fuego aumenta un 50% y la duración aumenta 7.0 s."
+   "d": "El tamaño de Muro de fuego aumenta un 50% y la duración aumenta a 10 s."
   },
   "sorcerer|murodefuego|ringoffire": {
    "n": "Anillo de fuego",
-   "d": "Muro de fuego crea un anillo de fuego que inflige 300% de daño de fuego durante 3.5 s, pero ahora tiene 12 s de tiempo de reutilización.Cuando estás en el interior del anillo, tu daño directo inflige daño de quemadura a los enemigos."
+   "d": "Muro de fuego crea un anillo de fuego que inflige 300% de daño de fuego durante 3.5 s, pero ahora tiene 8 s de tiempo de reutilización.Cuando estás en el interior del anillo, tu daño directo inflige daño de quemadura a los enemigos."
   },
   "sorcerer|murodefuego|grounding": {
    "n": "Antieléctrico",
@@ -4242,7 +4242,7 @@
   },
   "sorcerer|murodefuego|healing": {
    "n": "Curación",
-   "d": "Muro de fuego te cura un 0.3% de tu vida máxima (2.58) por segundo por cada enemigo afectado.Cada 0 de vida curada por Muro de fuego te otorga 1 acumulación de arrollamiento."
+   "d": "Muro de fuego te cura un 0.3% de tu vida máxima por segundo por cada enemigo afectado. La vida curada por Muro de fuego te va otorgando acumulaciones de arrollamiento."
   },
   "sorcerer|murodefuego|weaken": {
    "n": "Debilitar",
@@ -4346,7 +4346,7 @@
   },
   "sorcerer|ventisca|barrier": {
    "n": "Barrera",
-   "d": "Ventisca te otorga una Barrera que absorbe un 0.5% de tu vida máxima durante 4 s por segundo por cada enemigo afectado."
+   "d": "Ventisca te otorga una Barrera que absorbe un 1% de tu vida máxima durante 4 s por segundo por cada enemigo afectado."
   },
   "sorcerer|ventisca|damagebonus": {
    "n": "Bonus de daño",
@@ -4354,7 +4354,7 @@
   },
   "sorcerer|ventisca|resourcegeneration": {
    "n": "Generación de recursos",
-   "d": "Ventisca inflige un 3%[x] más de daño y otorga 2 de regeneración de maná por cada Ventisca activa hasta un máximo de 10 de maná."
+   "d": "Ventisca inflige un 3%[x] más de daño y otorga 2 de regeneración de maná por cada Ventisca activa, hasta 10."
   },
   "sorcerer|ventisca|seekanddurationbonus": {
    "n": "Bonus de duración y persecución",
@@ -4374,7 +4374,7 @@
   },
   "spiritborn|aguijon|damagebonus": {
    "n": "Bonus de daño",
-   "d": "El impacto inicial de Aguijón inflige un 30% más de daño."
+   "d": "El impacto inicial de Aguijón inflige un 25% más de daño."
   },
   "spiritborn|aguijon|healingandvulnerable": {
    "n": "Curación y vulnerabilidad",
@@ -4386,15 +4386,15 @@
   },
   "spiritborn|aguijon|weakeneddamagebonus": {
    "n": "Bonus de daño debilitado",
-   "d": "Aguijón inflige un 25% más de daño a los enemigos debilitados."
+   "d": "Aguijón inflige un 20% más de daño a enemigos debilitados."
   },
   "spiritborn|alasafiladas|wingstorm": {
    "n": "Tormenta de alas",
-   "d": "Cuando Alas afiladas golpea a un enemigo por primera vez, crea una Tormenta de espíritus que aplica Chispa a los enemigos para infligirles 150% de daño. Por cada Tormenta de espíritus activa, Alas afiladas inflige un 15%[x] más de daño."
+   "d": "Cuando Alas afiladas golpea a un enemigo por primera vez, crea una Tormenta de espíritus. Por cada Tormenta de espíritus activa, Alas afiladas inflige un 20%[x] más de daño."
   },
   "spiritborn|alasafiladas|flockoffeathers": {
    "n": "Plumaje denso",
-   "d": "Alas afiladas dura 300% más y se expanden en espiral."
+   "d": "Alas afiladas dura 400% más y se expanden en espiral."
   },
   "spiritborn|alasafiladas|brutalblast": {
    "n": "Ráfaga brutal",
@@ -4406,7 +4406,7 @@
   },
   "spiritborn|alasafiladas|chargecooldown": {
    "n": "Tiempo de reutilización de las cargas",
-   "d": "El tiempo de reutilización de Alas afiladas es un 80% más largo, pero ahora recupera todas las cargas a la vez."
+   "d": "El tiempo de reutilización de Alas afiladas se reduce 2 s y gasta todas las cargas a la vez."
   },
   "spiritborn|alasafiladas|refundcharges": {
    "n": "Devolución de cargas",
@@ -4618,7 +4618,7 @@
   },
   "spiritborn|elprotector|thornsdamage": {
    "n": "Daño de espinas",
-   "d": "El área de El Protector inflige un 350% de tu daño de espinas a los enemigos en su interior cada 1.5 s."
+   "d": "La zona de El Protector inflige a los enemigos un 350%[x] de tu daño de espinas cada 1,5 s."
   },
   "spiritborn|estragador|carnage": {
    "n": "Matanza",
@@ -4646,7 +4646,7 @@
   },
   "spiritborn|garrarauda|evolvingclaws": {
    "n": "Garras evolutivas",
-   "d": "Garra rauda inflige un 30% más de daño y se potencia en función de la cantidad de cargas que tenga cuando la lanzas. 1: Te cura un 15% de tu vida máxima (129). 2: Golpe crítico garantizado. 3: Obtiene un 100% de probabilidad de esquivar durante 1.5 s. +4: Golpea una vez más."
+   "d": "Garra rauda inflige un 30% más de daño y se potencia según las cargas que tengas al lanzarla: 1: cura; 2: golpe crítico asegurado; 3: 100% de esquivar; 4 o más: golpea una vez más. La última carga rellena cargas consumiendo 4 de Ferocidad."
   },
   "spiritborn|garrarauda|colossalclaw": {
    "n": "Garra colosal",
@@ -4814,7 +4814,7 @@
   },
   "spiritborn|punomarchitador|sharedsuffering": {
    "n": "Sufrimiento compartido",
-   "d": "El tercer ataque de Puño marchitador extiende su envenenamiento a 5 enemigos cercanos y los ralentiza un 40% más."
+   "d": "El tercer ataque de Puño marchitador propaga el veneno a 5 enemigos cercanos y los ralentiza un 40% más."
   },
   "spiritborn|punomarchitador|precisionstrike": {
    "n": "Golpe de precisión",
@@ -4914,7 +4914,7 @@
   },
   "spiritborn|trizar|wantonrampage": {
    "n": "Desenfreno despiadado",
-   "d": "El primer y el segundo ataques de Trizar tienen un 30% de probabilidad de lanzar también su tercer ataque, que es un 100% más grande e inflige un 2%[x] más de daño."
+   "d": "El primer y el segundo ataques de Trizar tienen un 30% de probabilidad de lanzar también su tercer ataque, que es un 40% más grande e inflige un 20%[x] más de daño."
   },
   "spiritborn|trizar|stormconjurer": {
    "n": "Conjurador de tormentas",
@@ -4922,7 +4922,7 @@
   },
   "spiritborn|trizar|cooldownreduction": {
    "n": "Reducción de tiempo de reutilización",
-   "d": "Cada golpe de Trizar tiene un 10% de probabilidad de reducir 1.5 s un tiempo de reutilización activo."
+   "d": "Cada golpe de Trizar tiene un 10% de probabilidad de reducir 1,5 s un tiempo de reutilización activo."
   },
   "spiritborn|trizar|rampingdamage": {
    "n": "Daño imparable",
@@ -5010,7 +5010,7 @@
   },
   "warlock|alientoinfernal|explosivedeath": {
    "n": "Muerte explosiva",
-   "d": "Al final de Aliento infernal, el demonio explota e inflige 100% de daño. El daño de explosión aumenta un 10%[x] por cada vez que el aliento del demonio golpea a un enemigo."
+   "d": "Al final de Aliento infernal, el demonio explota. El daño de la explosión aumenta un 20%[x] por cada vez que el aliento golpeó a un enemigo."
   },
   "warlock|alientoinfernal|abyssaltorrent": {
    "n": "Torrente abisal",
@@ -5022,11 +5022,11 @@
   },
   "warlock|alientoinfernal|rampingdamage": {
    "n": "Daño imparable",
-   "d": "Los enemigos sufren un 1%[x] más de daño de forma permanente de Aliento infernal cada vez que los golpea, hasta un máximo del 25%[x]."
+   "d": "Los enemigos reciben de forma permanente un 1%[x] más de daño de Aliento infernal cada vez que los golpea, hasta un 25%[x]."
   },
   "warlock|alientoinfernal|heavyimpactdamage": {
    "n": "Daño de impacto pesado",
-   "d": "Aliento infernal inflige un 2.000%[x] más de daño la primera vez que golpea a un enemigo, pero deja de perforar."
+   "d": "Aliento infernal deja de perforar, pero inflige un 2000%[x] más de daño la primera vez que golpea a un enemigo cada 10 s."
   },
   "warlock|alientoinfernal|expensivedamage": {
    "n": "Daño intenso",
@@ -5042,11 +5042,11 @@
   },
   "warlock|apocalipsis|annihilation": {
    "n": "Aniquilación",
-   "d": "Apocalipsis lanza una explosión de fuego infernal con al menos 20 acumulaciones que inflige 33% de daño. Los golpes de esta habilidad de fuego infernal generan hasta 100 acumulaciones, y cada una aumenta el tamaño y el daño de la explosión un 40%[x]."
+   "d": "Apocalipsis lanza una explosión de fuego infernal con al menos 20 acumulaciones. Los golpes de habilidades de fuego infernal generan hasta 200; cada una aumenta el tamaño y el daño de la explosión un 15%[x]."
   },
   "warlock|apocalipsis|survivordamage": {
    "n": "Daño de superviviente",
-   "d": "Los enemigos que sobreviven a Apocalipsis sufren un 100%[x] más de daño de ti durante 2 s. Este bonus dura un 200% más contra enemigos embrujados."
+   "d": "Los enemigos que sobreviven a Apocalipsis reciben un 6,66%[x] más de daño tuyo durante 3 s, hasta 12 acumulaciones. Dura un 200% más contra enemigos embrujados."
   },
   "warlock|apocalipsis|shareddamage": {
    "n": "Daño compartido",
@@ -5086,7 +5086,7 @@
   },
   "warlock|bombafundida|rangeddamage": {
    "n": "Daño a distancia",
-   "d": "Bomba fundida inflige hasta un 40%[x] más de daño según la distancia que recorre."
+   "d": "Bomba fundida inflige hasta un 36%[x] más de daño según la distancia que recorre."
   },
   "warlock|bombardeo|brutality": {
    "n": "Brutalidad",
@@ -5094,7 +5094,7 @@
   },
   "warlock|bombardeo|demonmangler": {
    "n": "Mutilador de demonios",
-   "d": "Bombardeo también es una habilidad de invocación y cada impacto tiene una probabilidad del 40% de hacer aparecer demonios mutilados durante 6 s que atacan a los enemigos cercanos y les infligen 20% de daño."
+   "d": "Bombardeo también es una habilidad de invocación y cada impacto tiene una probabilidad del 40% de hacer aparecer demonios mutilados durante 8 s que atacan a los enemigos cercanos y les infligen daño."
   },
   "warlock|bombardeo|endlessbarrage": {
    "n": "Ráfaga interminable",
@@ -5150,7 +5150,7 @@
   },
   "warlock|comandaraloscaidos|fallenrush": {
    "n": "Avance de los caídos",
-   "d": "Comandar a los caídos es también una habilidad de abismo y ahora invoca hasta 3 salvajes caídos durante 20 s que infligen 48% de daño y generan 10 de Cólera por golpe. Volver a lanzar la habilidad mientras todos están activos hará que se muevan o ataquen cuando lo ordenes."
+   "d": "Comandar a los caídos es también una habilidad de abismo y ahora invoca hasta 3 salvajes caídos durante 30 s que infligen 48% de daño y generan 10 de Cólera por golpe. Volver a lanzar la habilidad mientras todos están activos hará que se muevan o ataquen cuando lo ordenes."
   },
   "warlock|comandaraloscaidos|damageperdemon": {
    "n": "Daño por demonio",
@@ -5174,7 +5174,7 @@
   },
   "warlock|desenfreno|abyssaltitan": {
    "n": "Titán abisal",
-   "d": "Desenfreno se convierte en una habilidad de abismo que se puede volver a lanzar e invoca a un demonio más grande que inflige un 50%[x] más de daño. Vuelve a lanzarla para ordenarle al demonio que salte por el campo de batalla, inflija 192% de daño y tenga una probabilidad del 15% por golpe de derribar a los enemigos durante 3 s."
+   "d": "Desenfreno se convierte en una habilidad de abismo que se puede volver a lanzar e invoca un demonio más grande que inflige daño y tiene probabilidad de derribar a los enemigos durante 3 s con cada golpe. Vuelve a lanzarla para que el demonio salte por el campo de batalla e inflija daño."
   },
   "warlock|desenfreno|lesserdemonwrath": {
    "n": "Cólera de demonio inferior",
@@ -5234,7 +5234,7 @@
   },
   "warlock|enjambreterrorifico|vulnerable": {
    "n": "Vulnerabilidad",
-   "d": "Enjambre terrorífico vuelve a los enemigos vulnerables y hace que sufran un 20% más de daño de tus habilidades de archidemonio."
+   "d": "Enjambre terrorífico vuelve a los enemigos vulnerables y hace que sufran un 40% más de daño de tus habilidades de archidemonio."
   },
   "warlock|enjambreterrorifico|extrabites": {
    "n": "Mordiscos adicionales",
@@ -5274,7 +5274,7 @@
   },
   "warlock|fatalidad|damage": {
    "n": "Daño",
-   "d": "Fatalidad inflige un 1%[x] más de daño a los enemigos por cada segundo que hayan sido embrujados."
+   "d": "Fatalidad inflige un 2%[x] más de daño por cada segundo que el enemigo haya estado embrujado, hasta un 200%[x]."
   },
   "warlock|fracturainfernal|eruption": {
    "n": "Erupción",
@@ -5302,7 +5302,7 @@
   },
   "warlock|garraspavorosas|cascadingdread": {
    "n": "Pavor torrencial",
-   "d": "Garras pavorosas lanza 4 garras adicionales y cada una inflige un 30%[x] más de daño que la anterior."
+   "d": "Garras pavorosas lanza más garras y cada tanda inflige un 30%[x] más de daño que la anterior."
   },
   "warlock|garraspavorosas|envelopingterror": {
    "n": "Terror envolvente",
@@ -5354,7 +5354,7 @@
   },
   "warlock|gritollameante|brimstonehunger": {
    "n": "Hambruna de azufre",
-   "d": "Las calaveras principales de Grito llameante detonan el azufre al instante durante su recorrido, lo que aumenta el daño de esa calavera un 5% por azufre, hasta un 25%."
+   "d": "Las calaveras principales de Grito llameante detonan el azufre al instante durante su recorrido, lo que aumenta el daño de esa calavera un 5% por azufre, hasta un 50%."
   },
   "warlock|malignodeabadon|spitefulenrage": {
    "n": "Enfurecimiento rencoroso",
@@ -5370,11 +5370,11 @@
   },
   "warlock|malignodeabadon|lesserdemonbonus": {
    "n": "Bonus de demonio inferior",
-   "d": "Lanzar Maligno de Abadón aumenta el daño de tus habilidades de demonio inferior un 20%[x] durante 15 s."
+   "d": "Cada Maligno de Abadón activo aumenta el daño de tus habilidades de demonio inferior un 30%[x]."
   },
   "warlock|malignodeabadon|crowddamage": {
    "n": "Daño de multitud",
-   "d": "Maligno de Abadón inflige un 2%[x] más de daño por cada enemigo cercano presente al invocarse, hasta un 40%[x]."
+   "d": "Maligno de Abadón inflige un 2%[x] más de daño por cada enemigo cercano al invocarse, hasta un 60%[x]."
   },
   "warlock|malignodeabadon|dominance": {
    "n": "Dominio",
@@ -5386,11 +5386,11 @@
   },
   "warlock|metamorfosis|sindemon": {
    "n": "Demonio del pecado",
-   "d": "Lanzar habilidades de archidemonio durante Metamorfosis otorga Pecados, que se pueden acumular hasta 20 veces. Cuando sales de la Metamorfosis, cada Pecado se puede consumir al lanzar habilidades que no sean de archidemonio para generar 3 de dominio y de cólera. Esto puede superar hasta un 50% de tus valores de recurso máximo."
+   "d": "Durante Metamorfosis, tu cólera y dominio máximos aumentan un 50%[+] e infliges más daño por cada invocación demoníaca que tengas activa. Al salir de Metamorfosis, lanzar habilidades de invocación reduce su tiempo de reutilización 2 s."
   },
   "warlock|metamorfosis|destructiondemon": {
    "n": "Demonio de la destrucción",
-   "d": "Metamorfosis no reemplaza ninguna habilidad y otorga volatilidad mientras esté activa. Cada habilidad de fuego infernal lanzada aumenta tu daño de fuego infernal un 4.00%[x] pero te quema un 8% de la vida máxima (69) durante 3 s. Cada lanzamiento te inflige un 5% más de daño de quemadura y metamorfosis termina si te hieren o la cancelas antes de tiempo."
+   "d": "Metamorfosis no reemplaza ninguna habilidad y otorga volatilidad mientras esté activa. Cada habilidad de fuego infernal lanzada aumenta tu daño de fuego infernal  pero te quema un 9% de la vida máxima durante 3 s. Cada lanzamiento te inflige un 5% más de daño de quemadura y metamorfosis termina si te hieren o la cancelas antes de tiempo."
   },
   "warlock|metamorfosis|terrordemon": {
    "n": "Demonio del terror",
@@ -5414,7 +5414,7 @@
   },
   "warlock|murodeagonia|encircle": {
    "n": "Rodear",
-   "d": "Muro de agonía se invoca en una formación en círculo que repele a los enemigos. Cada demonio activo de Muro de agonía te otorga un 3% de reducción de daño, hasta un 30%. Ahora Muro de agonía tiene 30 s de tiempo de reutilización, pero no cuesta dominio."
+   "d": "Muro de agonía se invoca en una formación en círculo que repele a los enemigos. Cada demonio activo de Muro de agonía te otorga un 6% de reducción de daño, hasta un 30%. Ahora Muro de agonía tiene 30 s de tiempo de reutilización, pero no cuesta dominio."
   },
   "warlock|murodeagonia|waller": {
    "n": "Muro",
@@ -5430,7 +5430,7 @@
   },
   "warlock|murodeagonia|damage": {
    "n": "Daño",
-   "d": "Muro de agonía inflige un 2.0%[x] más de daño por cada punto de Dominio que tengas."
+   "d": "Muro de agonía inflige un 2%[x] más de daño por cada punto de dominio máximo que tengas."
   },
   "warlock|murodeagonia|smallwalls": {
    "n": "Muros pequeños",
@@ -5458,7 +5458,7 @@
   },
   "warlock|pasoabisal|vacuumswap": {
    "n": "Barrido absorbente",
-   "d": "Paso abisal absorbe a los enemigos con el portal de salida e intercambia la posición con ellos."
+   "d": "Paso abisal absorbe a los enemigos con el portal de salida e intercambia la posición con ellos, los derriba y los vuelve vulnerables durante 5 s."
   },
   "warlock|pasoabisal|movementspeed": {
    "n": "Velocidad de movimiento",
@@ -5470,7 +5470,7 @@
   },
   "warlock|prisionoscura|calamitycage": {
    "n": "Jaula de la calamidad",
-   "d": "Ahora, Prisión oscura dura un 50% más, pero solo puedes tener una activada a la vez. Cuando la prisión expira, todos los enemigos en su interior sufren 30% de daño, que aumenta un 100% por cada enemigo adicional en su interior. Los enemigos que no sean de élite que haya en la prisión no pueden morir mientras esté activa. Vuelve a lanzarla para destruir la prisión antes de tiempo."
+   "d": "Prisión oscura es además una habilidad de sigilo de relanzamiento y dura un 50% más, pero solo puedes tener una. Al terminar, los enemigos de dentro reciben daño, un 35%[x] más por cada enemigo adicional."
   },
   "warlock|prisionoscura|chainaura": {
    "n": "Aura de cadena",
@@ -5510,7 +5510,7 @@
   },
   "warlock|sigilodecaos|bloodritual": {
    "n": "Ritual sangriento",
-   "d": "Sacrifica un 4% de tu vida máxima para activar al instante cada uno de los costes de asesinar de Sigilo de caos, hasta un máximo del 48% total."
+   "d": "Sacrifica un 2% de tu vida máxima para activar al instante cada uno de los costes de asesinar de Sigilo de caos, hasta un máximo del 24% total."
   },
   "warlock|sigilodecaos|volatilitycasts": {
    "n": "Lanzamientos de volatilidad",
@@ -5538,7 +5538,7 @@
   },
   "warlock|sigilodeinvocacion|bloodritual": {
    "n": "Ritual sangriento",
-   "d": "Sacrifica un 2% de tu vida máxima para pagar al instante cada uno de los costes de asesinar de Sigilo de invocación, hasta un máximo del 48% total."
+   "d": "Sacrifica un 1% de tu vida máxima para pagar al instante cada uno de los costes de asesinar de Sigilo de invocación."
   },
   "warlock|sigilodeinvocacion|strongersummons": {
    "n": "Invocaciones más fuertes",
@@ -5562,7 +5562,7 @@
   },
   "warlock|sigilodesestabilizador|bloodritual": {
    "n": "Ritual sangriento",
-   "d": "Sacrifica un 2% de tu vida máxima para activar al instante cada uno de los costes de asesinar de Sigilo desestabilizador, hasta un máximo del 48% total."
+   "d": "Sacrifica un 1% de tu vida máxima para activar al instante cada uno de los costes de asesinar de Sigilo desestabilizador, hasta un máximo del 24% total."
   },
   "warlock|sigilodesestabilizador|movementspeed": {
    "n": "Velocidad de movimiento",
@@ -5603,6 +5603,350 @@
   "warlock|centinelaprofano|sentry": {
    "n": "Centinela",
    "d": "Ahora puedes invocar varios Centinelas profanos, pero ya no puedes redirigir su mirada. Los Centinelas profanos infligen 126% de daño y disparan ráfagas adicionales a los enemigos cercanos en sigilo."
+  },
+  "druid|agujadetierra|megalithstone": {
+   "n": "Megalito",
+   "d": "Golpear al mismo enemigo con Aguja de tierra en un plazo de 20 s inflige un 25%[x] más de daño y restaura 1 de espíritu adicional. Se acumula hasta 3 veces."
+  },
+  "druid|alud|continentalshift": {
+   "n": "Deriva continental",
+   "d": "Obtienes 2 pilares adicionales. Además, el tamaño de Alud aumenta un 50% y aumenta su daño."
+  },
+  "druid|alud|overpower": {
+   "n": "Arrollamiento",
+   "d": "Consume hasta 2 acumulaciones de arrollamiento para obtener un pilar adicional por cada una."
+  },
+  "druid|cortantedeviento|boomerang": {
+   "n": "Bumerán",
+   "d": "Cortante de viento vuelve hacia ti e inflige un 150% más de daño a los enemigos ya golpeados por él."
+  },
+  "druid|desgarrar|viperstrikes": {
+   "n": "Golpes de víbora",
+   "d": "Desgarrar ataca dos veces e inflige además daño de veneno durante 6 s a los enemigos golpeados."
+  },
+  "druid|despedazar|stormshred": {
+   "n": "Despedazar de tormenta",
+   "d": "Tus garras se cargan de electricidad: Despedazar inflige un 80%[x] más de daño como rayos y pasa a ser una habilidad de tormenta."
+  },
+  "necromancer|andanadadesangre|damagebonus": {
+   "n": "Aumento de daño",
+   "d": "Andanada de sangre inflige un 25%[x] más de daño mientras estás en estado saludable."
+  },
+  "necromancer|brumadesangre|criticalstrike": {
+   "n": "Golpe crítico",
+   "d": "Bruma de sangre otorga un 5%[+] de probabilidad de golpe crítico durante 5 s al terminar."
+  },
+  "necromancer|escisiondealma|movementspeed": {
+   "n": "Velocidad de movimiento",
+   "d": "Mientras Escisión de alma está activa, eres imparable y ganas un 1%[+] de velocidad de movimiento por cada alma absorbida, hasta 40. El bonus dura 5 s más al terminar."
+  },
+  "necromancer|lanzadehueso|criticalstrikechance": {
+   "n": "Golpe crítico",
+   "d": "Lanza de hueso obtiene un 10%[+] de probabilidad de golpe crítico."
+  },
+  "necromancer|lanzadehueso|bonespikes": {
+   "n": "Púas de hueso",
+   "d": "Lanza de hueso se rompe en 3 esquirlas de hueso perforantes al destruirse."
+  },
+  "necromancer|lanzadesangre|gorequills": {
+   "n": "Púas sangrientas",
+   "d": "Cada tercer lanzamiento de Lanza de sangre forma un orbe de sangre bajo el primer enemigo golpeado. Al lanzarla recoges un orbe cercano y conjuras una lanza adicional que inflige un 125% del daño normal."
+  },
+  "necromancer|peste|piercingdarkness": {
+   "n": "Oscuridad perforante",
+   "d": "Peste perfora 1 vez y puede generar una zona profanada adicional. Inflige un 75%[x] más de daño a los jefes."
+  },
+  "necromancer|zarcilloscadavericos|bitterharvest": {
+   "n": "Cosecha amarga",
+   "d": "Zarcillos cadavéricos ya no consume el cadáver. Los enemigos quedan inmovilizados 3 s tras ser atraídos."
+  },
+  "paladin|cenit|cooldownreduction": {
+   "n": "Reducción de reutilización",
+   "d": "Asesinar a enemigos debilitados con Cénit reduce 2 s su tiempo de reutilización."
+  },
+  "paladin|saetasagrada|damageincrease": {
+   "n": "Aumento de daño",
+   "d": "Saeta sagrada inflige un 20%[x] más de daño."
+  },
+  "rogue|aluvion|fortify": {
+   "n": "Fortificación",
+   "d": "Aluvión te fortifica un 3% de tu vida máxima la primera vez que golpea a un enemigo."
+  },
+  "rogue|buscacorazones|devouringarrow": {
+   "n": "Flecha devoradora",
+   "d": "Buscacorazones perfora 1 vez más e inflige un 10%[x] más de daño al enemigo golpeado durante un tiempo, hasta un 40%[x]."
+  },
+  "rogue|carrera|echo": {
+   "n": "Eco",
+   "d": "Una sombra carga tras de ti e inflige daño. El tiempo de reutilización de Carrera se reduce 1 s por enemigo golpeado, hasta 5 s."
+  },
+  "rogue|clontenebroso|resolve": {
+   "n": "Resolución",
+   "d": "Lanzar Clon tenebroso otorga 4 acumulaciones de Resolución. Mientras haya un clon activo, ganas 1 de Resolución por segundo."
+  },
+  "rogue|danzadecuchillos|fanofknives": {
+   "n": "Abanico de cuchillos",
+   "d": "Danza de cuchillos lanza un abanico de 5 cuchillos que infligen daño cada uno."
+  },
+  "rogue|disparopenetrante|shadowshot": {
+   "n": "Disparo sombrío",
+   "d": "Disparo penetrante invoca 2 sombras que también disparan a tu objetivo."
+  },
+  "rogue|embozooscuro|movementspeed": {
+   "n": "Velocidad de movimiento",
+   "d": "Cada sombra activa de Embozo oscuro te otorga un 5%[x] de velocidad de movimiento."
+  },
+  "rogue|flechaimpetuosa|pin": {
+   "n": "Fijar",
+   "d": "Flecha impetuosa inmoviliza a los enemigos repelidos e inflige daño. Su distancia de repulsión aumenta un 50%."
+  },
+  "rogue|granadadehumo|size": {
+   "n": "Tamaño",
+   "d": "El tamaño de Granada de humo aumenta un 25%."
+  },
+  "rogue|lluviadeflechas|cooldown": {
+   "n": "Reducción de reutilización",
+   "d": "El tiempo de reutilización de Lluvia de flechas se reduce 10 s."
+  },
+  "rogue|ocultacion|energy": {
+   "n": "Energía",
+   "d": "Lanzar Ocultación genera 40 de energía."
+  },
+  "rogue|trampamortal|cooldown": {
+   "n": "Reducción de reutilización",
+   "d": "Asesinar a un enemigo o dañar a un élite por primera vez con Trampa mortal reduce 1 s su tiempo de reutilización."
+  },
+  "rogue|traslacioneviscerante|grenadeshift": {
+   "n": "Traslación con granadas",
+   "d": "Traslación eviscerante inflige daño y, mientras te deja sin trabas, sueltas 2 granadas de aturdimiento sobre los enemigos que atraviesas."
+  },
+  "sorcerer|averno|damageincrease": {
+   "n": "Aumento de daño",
+   "d": "Averno inflige un 20%[x] más de daño."
+  },
+  "sorcerer|cadenaderayos|rampingdamage": {
+   "n": "Daño creciente",
+   "d": "Cada segundo, Cadena de rayos gana un 5%[x] de daño, hasta un 25%[x]. El bonus se reinicia al dañar a un enemigo con otra habilidad."
+  },
+  "sorcerer|congelaciontotal|frigidward": {
+   "n": "Guarda gélida",
+   "d": "Congelación total forma una barrera que absorbe daño cada segundo mientras dura, crea pinchos de hielo que explotan en la zona y otorga regeneración de maná."
+  },
+  "sorcerer|corrientesinestables|rampingcurrents": {
+   "n": "Corrientes crecientes",
+   "d": "Corrientes inestables tiene ahora probabilidad de activarse dos veces."
+  },
+  "sorcerer|esquirlasdehielo|glacialspike": {
+   "n": "Pincho glacial",
+   "d": "Esquirlas de hielo combina todas las esquirlas en un pincho enorme que inflige un 10%[x] más de daño por esquirla. Explota al impactar y hiela un 50%."
+  },
+  "sorcerer|familiar|luckylight": {
+   "n": "Luz afortunada",
+   "d": "Lanzar Familiar otorga 1 acumulación de arrollamiento. Cada familiar activo aumenta tu probabilidad de golpe de suerte con habilidades de piromancia."
+  },
+  "sorcerer|incinerar|focusedflame": {
+   "n": "Llama concentrada",
+   "d": "El bonus máximo de intensidad de Incinerar aumenta a 200 y su tamaño un 200% al alcanzar la intensidad máxima."
+  },
+  "sorcerer|incinerar|damagereduction": {
+   "n": "Reducción de daño",
+   "d": "Mientras canalizas Incinerar obtienes un 15% de reducción de daño. Si estás herido, te cura un 2% de tu vida máxima por enemigo golpeado."
+  },
+  "sorcerer|novadeescarcha|coldfront": {
+   "n": "Frente frío",
+   "d": "Nova de escarcha se lanza en el lugar elegido y cada enemigo congelado reduce 0,5 s el tiempo de reutilización de tus habilidades de escarcha."
+  },
+  "sorcerer|orbecongelado|greatorbsoffire": {
+   "n": "Grandes orbes de fuego",
+   "d": "Orbe congelado pasa a ser una habilidad de piromancia que inflige daño de quemadura durante 2 s y explota con daño de fuego. Consume 1 acumulación de arrollamiento para explotar 3 veces en su trayecto."
+  },
+  "spiritborn|alasafiladas|movementspeed": {
+   "n": "Velocidad de movimiento",
+   "d": "Por cada Alas afiladas activa obtienes un 2%[x] de velocidad de movimiento."
+  },
+  "spiritborn|alasafiladas|cooldownreduction": {
+   "n": "Reducción de reutilización",
+   "d": "Golpe de suerte: Alas afiladas tiene hasta un 15% de probabilidad de reducir 1 s uno de tus tiempos de reutilización activos."
+  },
+  "spiritborn|arpar|ferocity": {
+   "n": "Ferocidad",
+   "d": "Lanzar Arpar otorga una acumulación de Ferocidad."
+  },
+  "spiritborn|ascender|sizebonus": {
+   "n": "Bonus de tamaño",
+   "d": "La zona de impacto de Ascender es un 50% mayor."
+  },
+  "spiritborn|azote|weaken": {
+   "n": "Debilitar",
+   "d": "Azote además debilita a los enemigos durante 6 s."
+  },
+  "spiritborn|contraataque|cooldownreduction": {
+   "n": "Reducción de reutilización",
+   "d": "El tiempo de reutilización de Contraataque se reduce 0,5 s por acumulación de Ferocidad."
+  },
+  "spiritborn|estragador|durationincrease": {
+   "n": "Aumento de duración",
+   "d": "La duración de Estragador aumenta 2 s."
+  },
+  "spiritborn|estragador|damageincrease": {
+   "n": "Aumento de daño",
+   "d": "Estragador inflige un 20%[x] más de daño."
+  },
+  "spiritborn|garrarauda|chargeincrease": {
+   "n": "Más cargas",
+   "d": "Garra rauda obtiene 1 carga."
+  },
+  "spiritborn|garrarauda|damageincrease": {
+   "n": "Aumento de daño",
+   "d": "Los enemigos golpeados por Garra rauda reciben un 20%[x] más de daño de ella, hasta un 100%[x]."
+  },
+  "spiritborn|manoaplastante|100crushinghands": {
+   "n": "Cien manos aplastantes",
+   "d": "Mano aplastante también es una habilidad de ciempiés e inflige daño de veneno. Envía ciempiés que envenenan a los enemigos y los debilitan."
+  },
+  "spiritborn|manoaplastante|increasedcostanddamage": {
+   "n": "Más coste y daño",
+   "d": "Mano aplastante cuesta un 100% más de vigor, pero inflige un 50%[x] más de daño."
+  },
+  "spiritborn|parterrocas|blockandvigor": {
+   "n": "Bloqueo y vigor",
+   "d": "Parterrocas aumenta tu probabilidad de bloqueo durante un tiempo y, al bloquear, obtienes 15 de vigor."
+  },
+  "spiritborn|perforatrueno|vigorgeneration": {
+   "n": "Generación de vigor",
+   "d": "Perforatrueno genera 7 de vigor adicional si te has movido en los últimos 2 s."
+  },
+  "spiritborn|pieltoxica|vigorgeneration": {
+   "n": "Generación de vigor",
+   "d": "Piel tóxica genera 5 de vigor por segundo mientras está activa."
+  },
+  "spiritborn|pisotonconmocionante|barriergeneration": {
+   "n": "Barrera",
+   "d": "Pisotón conmocionante otorga una barrera según tu vida máxima por cada enemigo golpeado."
+  },
+  "spiritborn|punomarchitador|vigorgeneration": {
+   "n": "Generación de vigor",
+   "d": "Obtienes 5 de vigor por segundo por cada enemigo cercano envenenado por Puño marchitador, hasta 10."
+  },
+  "spiritborn|resarcimiento|damageincrease": {
+   "n": "Aumento de daño",
+   "d": "Cada vez que un enemigo te ataca, el daño que recibe de Resarcimiento aumenta un 10%[x], hasta un 50%[x]."
+  },
+  "spiritborn|salvadecalamos|vulnerabledamage": {
+   "n": "Daño a vulnerables",
+   "d": "Salva de cálamos hace vulnerables a los enemigos. Si ya lo son, inflige un 20% más de daño."
+  },
+  "spiritborn|toquedelamuerte|healing": {
+   "n": "Curación",
+   "d": "La infección de Toque de la muerte te cura una parte de tu vida máxima por segundo; al eclosionar el enjambre recibes la curación restante."
+  },
+  "spiritborn|trizar|vigorgeneration": {
+   "n": "Generación de vigor",
+   "d": "Asesinar a un enemigo potencia tu siguiente Trizar para generar 10 de vigor adicional. Se acumula hasta los siguientes 10 lanzamientos."
+  },
+  "spiritborn|vortice|overcharged": {
+   "n": "Sobrecarga",
+   "d": "Vórtice hace vulnerables a los enemigos y les aplica chispas que infligen daño."
+  },
+  "spiritborn|vortice|1000yearstorm": {
+   "n": "Tormenta milenaria",
+   "d": "Vórtice inflige un 200%[x] más de daño, afecta a una zona un 50% mayor y otorga un 20% de reducción de daño durante 5 s, pero su reutilización aumenta 5 s."
+  },
+  "warlock|agarredetirano|demonicgrasp": {
+   "n": "Presa demoníaca",
+   "d": "Agarre de tirano se convierte en un agarre directo que te transforma en forma demoníaca y atrae a los enemigos."
+  },
+  "warlock|alientoinfernal|demonicbreath": {
+   "n": "Aliento demoníaco",
+   "d": "Aliento infernal se convierte en un aliento de fuego canalizado que te transforma en forma demoníaca. Su coste se reduce un 50% mientras tienes volatilidad."
+  },
+  "warlock|comandaraloscaidos|megalunatic": {
+   "n": "Megalunático",
+   "d": "Comandar a los caídos invoca un megalunático que inflige daño y estalla en 3 minilunáticos."
+  },
+  "warlock|desenfreno|demonicsmash": {
+   "n": "Impacto demoníaco",
+   "d": "Desenfreno se convierte en un salto de movilidad de fuego infernal que te transforma en forma demoníaca y puede otorgarte volatilidad durante 10 s."
+  },
+  "warlock|fracturainfernal|lavafissures": {
+   "n": "Fisuras de lava",
+   "d": "Fractura infernal crea fisuras de lava entre cada fractura que explotan e infligen daño."
+  },
+  "warlock|murodeagonia|fallenarmy": {
+   "n": "Ejército caído",
+   "d": "Cuando Muro de agonía expira, quedan demonios brutos 8 s atacando a los enemigos cercanos. Si el muro muere antes, heredan la duración restante."
+  },
+  "warlock|pasoabisal|perpetualdarkness": {
+   "n": "Oscuridad perpetua",
+   "d": "Paso abisal obtiene 2 cargas adicionales y otorga 1 acumulación de forma de sombra cada 0,5 s mientras dura su bonus de velocidad."
+  },
+  "druid|iradeosopardo|resolve": {
+   "n": "Resolución",
+   "d": "Ira de oso pardo otorga 8 acumulaciones de Resolución al lanzarla."
+  },
+  "druid|iradeosopardo|cooldownreduction": {
+   "n": "Reducción de reutilización",
+   "d": "El tiempo de reutilización de Ira de oso pardo se reduce 20 s."
+  },
+  "druid|petrificar|stoppingpower": {
+   "n": "Poder de detención",
+   "d": "Petrificar impide que los enemigos se vuelvan imparables durante 5 s."
+  },
+  "druid|pulverizar|weaken": {
+   "n": "Debilitar",
+   "d": "Los enemigos golpeados por Pulverizar quedan debilitados 5 s."
+  },
+  "druid|rabia|spreaddistance": {
+   "n": "Distancia de propagación",
+   "d": "La distancia de propagación de Rabia aumenta un 100%."
+  },
+  "druid|rugidodebilitante|overpower": {
+   "n": "Arrollamiento",
+   "d": "Rugido debilitante otorga acumulaciones de arrollamiento."
+  },
+  "druid|tornado|additionaltornado": {
+   "n": "Tornado adicional",
+   "d": "Cada vez que lanzas Tornado hay un 20% de probabilidad de generar un tornado adicional."
+  },
+  "necromancer|astillasdehueso|bouncingspines": {
+   "n": "Espinas rebotantes",
+   "d": "Astillas de hueso inflige daño con cada astilla, rebota en las paredes y llega más lejos."
+  },
+  "necromancer|cercenar|reapinglotus": {
+   "n": "Loto segador",
+   "d": "Cercenar envía 3 espectros adicionales que se expanden desde su punto más lejano e infligen daño."
+  },
+  "necromancer|decrepitud|dizzyingcurse": {
+   "n": "Maldición mareante",
+   "d": "La primera vez que un enemigo sufre Decrepitud queda atontado."
+  },
+  "necromancer|descomponer|dryrot": {
+   "n": "Podredumbre seca",
+   "d": "Descomponer salta a 3 enemigos adicionales."
+  },
+  "necromancer|doncelladehierro|essencegeneration": {
+   "n": "Generación de esencia",
+   "d": "Doncella de hierro ya no cuesta esencia y genera 5 por cada enemigo que maldices y que no la sufría."
+  },
+  "necromancer|ejercitodemuertos|cooldownreduction": {
+   "n": "Reducción de reutilización",
+   "d": "El tiempo de reutilización de Ejército de muertos se reduce 20 s."
+  },
+  "necromancer|espiritudehueso|poltergeists": {
+   "n": "Fantasmas",
+   "d": "Cuando Espíritu de hueso explota, genera 3 espíritus menores que buscan enemigos y explotan."
+  },
+  "necromancer|explosiondecadaveres|multiplecorpses": {
+   "n": "Múltiples cadáveres",
+   "d": "Explosión de cadáveres detona hasta 2 cadáveres adicionales."
+  },
+  "necromancer|hemorragia|castspeed": {
+   "n": "Velocidad de lanzamiento",
+   "d": "Hemorragia obtiene un 20%[+] de velocidad de lanzamiento."
+  },
+  "spiritborn|pielblindada|trampledunderfoot": {
+   "n": "Pisoteado",
+   "d": "Cuando evades a través de enemigos con Piel blindada activa, les infliges parte de tus espinas. Activarla inflige parte de tus espinas a los enemigos cercanos."
   }
  }
 }
