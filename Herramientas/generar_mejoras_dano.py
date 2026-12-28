@@ -1,4 +1,5 @@
 # Genera Sources/MejorasDano.swift
+# Cifras del juego 3.3.1 (d4data, Power/*.pow y sus textos Mod*_Description).
 # clase|habilidad|hueco|valor|tipo|condición|nombre corto
 # tipo: m=[x] · p=prob. crítico · c=[x] crítico · s=vel. ataque · i=informativa
 # condición: vacía · V=vulnerable · NV=no vulnerable · E=élite · NE=no élite · A=arrollamiento · S=vesania · otro texto=casilla manual
@@ -39,25 +40,25 @@ Vorágine de hierro|v1|75|m||Técnica oculta
 Vorágine de hierro|v2|0|i|el efecto depende del arma|Efecto adicional
 '''
 T['druida'] = '''
-Aguja de tierra|c0|5|m||Humano
-Alud|c0|5|m||Humano
+Aguja de tierra|c0|10|m||Humano
+Alud|c0|10|m||Humano
 Armadura de ciclón|b0|5|m||Versátil
 Atropellar|c0|5|m||Forma
-Cataclismo|c0|5|m||Forma
-Cortante de viento|c0|5|m||Forma
+Cataclismo|c0|10|m||Forma
+Cortante de viento|c0|10|m||Forma
 Cuervos|b0|5|m||Forma
 Desgarrar|c1|5|m||Forma
 Despedazar|c0|5|m||Forma
 Enredadera venenosa|b0|5|m||Forma
-Estallido de piedras|c0|5|m||Forma
-Golpe de tormenta|c0|5|m||Forma
+Estallido de piedras|c0|10|m||Forma
+Golpe de tormenta|c0|10|m||Forma
 Huracán|b0|5|m||Forma
 Lobos|b0|5|m||Forma
-Peñasco|c0|5|m||Forma
+Peñasco|c0|10|m||Forma
 Pulverizar|c0|5|m||Forma
 Rabia|c1|5|m||Forma
-Tormenta de rayos|c0|5|m||Forma
-Tornado|c0|5|m||Forma
+Tormenta de rayos|c0|10|m||Forma
+Tornado|c0|10|m||Forma
 Vapulear|c0|5|m||Forma
 Cataclismo|v1|200|m||Remolinos del terror
 Cuervos|a1|300|m|calculas el daño activo|Daño activo
@@ -65,7 +66,7 @@ Golpe de tormenta|v2|150|m|propagación al mismo objetivo|Focalizado
 Huracán|v0|30|i|+30 % por segundo que dure|Rápido
 Huracán|v2|100|m||Derecho
 *Ira de oso pardo|v0|35|m|habilidad de tierra o tormenta lanzada como oso|De la naturaleza
-*Ira de oso pardo|v2|200|m|Ira de oso pardo al máximo|Acorralada
+*Ira de oso pardo|v2|50|m|Ira de oso pardo al máximo|Acorralada
 Lacerar|v1|50|m||Templanza
 Lacerar|a0|5|i|+5 % acumulativo por golpe al mismo enemigo|Daño al objetivo
 Lacerar|b1|200|m|acumulaciones al máximo|Daño a varios
@@ -80,37 +81,58 @@ Pulverizar|b0|40|m|S|Daño inicial con vesania
 Rabia|v1|1500|m||Superinfección
 Tormenta de rayos|v1|50|i|+50 % por cada relámpago combinado|Omnirrayo
 Tormenta de rayos|a0|10|m|NV|Daño
-Tormenta de rayos|a0|35|m|V|Daño contra vulnerables
+Tormenta de rayos|a0|25|m|V|Daño contra vulnerables
 Tornado|v0|35|i|+35 % por segundo que dure|Arreciante
 Tornado|v0|50|p|el tornado lleva más de 3 s|Arreciante, crítico
 Vapulear|v1|250|m||Imprudente
+Aguja de tierra|a0|10|p||Crítico
+Alud|v1|500|m|la explosión golpea a un solo enemigo|Mina
+Alud|a1|100|m|primer enemigo golpeado|Daño inicial
+Alud|b1|5|p||Crítico
+Armadura de ciclón|v0|100|m||Armadura mayor
+Armadura de ciclón|a0|200|m|calculas el daño de la activa|Daño de la activa
+Atropellar|v0|500|m|primer enemigo golpeado|Fuerza bruta
+Desgarrar|a1|10|p||Crítico
+Despedazar|v0|100|p|primer ataque de Despedazar|Primer ataque, crítico
+Despedazar|v0|50|c|primer ataque de Despedazar|Primer ataque, daño crítico
+Huracán|a0|5|p||Crítico
+*Petrificar|c0|10|c|hay enemigos petrificados|Forma
+Peñasco|v2|200|m|enemigo sobre el que cae|Caída
+Peñasco|a0|12|p||Crítico
+Pulverizar|v0|400|m|golpeas a un solo enemigo|Daño repartido
+Tornado|v2|100|m|tornado mayor|Tornado mayor
 '''
 T['nigromante'] = '''
 Andanada de sangre|b1|50|m|consumes 2 acumulaciones de arrollamiento|Arrollamiento
 Cercenar|a0|10|m||Daño
 Cercenar|b0|7|i|+7 % por acumulación de Ferocidad|Ferocidad
 Descomponer|b1|50|m||Daño
-*Ejército de muertos|v0|50|m|daño de invocaciones mientras dura el ejército|Inflexible
+*Ejército de muertos|v0|30|m|daño de invocaciones mientras dura el ejército|Inflexible, base
 Ejército de muertos|v2|300|m|acumulaciones al máximo|Pila de cuerpos
 Ejército de muertos|a0|2|i|+2 % por esbirro|Daño
 Espíritu de hueso|a1|3|i|+3 % según la esencia consumida|Habilidad principal
 Espíritu de hueso|b1|30|m|acumulado al máximo|Daño
-Explosión de cadáveres|v0|50|m||Tamaño y daño
+Explosión de cadáveres|v0|75|m||Tamaño y daño
 Guerrero esqueleto|a0|25|m|los has comandado en los últimos 10 s|Daño
 Gólem|a0|30|m|V|Daño
 Lanza de hueso|a0|40|m|primer enemigo golpeado|Primer golpe
-Lanza de hueso|b0|50|m|has perforado a 5 enemigos|Perforación
 Lanza de hueso|b1|40|c|8 acumulaciones de Resolución|Resolución
-Lanza de sangre|v0|45|i|+45 % por enemigo atravesado|Sangre
+Lanza de sangre|v0|50|i|+50 % por enemigo atravesado|Sangre
+Lanza de sangre|v0|50|m|primer enemigo golpeado|Primer golpe
 Mago esqueleto|v0|3|i|+3 % por punto de esencia consumido|Singularidad
 Mago esqueleto|a0|15|m||Daño por duración
 Mago esqueleto|b1|30|m|enemigo con control de masas|Control de masas
-Ola de sangre|a1|30|m|tienes fortificación|Daño
+Ola de sangre|a1|20|m|tienes fortificación|Daño
 Peste|a1|40|m|daño de la zona ultrajada|Daño de área
 Peste|b1|30|m|enemigo con control de masas|Control de masas
+Cosechar|a1|10|p||Crítico
+*Decrepitud|a0|5|p|enemigo afectado por Decrepitud|Crítico
+*Mago esqueleto|a1|5|p|enemigo dañado por tus magos esqueletos|Crítico
+*Tormenta de hueso|v1|15|p|Tormenta de hueso activa|Crítico, base
+*Zarcillos cadavéricos|a0|5|p|enemigo dañado por Zarcillos en los últimos 6 s|Crítico
 '''
 T['paladin'] = '''
-Ahínco|v1|60|m|has perdido vida en los últimos 6 s|Muerte o gloria
+Ahínco|v1|70|m|has perdido vida en los últimos 6 s|Muerte o gloria
 Ahínco|v1|20|p|has perdido vida en los últimos 6 s|Muerte o gloria, crítico
 Ahínco|v2|25|m|el enemigo está debilitado|Perversos
 *Aura de Luz sagrada|b0|40|m|enemigo afectado por Sentencia y daño del aura|Sentencia
@@ -120,17 +142,27 @@ Avanzar|v0|25|i|+25 % por acumulación de Fervor|Vanguardia
 Blandir|a0|20|m||Daño
 Carga con escudo|a1|30|m|al máximo de acumulaciones|Daño
 *Consagración|v0|7|m|estás dentro de Consagración|Consagrada
-Cénit|v1|25|c||Empíreo
-Enfrentamiento|v1|8|i|+8 % por acumulación de Resolución|Resolución
+Cénit|v1|50|c||Empíreo
+Enfrentamiento|v1|128|m|16 acumulaciones de Resolución|Resolución
 Enfrentamiento|a0|20|m||Daño
 Escudo bendito|v0|40|m|lanzamiento potenciado por Sentencia|Justicia
 Estrella caída|b0|20|m|relanzada en menos de 15 s|Relanzamiento
-*Fortaleza|b1|4|i|+4 % por acumulación de Resolución dentro de la Fortaleza|Resolución
+*Fortaleza|b1|2|i|+2 % por acumulación de Resolución dentro de la Fortaleza|Resolución
 Lanza de los cielos|a0|40|m|enemigo afectado por Sentencia|Sentencia
 Lanza divina|v2|10|c||Justa fanática
 Lanza divina|b1|15|m|NV|Daño
 Lanza divina|b1|30|m|V|Daño contra vulnerables
 Martillo bendito|a0|25|m|5 golpes acumulados|Daño
+Ahínco|b1|6|p||Crítico
+Ahínco|b1|6|p|el enemigo está debilitado|Crítico contra debilitados
+*Cénit|b0|5|p|has lanzado Cénit hace poco|Crítico
+*Avanzar|a1|5|p|has usado Avanzar en los últimos 8 s|Crítico
+Avanzar|b1|100|m||Sin trabas
+*Furia celeste|a0|30|m|habilidad de judicator contra enemigos alcanzados|Judicator
+Golpe de escudo|b0|100|m|objetivo principal|Objetivo principal
+Lanza divina|a0|30|m|golpes seguidos al mismo enemigo, al máximo|Golpes seguidos
+*Reunir|a0|5|p|Reunir activo|Crítico
+Árbitro justiciero|v0|200|m|calculas los golpes de ala|Serafín
 '''
 T['picaro'] = '''
 Aluvión|v1|75|m||Transportador
@@ -139,13 +171,13 @@ Aluvión|b1|45|m|bonus al máximo|Daño
 Clon tenebroso|v0|25|m||Daño del clon
 Disparo penetrante|a1|25|m|primer enemigo perforado|Daño
 Disparo penetrante|b0|20|m|V|Vulnerables
-Disparo penetrante|b1|7|i|+7 % por acumulación de Ferocidad|Ferocidad
-Fuego rápido|b1|7|i|+7 % por acumulación de Ferocidad|Ferocidad
+Disparo penetrante|b1|4|i|+4 % por acumulación de Ferocidad|Ferocidad
+Fuego rápido|b1|4|i|+4 % por acumulación de Ferocidad|Ferocidad
 Granada de humo|a0|25|m||Daño
 Hojas retorcidas|a1|20|m|daño de retorno|Retorno
 Hojas retorcidas|b0|20|m|enemigo con control de masas o debilitado|Control
 Lluvia de flechas|a0|20|m||Daño doble
-Lluvia de flechas|b1|10|i|+10 % por acumulación de Ferocidad|Ferocidad
+Lluvia de flechas|b1|4|i|+4 % por acumulación de Ferocidad|Ferocidad
 Paso de las sombras|v0|75|m|acumulaciones al máximo|Vista invisible
 Ráfaga|v2|75|m|acumulaciones al máximo|Sucesión
 Ráfaga|a0|20|m|enemigo vulnerable o debilitado|Vulnerable o debilitado
@@ -153,6 +185,13 @@ Ráfaga|b0|20|m|consumes arrollamiento|Arrollamiento
 Trampa de veneno|v0|40|m||Contaminación
 Trampa mortal|v1|50|m|consumes 4 acumulaciones de arrollamiento|Muerte súbita
 Trampa mortal|b0|20|m|tienes Resolución|Resolución
+*Abrojos|b1|3|p|enemigo dentro de Abrojos|Crítico
+*Abrojos|b1|3|p|enemigo vulnerable dentro de Abrojos|Crítico contra vulnerables
+Buscacorazones|a0|5|p|5 golpes al mismo enemigo|Crítico
+*Embozo oscuro|a0|5|p|tienes alguna sombra de Embozo oscuro|Crítico
+Fuego rápido|a0|5|p||Crítico
+*Ocultación|v0|10|p|acabas de salir de Ocultación|Crítico, base
+Traslación eviscerante|v0|75|m|has atravesado a un enemigo|Potenciada
 '''
 T['hechicero'] = '''
 Arco eléctrico|v1|150|m|a la distancia máxima|Alcance ineludible
@@ -181,6 +220,12 @@ Orbe congelado|a1|100|m|daño de hipotermia|Daño en el tiempo
 Orbe congelado|b0|30|m|daño de explosión|Explosión
 Ventisca|a1|30|m|enemigo con control de masas|Control de masas
 Ventisca|b0|3|i|+3 % por cada Ventisca activa|Ventiscas activas
+Averno|v0|100|m||Daño
+Averno|b1|20|c||Daño crítico
+Cadena de rayos|b1|5|p||Crítico
+Chispa|b1|10|p||Crítico
+Esquirlas de hielo|v0|50|m||Perforación mejorada
+Lanza de rayos|b1|10|p||Crítico
 '''
 T['espiritista'] = '''
 Aguijón|v0|50|m|enemigo envenenado|Punzada poderosa
@@ -201,15 +246,29 @@ Toque de la muerte|a0|20|m|el enemigo está debilitado|Debilitado
 Trizar|v0|50|m|tercer ataque|Destruir y trizar
 Trizar|a1|30|m|acumulaciones al máximo|Daño imparable
 Vórtice|b0|50|m||Daño
+Aguijón|a0|25|m|impacto inicial|Impacto inicial
+Aguijón|b1|20|m|el enemigo está debilitado|Debilitados
+Alas afiladas|v0|20|i|+20 % por cada Tormenta de espíritus activa|Tormentas
+Arpar|b1|5|i|+5 % al impacto inicial por Ferocidad|Ferocidad
+El Buscador|v2|250|m||Daño
+El Protector|a1|30|m||Daño
+Garra rauda|v0|30|m||Daño
+Perforatrueno|a0|50|m|enemigo con chispas|Chispas
+Pisotón conmocionante|v1|500|m|enemigo imparable o jefe|Imparables y jefes
+Pisotón conmocionante|b1|100|m||Daño
+Puño marchitador|v1|600|m|daño de veneno del tercer ataque|Tercer ataque
+Salva de cálamos|b1|20|m|has esquivado en los últimos 5 s|Tras evadir
+Trizar|v1|20|m|tercer ataque lanzado por el primero o segundo|Desenfreno
+Vórtice|v0|200|m||Vórtice mayor
 '''
 T['brujo'] = '''
 Agarre de tirano|a1|100|m|enemigo imparable|Daño imparable
 Aguijón daemónico|a0|50|m|en los 3 s tras el primer golpe|Daño
-Aliento infernal|v0|10|i|la explosión sube 10 % por golpe|Muerte explosiva
+Aliento infernal|v0|20|i|la explosión sube 20 % por golpe|Muerte explosiva
 Aliento infernal|a1|25|m|acumulaciones al máximo|Daño imparable
 Aliento infernal|b0|2000|m|primer golpe a cada enemigo|Impacto pesado
 Aliento infernal|b1|140|m||Daño intenso
-Apocalipsis|a0|100|m|el enemigo sobrevivió al primer golpe|Superviviente
+Apocalipsis|a0|80|m|12 acumulaciones de Apocalipsis|Superviviente
 Apocalipsis|b1|25|m|enemigos en el epicentro|Epicentro
 Bomba fundida|a0|30|m|enemigos en el centro|Área
 Bomba fundida|b1|40|m|a la distancia máxima|A distancia
@@ -219,22 +278,23 @@ Centinela profano|a0|30|m|golpea a un solo objetivo|Objetivo único
 Centinela profano|b0|25|m||Explosión reducida
 Comandar a los caídos|a0|20|m|20 demonios activos|Por demonio
 Comandar a los caídos|b0|30|m|demonios con tiempo al máximo|De por vida
-Desenfreno|v1|50|m||Titán abisal
 Desenfreno|a1|20|m|has matado con él hace poco|Racha letal
-Fatalidad|b1|1|i|+1 % por segundo embrujado|Daño
-Fractura infernal|b1|40|m|tras lanzar una habilidad básica|Incremento
+Fatalidad|b1|2|i|+2 % por segundo embrujado, hasta 200 %|Daño
+Fractura infernal|b1|160|m|tras 4 habilidades básicas|Incremento
 Garras pavorosas|v0|30|i|cada garra hace 30 % más que la anterior|Pavor torrencial
 Garras pavorosas|a0|100|m|cargado al máximo|Daño
 Garras pavorosas|b0|50|m|primer golpe de garra o en sigilo|Emboscada
 Grito llameante|a0|30|m|golpeas a 10 enemigos|Daño
 Grito llameante|b0|30|m|bonus de movimiento al máximo|Presteza
-Maligno de Abadón|v0|2|i|+2 % por golpe tras el quinto|Enfurecimiento
-*Maligno de Abadón|a0|20|m|habilidad de demonio inferior, 15 s tras lanzarlo|Demonio inferior
-Maligno de Abadón|a1|40|m|20 enemigos cercanos|Multitud
+Maligno de Abadón|v0|5|i|+5 % por golpe tras el quinto|Enfurecimiento
+*Maligno de Abadón|a0|30|m|habilidad de demonio inferior con 1 Maligno activo|Demonio inferior
+Maligno de Abadón|a1|60|m|30 enemigos cercanos|Multitud
 Maligno de Abadón|b1|25|m|E|Élite
 Muro de agonía|b0|2|i|+2 % por punto de Dominio|Daño
 *Sigilo de invocación|a0|25|m|habilidad de demonio inferior contra enemigos en el sigilo|Daño
 Sigilo de invocación|b0|25|m||Invocaciones
+Bombardeo|b0|30|m|golpea a un solo enemigo|Objetivo único
+*Enjambre terrorífico|a0|40|m|habilidad de archidemonio contra enemigos alcanzados|Archidemonios
 '''
 CONDS = {'': '.siempre', 'V': '.vulnerable', 'NV': '.noVulnerable', 'E': '.elite', 'NE': '.noElite', 'A': '.arrollamiento', 'S': '.vesania'}
 TIPOS = {'m': '.mult', 'p': '.probCritico', 'c': '.critico', 's': '.velAtaque'}
