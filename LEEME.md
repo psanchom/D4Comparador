@@ -1,4 +1,4 @@
-# D4 Comparador (versión 0.84)
+# D4 Comparador (versión 0.85)
 
 ## Instalar
 1. Sube el CONTENIDO de esta carpeta a GitHub (codemagic.yaml en la raíz). Borra antes lo que hubiera.
@@ -32,6 +32,11 @@ Si falla la compilación, pega el error en el chat.
 - Las puertas del Paragon ya suman +5 a las cuatro estadísticas al marcarlas.
 
 Qué falta de cada clase: ver PENDIENTE_CLASES.md
+
+## Novedades 0.85
+- Descripciones base de las habilidades puestas al día con el juego 3.3.1. Muchas tenían el daño antiguo (p. ej. Lanza de hueso pasa del 130 % al 175 %), así que el cálculo de daño de esas habilidades sube.
+- Bárbaro: corregidas Vorágine de hierro (daños de cada arma) y la duración de Grito desafiante.
+- Sin verificar: probabilidad de golpe de suerte y algunas cifras que el juego calcula con bonus del personaje.
 
 ## Novedades 0.84
 - Árbol de habilidades de las 7 clases sin Bárbaro puesto al día con el juego 3.3.1: se añaden 84 mejoras y se quitan las que ya no existen. Conviene repasar las que tenías elegidas.
